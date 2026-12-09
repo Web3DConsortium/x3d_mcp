@@ -8,7 +8,9 @@ version = "0.1.0"
 description = "MCP server for generating, validating, and converting valid X3D content"
 requires-python = ">=3.12"
 dependencies = [
-    "mcp>=1.7",
+    # mcp 2.x renamed mcp.server.fastmcp (FastMCP -> MCPServer); stay on 1.x
+    # until the server is migrated.
+    "mcp>=1.7,<2",
     "x3d>=4.0.65.5,<5",
     "lxml>=6.0",
     "xmlschema>=4.3",
@@ -25,6 +27,10 @@ dev = [
 render = [
     "playwright>=1.40",
 ]
+
+[tool.setuptools.package-data]
+# XSD, JSON schema, X3DUOM, tooltips and ontology files read at runtime.
+validation = ["schemas/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

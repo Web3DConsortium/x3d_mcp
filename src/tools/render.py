@@ -17,9 +17,9 @@ from pathlib import Path
 
 from lxml import etree
 
-from mcp.server.fastmcp import FastMCP, Image
+from mcp.server.fastmcp import Context, FastMCP, Image
 
-from x3d_utils.source import load_x3d_source
+from x3d_utils.source import _http_transport_active, load_x3d_source
 
 
 _X3DOM_CDN_CSS = "https://www.x3dom.org/download/1.8.2/x3dom.css"
@@ -27,7 +27,9 @@ _X3DOM_CDN_JS = "https://www.x3dom.org/download/1.8.2/x3dom.js"
 # X_ITE is the render engine: unlike X3DOM it renders HAnim and X3D 4.0
 # PhysicalMaterial (PBR), and it actually draws geometry under headless
 # swiftshader (X3DOM only clears the background there).
-_XITE_CDN_JS = "https://cdn.jsdelivr.net/npm/x_ite@latest/dist/x_ite.min.js"
+# Pinned so renders don't change or break when X_ITE publishes a release;
+# bump deliberately and re-run the render tests.
+_XITE_CDN_JS = "https://cdn.jsdelivr.net/npm/x_ite@16.9.1/dist/x_ite.min.js"
 
 # Software-GL flags so headless Chromium renders WebGL without a real GPU.
 _RENDER_ARGS = [
@@ -302,6 +304,12 @@ def _x3dom_starter(
     return _x3dom_page(scene_content, title=title, width=width, height=height)
 
 
+_SAVE_PATH_HTTP_ERROR = (
+    "save_path is disabled over the HTTP transport: it would let remote "
+    "callers write files on the server. The PNG is returned in the response."
+)
+
+
 def register(mcp: FastMCP):
 
     @mcp.tool()
@@ -361,8 +369,11 @@ def register(mcp: FastMCP):
             width: Render width in pixels.
             height: Render height in pixels.
             wait_ms: Milliseconds to wait for X_ITE to initialise and draw.
-            save_path: Optional path to also write the PNG to disk.
+            save_path: Optional path to also write the PNG to disk (local/stdio
+                       only; refused over the HTTP transport).
         """
+        if save_path and _http_transport_active():
+            return _SAVE_PATH_HTTP_ERROR
         try:
             text = load_x3d_source(content, path)   # validates exactly-one-of
         except ValueError as exc:
@@ -388,7 +399,8 @@ def register(mcp: FastMCP):
 
     @mcp.tool()
     async def render_current_scene(width: int = 720, height: int = 540,
-                                   wait_ms: int = 6000, save_path: str = ""):
+                                   wait_ms: int = 6000, save_path: str = "",
+                                   ctx: Context = None):
         """Render the current granular (in-memory) scene to a PNG you can inspect.
 
         The granular-mode counterpart of render_image -- build with create_node/
@@ -398,9 +410,12 @@ def register(mcp: FastMCP):
             width: Render width in pixels.
             height: Render height in pixels.
             wait_ms: Milliseconds to wait for X_ITE to initialise and draw.
-            save_path: Optional path to also write the PNG to disk.
+            save_path: Optional path to also write the PNG to disk (local/stdio
+                       only; refused over the HTTP transport).
         """
-        from tools.granular import _scene
+        from tools.granular import _scene_for
+        if save_path and _http_transport_active():
+            return _SAVE_PATH_HTTP_ERROR
         try:
             import playwright.async_api  # noqa: F401
         except ImportError:
@@ -409,7 +424,9 @@ def register(mcp: FastMCP):
                 "  pip install playwright && python -m playwright install chromium"
             )
         try:
-            png = await _render_xite_async(_scene.to_xml(), width, height, wait_ms)
+            # The calling session's scene, where create_node/add_child put it
+            png = await _render_xite_async(_scene_for(ctx).to_xml(),
+                                           width, height, wait_ms)
         except Exception as exc:
             return f"Render failed: {exc}"
         if save_path:

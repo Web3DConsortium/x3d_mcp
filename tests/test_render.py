@@ -128,3 +128,12 @@ def test_render_xite_path_smoke(tmp_path):
     assert len(png) > 500
     # the temp preview page is cleaned up
     assert not list(tmp_path.glob("._x3d_render_*.html"))
+
+
+# --- Issue #37 #14: the renderer must load a pinned X_ITE ------------------
+
+def test_xite_cdn_is_pinned():
+    import re
+    from tools.render import _XITE_CDN_JS
+    assert "@latest" not in _XITE_CDN_JS
+    assert re.search(r"x_ite@\d+\.\d+\.\d+/", _XITE_CDN_JS), _XITE_CDN_JS

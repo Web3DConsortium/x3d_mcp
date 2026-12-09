@@ -14,6 +14,8 @@ ground truth for document validity.
 from pathlib import Path
 
 import rdflib
+from rdflib.plugins.sparql import prepareQuery
+from rdflib.plugins.sparql.parserutils import CompValue
 
 
 SCHEMAS_DIR = Path(__file__).resolve().parent.parent / "validation" / "schemas"
@@ -28,6 +30,32 @@ PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX dcterms: <http://purl.org/dc/terms/>
 """
+
+
+def _reject_remote_access(algebra: CompValue) -> None:
+    """Refuse queries that would make rdflib fetch anything over the network.
+
+    Queries arrive from MCP clients, possibly remote ones over HTTP. rdflib
+    POSTs to any SERVICE endpoint and dereferences FROM / FROM NAMED graph
+    URLs, which would turn query_ontology into an SSRF primitive. The
+    ontology is entirely local, so neither feature is needed.
+    """
+    if algebra.get("datasetClause"):
+        raise ValueError("FROM / FROM NAMED clauses are not allowed; "
+                         "queries run against the bundled X3D Ontology only.")
+
+    def walk(node) -> None:
+        if isinstance(node, CompValue):
+            if node.name == "ServiceGraphPattern":
+                raise ValueError("SERVICE (federated) queries are not allowed; "
+                                 "queries run against the bundled X3D Ontology only.")
+            for value in node.values():
+                walk(value)
+        elif isinstance(node, (list, tuple)):
+            for value in node:
+                walk(value)
+
+    walk(algebra)
 
 
 class X3DOntology:
@@ -48,7 +76,9 @@ class X3DOntology:
         Returns a list of {variable: value} dicts for SELECT, or a single
         {"ask": bool} dict for ASK.
         """
-        result = self._graph.query(PREFIXES + sparql)
+        prepared = prepareQuery(PREFIXES + sparql)
+        _reject_remote_access(prepared.algebra)
+        result = self._graph.query(prepared)
         if result.type == "ASK":
             return [{"ask": bool(result.askAnswer)}]
         rows = []
