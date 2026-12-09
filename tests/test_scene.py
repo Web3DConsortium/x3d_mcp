@@ -226,3 +226,36 @@ def test_containerfield_override_rejects_bad_field():
         assert False, "expected SceneError"
     except SceneError:
         pass
+
+
+# --- Issue #37 #6: serialization must reflect the current tree -------------
+
+def test_removed_child_not_serialized_after_earlier_serialize(sm):
+    t = sm.create_node("Transform")
+    s = sm.create_node("Shape")
+    sm.add_child(t, s)
+    assert "<Shape" in sm.to_xml()
+    sm.remove_node(s)
+    assert "<Shape" not in sm.to_xml()
+
+
+def test_reparented_child_leaves_old_parent(sm):
+    a = sm.create_node("Transform")
+    sm.def_node(a, "A")
+    b = sm.create_node("Transform")
+    sm.def_node(b, "B")
+    s = sm.create_node("Shape")
+    sm.add_child(a, s)
+    sm.to_xml()
+    sm.add_child(b, s)
+    xml = sm.to_xml()
+    assert xml.count("<Shape") == 1
+
+
+def test_removed_sfnode_child_not_serialized(sm):
+    shape = sm.create_node("Shape")
+    box = sm.create_node("Box")
+    sm.add_child(shape, box)
+    assert "<Box" in sm.to_xml()
+    sm.remove_node(box)
+    assert "<Box" not in sm.to_xml()

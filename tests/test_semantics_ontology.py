@@ -117,3 +117,61 @@ def test_query_ontology_bad_sparql():
         content = content[0]
     payload = json.loads(content.text)
     assert "error" in payload
+
+
+# --- Issue #37 #3: untrusted SPARQL must not reach the network -------------
+
+def _listener():
+    """A local TCP listener that records whether anything connected."""
+    import socket
+    import threading
+
+    srv = socket.socket()
+    srv.bind(("127.0.0.1", 0))
+    srv.listen(1)
+    srv.settimeout(0.5)
+    hits = []
+
+    def accept():
+        try:
+            conn, _ = srv.accept()
+            hits.append(conn.recv(64))
+            conn.close()
+        except OSError:
+            pass
+        finally:
+            srv.close()
+
+    thread = threading.Thread(target=accept)
+    thread.start()
+    return srv.getsockname()[1], hits, thread
+
+
+@pytest.mark.parametrize("template", [
+    "SELECT * WHERE {{ SERVICE <http://127.0.0.1:{port}/sparql> {{ ?s ?p ?o }} }}",
+    "SELECT * WHERE {{ ?a ?b ?c . SERVICE SILENT <http://127.0.0.1:{port}/x> {{ ?s ?p ?o }} }}",
+    "SELECT * FROM <http://127.0.0.1:{port}/g.ttl> WHERE {{ ?s ?p ?o }}",
+    "SELECT * FROM NAMED <http://127.0.0.1:{port}/g.ttl> WHERE {{ GRAPH ?g {{ ?s ?p ?o }} }}",
+])
+def test_query_rejects_remote_access(onto, template):
+    port, hits, thread = _listener()
+    with pytest.raises(ValueError, match="not allowed"):
+        onto.query(template.format(port=port))
+    thread.join()
+    assert hits == [], "query made an outbound request"
+
+
+def test_query_ontology_tool_reports_rejection():
+    from mcp.server.fastmcp import FastMCP
+    from tools.semantics import register
+
+    mcp = FastMCP("t")
+    register(mcp)
+    fn = mcp._tool_manager.get_tool("query_ontology").fn
+    out = json.loads(fn("SELECT * WHERE { SERVICE <http://127.0.0.1:9/x> { ?s ?p ?o } }"))
+    assert "not allowed" in out["error"]
+
+
+def test_plain_queries_still_work(onto):
+    rows = onto.query("ASK { x3d:Sphere ?p ?o }")
+    assert rows == [{"ask": True}]

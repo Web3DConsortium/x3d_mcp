@@ -105,7 +105,7 @@ def _animate(
     except ValueError as e:
         return str(e)
 
-    matches = scene.xpath(f"//*[@DEF='{target_def}']")
+    matches = scene.xpath("//*[@DEF=$def_name]", def_name=target_def)
     if not matches:
         all_defs = [el.get("DEF") for el in scene.xpath("//*[@DEF]")]
         if all_defs:

@@ -82,3 +82,75 @@ def test_inline_xml_still_works_over_http(monkeypatch):
     result = _modify_node(INLINE_SCENE, "Target", {"translation": "1 2 3"})
     assert "translation" in result
     assert "1 2 3" in result
+
+
+# --- Issue #37 #5 / #13: render tools ------------------------------------
+
+import asyncio as _asyncio
+import sys as _sys
+import types as _types
+
+
+def _render_tools(monkeypatch, captured):
+    """Register the render tools with Playwright and the renderer stubbed."""
+    from mcp.server.fastmcp import FastMCP
+    import tools.render as render
+
+    pw = _types.ModuleType("playwright")
+    pw.async_api = _types.ModuleType("playwright.async_api")
+    monkeypatch.setitem(_sys.modules, "playwright", pw)
+    monkeypatch.setitem(_sys.modules, "playwright.async_api", pw.async_api)
+
+    async def fake_render(text, width, height, wait_ms):
+        captured.append(text)
+        return b"\x89PNG fake"
+
+    monkeypatch.setattr(render, "_render_xite_async", fake_render)
+    mcp = FastMCP("t")
+    render.register(mcp)
+    return lambda name: mcp._tool_manager.get_tool(name).fn
+
+
+def test_render_current_scene_uses_session_scene(monkeypatch):
+    captured = []
+    tool = _render_tools(monkeypatch, captured)
+    session = _Session()
+    scene = _scene_for(_FakeCtx(session))
+    node = scene.create_node("Transform")
+    scene.def_node(node, "SessionOnlyNode")
+
+    _asyncio.run(tool("render_current_scene")(ctx=_FakeCtx(session)))
+
+    assert captured and "SessionOnlyNode" in captured[0]
+
+
+def test_render_image_refuses_save_path_over_http(monkeypatch, tmp_path):
+    monkeypatch.setenv("MCP_TRANSPORT", "streamable-http")
+    tool = _render_tools(monkeypatch, [])
+    target = tmp_path / "out.png"
+
+    result = _asyncio.run(tool("render_image")(content=INLINE_SCENE, save_path=str(target)))
+
+    assert not target.exists()
+    assert isinstance(result, str) and "save_path" in result
+
+
+def test_render_current_scene_refuses_save_path_over_http(monkeypatch, tmp_path):
+    monkeypatch.setenv("MCP_TRANSPORT", "streamable-http")
+    tool = _render_tools(monkeypatch, [])
+    target = tmp_path / "out.png"
+
+    result = _asyncio.run(tool("render_current_scene")(ctx=None, save_path=str(target)))
+
+    assert not target.exists()
+    assert isinstance(result, str) and "save_path" in result
+
+
+def test_render_image_save_path_still_works_over_stdio(monkeypatch, tmp_path):
+    monkeypatch.setenv("MCP_TRANSPORT", "stdio")
+    tool = _render_tools(monkeypatch, [])
+    target = tmp_path / "out.png"
+
+    _asyncio.run(tool("render_image")(content=INLINE_SCENE, save_path=str(target)))
+
+    assert target.read_bytes() == b"\x89PNG fake"

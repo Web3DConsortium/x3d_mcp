@@ -25,6 +25,9 @@ class SceneManager:
         self._children: dict[str, list[str]] = {}
         self._parent: dict[str, str] = {}
         self._container_field: dict[str, str] = {}   # explicit per-node overrides
+        # node-valued fields _collect_tree filled in on the x3d.py objects,
+        # so the next serialization can clear them before rebuilding
+        self._materialized: dict[str, set[str]] = {}
         self._routes: list[dict] = []
         self._metas: list[dict] = []
         self._profile = "Interchange"
@@ -169,6 +172,7 @@ class SceneManager:
             del self._id_to_def[node_id]
 
         self._container_field.pop(node_id, None)
+        self._materialized.pop(node_id, None)
         del self._nodes[node_id]
         del self._children[node_id]
 
@@ -213,6 +217,19 @@ class SceneManager:
         node_type = type(node).__name__
         child_ids = self._children.get(node_id, [])
 
+        # Child placement is written onto the cached x3d.py objects. Clear what
+        # the previous serialization wrote, or removed and re-parented children
+        # would linger in the output.
+        for cf in self._materialized.pop(node_id, ()):
+            if self._field_is_mfnode(node_type, cf):
+                setattr(node, cf, [])
+            else:
+                setattr(node, cf, None)
+                # x3d.py 4.0.65.8's SFNode setters ignore None, so also clear
+                # the backing attribute that version stores the value in.
+                if hasattr(node, f"_{cf}"):
+                    setattr(node, f"_{cf}", None)
+
         if child_ids:
             # group fully-assembled child subtrees by their (effective) containerField
             groups: dict[str, list] = {}
@@ -229,6 +246,7 @@ class SceneManager:
                     setattr(node, cf, child_nodes)         # MFNode -> list
                 else:
                     setattr(node, cf, child_nodes[0])      # SFNode -> single
+            self._materialized[node_id] = set(groups)
 
         out.append(node)
 

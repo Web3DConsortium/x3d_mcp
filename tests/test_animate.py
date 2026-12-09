@@ -230,3 +230,20 @@ def test_examples_topic():
 def test_unknown_topic_returns_overview():
     result = _animation_info("some_unknown_thing")
     assert "Animation System Overview" in result
+
+
+# --- Issue #37 #11: DEF names are data, not XPath -------------------------
+
+def test_animate_def_with_apostrophe():
+    src = ('<X3D profile="Interchange" version="4.1"><Scene>'
+           '<Transform DEF="Bob&apos;s"/></Scene></X3D>')
+    out = _animate(src, "Bob's", "translation", "0 0 0", "0 1 0")
+    assert "<TimeSensor" in out
+
+
+def test_animate_missing_def_with_apostrophe_reports_not_found():
+    src = ('<X3D profile="Interchange" version="4.1"><Scene>'
+           '<Transform DEF="T"/></Scene></X3D>')
+    out = _animate(src, "it's", "translation", "0 0 0", "0 1 0")
+    assert "<TimeSensor" not in out
+    assert "T" in out  # lists the available DEFs
