@@ -9,3 +9,4 @@ build/
 .venv-wheel/
 .ruff_cache/
 .DS_Store
+nbproject/private/
