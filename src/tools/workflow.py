@@ -4,7 +4,7 @@ Provides workflow-oriented tools that generate complete X3D scenes
 from high-level descriptions.
 """
 
-import x3d.x3d as x3d_mod
+from x3d_utils.encoding import model_xml, xml_to_json
 from x3d.x3d import (
     X3D, Scene, head, meta,
     Shape, Appearance, Material,
@@ -24,10 +24,10 @@ GEOMETRY_MAP = {
 
 def _serialize(model: X3D, encoding: str) -> str:
     if encoding == "json":
-        return model.JSON()
+        return xml_to_json(model_xml(model))
     elif encoding == "vrml":
         return model.VRML()
-    return model.XML()
+    return model_xml(model)
 
 
 def register(mcp: FastMCP):

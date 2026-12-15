@@ -178,3 +178,12 @@ def test_json_error_format_includes_path():
     assert result["valid"] is False
     assert any(":" in e for e in result["errors"])
     assert any(e.startswith("X3D/head") or "head" in e for e in result["errors"])
+
+
+def test_strip_xsi_recognizes_standard_namespace_only_on_root():
+    from lxml import etree
+    from validation.validate import _strip_xsi
+    node = etree.XML('<X3D xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
+                     'xsi:noNamespaceSchemaLocation="scene.xsd" profile="Full"/>')
+    _strip_xsi(node)
+    assert dict(node.attrib) == {"profile": "Full"}

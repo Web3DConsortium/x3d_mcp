@@ -6,6 +6,7 @@ using jsonschema (Draft 2020-12).
 """
 
 import json
+from functools import lru_cache
 from pathlib import Path
 from lxml import etree
 from jsonschema import Draft202012Validator
@@ -16,10 +17,9 @@ XSD_PATH = SCHEMAS_DIR / "x3d-4.1.xsd"
 JSON_SCHEMA_PATH = SCHEMAS_DIR / "x3d-4.0-JSONSchema.json"
 
 # XSI namespace attribute that x3d.py adds -- must be stripped before validation
-XSI_NS = "https://www.w3.org/2001/XMLSchema-instance"
+XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
 
 _schema = None
-_json_validator: Draft202012Validator | None = None
 
 
 def _get_schema() -> etree.XMLSchema:
@@ -36,13 +36,9 @@ def _get_schema() -> etree.XMLSchema:
 def _strip_xsi(root: etree._Element) -> None:
     """Remove xsi namespace attributes that x3d.py injects."""
     for attr in list(root.attrib):
-        if XSI_NS in attr:
+        # Accept older exports that used https in this namespace as well.
+        if attr.startswith(("{" + XSI_NS + "}", "{https://www.w3.org/2001/XMLSchema-instance}")):
             del root.attrib[attr]
-    # Also remove the xsd namespace prefix declaration if present
-    nsmap = dict(root.nsmap)
-    if "xsd" in nsmap or "xsi" in nsmap:
-        # Can't remove nsmap directly, so rebuild the element
-        pass
 
 
 def validate_xml(xml_string: str) -> dict:
@@ -80,15 +76,34 @@ def validate_scene(scene_manager) -> dict:
     return validate_xml(xml_string)
 
 
-def _get_json_validator() -> Draft202012Validator:
-    """Load and cache the X3D 4.0 JSON Schema validator."""
-    global _json_validator
-    if _json_validator is not None:
-        return _json_validator
+@lru_cache(maxsize=2)
+def _get_json_validator(strict=False) -> Draft202012Validator:
+    """Keep the bundled schema immutable and cache both validation modes."""
     with JSON_SCHEMA_PATH.open() as f:
         schema = json.load(f)
-    _json_validator = Draft202012Validator(schema)
-    return _json_validator
+    if not strict:
+        definitions = schema["$defs"]
+        definitions["X3D"]["properties"]["@version"]["enum"].append("4.1")
+        # X3DUOM defines an MFString. The Web3D LODExample.json uses an
+        # array, while the experimental schema only permits a scalar string.
+        for branch in definitions["NavigationInfo"]["oneOf"]:
+            props = branch["properties"]
+            if "@type" in props and props["@type"].get("type") == "string":
+                props["@type"] = {"anyOf": [
+                    props["@type"], {"type": "array", "items": {"type": "string"}},
+                ]}
+    return Draft202012Validator(schema)
+
+
+def _uses_navigation_array(data):
+    if isinstance(data, list):
+        return any(_uses_navigation_array(item) for item in data)
+    if isinstance(data, dict):
+        nav = data.get("NavigationInfo")
+        if isinstance(nav, dict) and isinstance(nav.get("@type"), list):
+            return True
+        return any(_uses_navigation_array(value) for value in data.values())
+    return False
 
 
 def _format_json_path(path) -> str:
@@ -97,7 +112,7 @@ def _format_json_path(path) -> str:
     return "/".join(parts) if parts else "(root)"
 
 
-def validate_json(json_string: str) -> dict:
+def validate_json(json_string: str, *, strict: bool = False) -> dict:
     """Validate X3D JSON content against the Web3D X3D 4.0 JSON Schema.
 
     Catches misspelled keys (head/meta/etc.), unknown nodes inside Scene,
@@ -109,9 +124,20 @@ def validate_json(json_string: str) -> dict:
     except json.JSONDecodeError as e:
         return {"valid": False, "errors": [f"JSON parse error: {e}"]}
 
-    validator = _get_json_validator()
+    validator = _get_json_validator(strict)
     errors = [
         f"{_format_json_path(err.absolute_path)}: {err.message}"
         for err in validator.iter_errors(data)
     ]
-    return {"valid": len(errors) == 0, "errors": errors}
+    result = {"valid": not errors, "errors": errors}
+    if not strict:
+        warnings = []
+        root = data.get("X3D") if isinstance(data, dict) else None
+        if isinstance(root, dict) and root.get("@version") == "4.1":
+            warnings.append("X3D 4.1 checked for 4.0 JSON Schema compatibility. "
+                            "Use XML validation for 4.1-only features.")
+        if _uses_navigation_array(data):
+            warnings.append("NavigationInfo.type checked as an MFString array per X3DUOM.")
+        if warnings:
+            result["warning"] = " ".join(warnings)
+    return result

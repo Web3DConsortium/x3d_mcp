@@ -1,0 +1,10 @@
+Issue 37 follow-up | CPython 3.12.16 on macOS arm64, mcp 1.30.0, x3d 4.0.65.8
+python -m pytest -q with Playwright Chromium (Docker unavailable)
+........................................................................ [ 21%]
+........................................................................ [ 42%]
+........................................................................ [ 64%]
+........................................................................ [ 85%]
+.................................................                        [100%]
+337 passed in 21.38s
+Ruff F,E9,B904 passed for src, tests, dataset and evaluation.
+Web3D X3D for Web Authors XML examples: 274/274 converted and passed compatibility validation. Strict 4.0 schema disallows MFString arrays on NavigationInfo.type in 28 cases.

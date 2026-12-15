@@ -1,7 +1,6 @@
 """Integration tests for MCP tools."""
 
 import sys
-import json
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
@@ -100,7 +99,7 @@ def test_granular_def_use():
 
     shape_id = sm.create_node("Shape")
     sm.def_node(shape_id, "MyShape")
-    use_id = sm.use_node("MyShape")
+    sm.use_node("MyShape")
 
     xml = sm.to_xml()
     assert "DEF='MyShape'" in xml
@@ -143,7 +142,7 @@ def test_query_list_profiles():
 
 
 def test_convert_xml_to_json():
-    from tools.convert import _parse_xml_to_model
+    from x3d_utils.encoding import xml_to_json
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <X3D profile="Interchange" version="4.1">
   <Scene>
@@ -155,8 +154,7 @@ def test_convert_xml_to_json():
     </Shape>
   </Scene>
 </X3D>"""
-    model = _parse_xml_to_model(xml)
-    json_out = model.JSON()
+    json_out = xml_to_json(xml)
     assert "X3D" in json_out
     assert "Material" in json_out
 

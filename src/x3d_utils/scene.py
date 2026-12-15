@@ -4,11 +4,14 @@ Wraps x3d.py objects to provide node-by-node scene building with
 UUID-based node tracking, DEF/USE management, and ROUTE support.
 """
 
+from copy import copy
 import uuid
 import x3d.x3d as x3d_mod
 from x3d.x3d import X3D, Scene, head, meta, ROUTE
 
 from .x3duom import get_x3duom
+from .encoding import model_xml, xml_to_json
+from validation.semantic import _type_ancestry, _field_accepts
 
 
 class SceneError(Exception):
@@ -25,9 +28,6 @@ class SceneManager:
         self._children: dict[str, list[str]] = {}
         self._parent: dict[str, str] = {}
         self._container_field: dict[str, str] = {}   # explicit per-node overrides
-        # node-valued fields _collect_tree filled in on the x3d.py objects,
-        # so the next serialization can clear them before rebuilding
-        self._materialized: dict[str, set[str]] = {}
         self._routes: list[dict] = []
         self._metas: list[dict] = []
         self._profile = "Interchange"
@@ -43,9 +43,22 @@ class SceneManager:
         if cls is None:
             raise SceneError(f"x3d.py has no class for: {node_type}")
 
+        if fields.get("USE"):
+            if len(fields) != 1:
+                raise SceneError("A USE reference cannot also define fields")
+            original = self._def_to_id.get(fields["USE"])
+            if original is None or type(self._nodes[original]) is not cls:
+                raise SceneError("USE must reference a DEF of the same type")
+            return self.use_node(fields["USE"])
+        name = fields.get("DEF")
+        if name and name in self._def_to_id:
+            raise SceneError(f"DEF name already in use: {name}")
         node = cls(**fields)
         node_id = str(uuid.uuid4())
         self._nodes[node_id] = node
+        if name:
+            self._id_to_def[node_id] = name
+            self._def_to_id[name] = node_id
         self._children[node_id] = []
         return node_id
 
@@ -53,6 +66,11 @@ class SceneManager:
         """Set a field value on an existing node."""
         node = self._get_node(node_id)
         node_type = type(node).__name__
+        if field_name == "DEF":
+            self.def_node(node_id, value)
+            return
+        if field_name == "USE" or node.USE:
+            raise SceneError("Use use_node to create a reference, and edit its DEF")
         node_fields = self._uom.get_node_fields(node_type)
         field_names = {f["name"] for f in node_fields}
 
@@ -72,18 +90,45 @@ class SceneManager:
         Placement is materialised at serialization time (see _collect_tree).
         """
         parent = self._get_node(parent_id)
-        self._get_node(child_id)
+        child = self._get_node(child_id)
+        if parent.USE:
+            raise SceneError("A USE reference cannot have children")
+        # A USE also has an implicit edge to its original DEF.
+        pending = [child_id]
+        seen = set()
+        while pending:
+            current = pending.pop()
+            if current == parent_id:
+                raise SceneError("Cannot create a scene graph cycle")
+            if current in seen:
+                continue
+            seen.add(current)
+            pending.extend(self._children[current])
+            original = self._def_to_id.get(self._nodes[current].USE)
+            if original:
+                pending.append(original)
 
+        child_type = type(child).__name__
+        parent_type = type(parent).__name__
+        slot = container_field or self._uom.get_container_field(child_type)
+        field = next((f for f in self._uom.get_node_fields(parent_type)
+                      if f["name"] == slot), None)
+        if not field:
+            raise SceneError(f"{parent_type} has no field '{slot}'")
+        ancestry = _type_ancestry(child_type, self._uom.get_concrete_nodes(),
+                                  self._uom.get_abstract_types())
+        if (field["accessType"] in {"inputOnly", "outputOnly"}
+                or not _field_accepts(field, ancestry)):
+            raise SceneError(f"{parent_type}.{slot} cannot contain {child_type}")
+        if field["type"] == "SFNode" and any(
+            cid != child_id and self._effective_cf(cid) == slot
+            for cid in self._children[parent_id]
+        ):
+            raise SceneError(f"{parent_type}.{slot} already has a child")
+
+        # Do all checks before detaching the child from its previous parent.
+        self._container_field.pop(child_id, None)
         if container_field:
-            pfields = {f["name"]: f
-                       for f in self._uom.get_node_fields(type(parent).__name__)}
-            f = pfields.get(container_field)
-            if f is None:
-                raise SceneError(
-                    f"{type(parent).__name__} has no field '{container_field}'")
-            if f.get("type") not in ("SFNode", "MFNode"):
-                raise SceneError(
-                    f"{type(parent).__name__}.{container_field} is not a node container")
             self._container_field[child_id] = container_field
 
         if child_id in self._parent:
@@ -108,14 +153,25 @@ class SceneManager:
         """Assign a DEF name to a node."""
         node = self._get_node(node_id)
 
+        if node.USE or not isinstance(def_name, str) or not def_name.strip():
+            raise SceneError("DEF requires a nonempty name on a non-USE node")
+        if self._id_to_def.get(node_id) == def_name:
+            return
         if def_name in self._def_to_id:
             raise SceneError(f"DEF name already in use: {def_name}")
 
+        node.DEF = def_name
         if node_id in self._id_to_def:
             old_def = self._id_to_def[node_id]
             del self._def_to_id[old_def]
+            for ref in self._nodes.values():
+                if ref.USE == old_def:
+                    ref.USE = def_name
+            for route in self._routes:
+                for key in ("fromNode", "toNode"):
+                    if route[key] == old_def:
+                        route[key] = def_name
 
-        node.DEF = def_name
         # Workaround: x3d.py DEF setter sets USE=None, but XML() checks
         # USE=="" to decide whether to output attributes. Reset to "".
         node.USE = ""
@@ -158,23 +214,26 @@ class SceneManager:
         """Remove a node from the scene."""
         self._get_node(node_id)
 
-        if node_id in self._parent:
-            parent_id = self._parent[node_id]
-            self._children[parent_id].remove(node_id)
-            del self._parent[node_id]
-
-        for child_id in list(self._children.get(node_id, [])):
-            self.remove_node(child_id)
-
-        if node_id in self._id_to_def:
-            def_name = self._id_to_def[node_id]
-            del self._def_to_id[def_name]
-            del self._id_to_def[node_id]
-
-        self._container_field.pop(node_id, None)
-        self._materialized.pop(node_id, None)
-        del self._nodes[node_id]
-        del self._children[node_id]
+        pending = [node_id]
+        removed = set()
+        while pending:
+            current = pending.pop()
+            removed.add(current)
+            pending.extend(self._children[current])
+        names = {self._id_to_def[nid] for nid in removed if nid in self._id_to_def}
+        # USEs are leaves and may occur inside or outside the removed subtree.
+        removed.update(nid for nid, node in self._nodes.items() if node.USE in names)
+        self._routes = [r for r in self._routes
+                        if r["fromNode"] not in names and r["toNode"] not in names]
+        for nid in removed:
+            parent = self._parent.pop(nid, None)
+            if parent is not None and parent not in removed:
+                self._children[parent].remove(nid)
+            if nid in self._id_to_def:
+                del self._def_to_id[self._id_to_def.pop(nid)]
+            self._container_field.pop(nid, None)
+            del self._children[nid]
+            del self._nodes[nid]
 
     def add_meta(self, name: str, content: str) -> None:
         """Add a meta tag to the scene head."""
@@ -213,22 +272,11 @@ class SceneManager:
 
     def _collect_tree(self, node_id: str, out: list) -> None:
         """Recursively collect a node and its children for scene assembly."""
-        node = self._nodes[node_id]
+        # Assemble into a fresh object. Writing child fields onto stored nodes
+        # leaves stale values because some SFNode setters silently ignore None.
+        node = copy(self._nodes[node_id])
         node_type = type(node).__name__
         child_ids = self._children.get(node_id, [])
-
-        # Child placement is written onto the cached x3d.py objects. Clear what
-        # the previous serialization wrote, or removed and re-parented children
-        # would linger in the output.
-        for cf in self._materialized.pop(node_id, ()):
-            if self._field_is_mfnode(node_type, cf):
-                setattr(node, cf, [])
-            else:
-                setattr(node, cf, None)
-                # x3d.py 4.0.65.8's SFNode setters ignore None, so also clear
-                # the backing attribute that version stores the value in.
-                if hasattr(node, f"_{cf}"):
-                    setattr(node, f"_{cf}", None)
 
         if child_ids:
             # group fully-assembled child subtrees by their (effective) containerField
@@ -246,26 +294,16 @@ class SceneManager:
                     setattr(node, cf, child_nodes)         # MFNode -> list
                 else:
                     setattr(node, cf, child_nodes[0])      # SFNode -> single
-            self._materialized[node_id] = set(groups)
 
         out.append(node)
 
     def to_xml(self) -> str:
-        """Serialize scene to X3D XML encoding.
-
-        x3d.py omits containerField, so non-default placements (a texture in a
-        PhysicalMaterial slot, an HAnim skeleton root, skinCoord, ...) would
-        serialize ambiguously. Pipe through the containerField auto-fixer so the
-        emitted document is always conformant.
-        """
-        from validation.autofix import autofix_containerfields
-        raw = self.get_model().XML()
-        res = autofix_containerfields(raw)
-        return res["fixed"] if res.get("changes") else raw   # only re-emit if fixed
+        """x3d.py 4.0.65.8 emits explicit non-default container fields."""
+        return model_xml(self.get_model())
 
     def to_json(self) -> str:
         """Serialize scene to X3D JSON encoding."""
-        return self.get_model().JSON()
+        return xml_to_json(self.to_xml())
 
     def to_vrml(self) -> str:
         """Serialize scene to ClassicVRML encoding."""

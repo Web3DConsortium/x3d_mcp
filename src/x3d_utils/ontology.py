@@ -13,6 +13,8 @@ ground truth for document validity.
 
 from pathlib import Path
 
+import re
+
 import rdflib
 from rdflib.plugins.sparql import prepareQuery
 from rdflib.plugins.sparql.parserutils import CompValue
@@ -97,6 +99,8 @@ class X3DOntology:
         rdfs:range subsumes the node type, reporting each property's
         rdfs:domain as a candidate parent.
         """
+        if not re.fullmatch(r"[A-Za-z][A-Za-z0-9_]*", node_type):
+            return []
         sparql = """
 SELECT DISTINCT ?parent ?field WHERE {
   ?field rdfs:subPropertyOf+ x3d:hasChild ;

@@ -21,7 +21,15 @@ class X3DUOM:
         self._concrete_nodes = None
         self._abstract_types = None
         self._field_types = None
+        self._statements = {
+            st.get("name"): self._parse_fields(st.find("InterfaceDefinition"))
+            for st in self._root.iter("Statement")
+        }
         self._components = None
+
+    def get_statement_fields(self, name: str) -> list[dict]:
+        """Field declarations for Scene, head, PROTOs and other statements."""
+        return self._statements.get(name, [])
 
     def get_field_types(self) -> dict:
         """Return dict of type_name -> {isArray, tupleSize, defaultValue, regex}."""
@@ -38,6 +46,12 @@ class X3DUOM:
             }
         self._field_types = result
         return result
+
+    @staticmethod
+    def _additional_bases(idef):
+        if idef is None:
+            return []
+        return [base.get("baseType") for base in idef.findall("AdditionalInheritance")]
 
     def get_abstract_types(self) -> dict:
         """Return dict of abstract_type_name -> {baseType, component, level, fields}."""
@@ -65,6 +79,7 @@ class X3DUOM:
                             fields = self._parse_fields(idef)
                         result[name] = {
                             "baseType": base_type,
+                            "additionalBases": self._additional_bases(idef),
                             "component": component,
                             "level": level,
                             "fields": fields,
@@ -101,6 +116,7 @@ class X3DUOM:
                 "component": component,
                 "level": level,
                 "baseType": base_type,
+                "additionalBases": self._additional_bases(idef),
                 "fields": fields,
                 "containerField": container_field,
             }

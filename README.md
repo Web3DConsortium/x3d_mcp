@@ -140,11 +140,13 @@ uv run --directory /absolute/path/to/x3d_mcp python src/server.py
 
 **Granular Mode** -- low-level tools for node-by-node scene construction. The LLM builds the scene graph incrementally: create nodes, set fields, add children, define routes. Full control for complex or iterative workflows.
 
-Both modes validate output before returning it.
+Construction checks field types. For complete validation run `validate_x3d` and `validate_semantic` on the XML, or `validate_current_scene` on a granular scene.
 
 ### JSON Conversion
 
-JSON and ClassicVRML encoding uses `x3d.py`'s built-in `.JSON()` and `.VRML()` serialization methods. These are auto-generated from X3DUOM and produce spec-compliant output directly. The Web3D Consortium's `X3dToJson.xslt` is XSLT 2.0, which is incompatible with lxml (XSLT 1.0 only), so we use the native Python serialization instead.
+The JSON tools use the bundled X3DUOM field definitions to translate X3D XML to typed JSON. A common encoder handles vectors, arrays, explicit container fields, comments, statements and DEF/USE references. ClassicVRML output uses x3d.py. Conversion accepts XML input only.
+
+The JSON Schema is experimental and covers X3D 4.0. Set `strict_json=true` in `validate_x3d` to run the original schema unchanged. Default compatibility mode accepts the 4.1 version label and MFString arrays for `NavigationInfo.type`, matching X3DUOM and the [Web3D LOD example](https://www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter03Grouping/LODExample.json). The report identifies these exceptions. Use the XML validator for 4.1-specific features.
 
 ### Validation Pipeline
 
@@ -220,8 +222,8 @@ x3d_mcp/
 
 | Tool | Description |
 |------|-------------|
-| `create_scene` | Generate a complete X3D scene from a natural language description. Returns validated X3D in the requested encoding (xml, json, vrml). |
-| `create_geometry` | Generate a single geometric object with material, transform, and optional animation. |
+| `create_scene` | Create an empty scene with a title in XML, JSON or ClassicVRML. Use `compose_scene` to place objects. |
+| `create_geometry` | Generate a single geometric object with material and an optional transform. |
 | `compose_scene` | Combine multiple objects, lights, viewpoints, and backgrounds into a complete scene. |
 
 ### Granular Tools
@@ -231,10 +233,10 @@ x3d_mcp/
 | `create_node` | Create an X3D node by type name. Returns a node handle for further manipulation. |
 | `set_field` | Set a field value on a node (with type validation). |
 | `add_child` | Add a child node to a parent (validates containerField rules). Optional `container_field` places the child in a non-default parent field, e.g. `baseTexture` or `skeleton`. |
-| `add_route` | Create a ROUTE between two node fields (validates field existence and type compatibility). |
-| `def_node` | Assign a DEF name to a node. |
+| `add_route` | Connect two DEF’d nodes. Run `validate_current_scene` to check field compatibility. |
+| `def_node` | Assign or rename a DEF and update its USE and ROUTE references. |
 | `use_node` | Reference a previously DEF'd node via USE. |
-| `remove_node` | Remove a node from the scene graph. |
+| `remove_node` | Remove a subtree and its dependent USE references and ROUTEs. |
 | `get_scene` | Serialize the current scene state to X3D (xml, json, or vrml). |
 | `reset_scene` | Clear all nodes and reset the scene to empty state. |
 
@@ -242,7 +244,7 @@ x3d_mcp/
 
 | Tool | Description |
 |------|-------------|
-| `validate_x3d` | Validate an X3D document (XML or JSON) against the XSD schema. Accepts inline `content` or a `path` (stdio transport only). Returns pass/fail with detailed error messages. |
+| `validate_x3d` | Validate XML against XSD or JSON against JSON Schema. Accepts inline `content` or a `path` (stdio transport only). Returns pass/fail with detailed error messages. |
 | `validate_current_scene` | Validate the current granular scene -- both the XSD schema check and the semantic checks. |
 | `validate_semantic` | Run semantic checks beyond XSD: Shape completeness, empty groups, duplicate DEFs, USE/DEF consistency and ordering, containerField correctness, ROUTE validity (including Script/ProtoInstance interfaces and set_X/X_changed aliases), interpolator key lengths, naming conventions, missing Viewpoints. Returns a markdown report. |
 | `autofix_x3d` | Rewrite wrong or defaulted containerField values to the canonical field and return the corrected document. |
@@ -251,7 +253,7 @@ x3d_mcp/
 
 | Tool | Description |
 |------|-------------|
-| `convert_x3d` | Convert X3D between encodings: xml, json, vrml. Uses x3d.py native serialization. |
+| `convert_x3d` | Convert an XML document to JSON or ClassicVRML, or preserve the input XML. |
 
 ### Query Tools
 
@@ -297,7 +299,7 @@ Generate event-driven animation in X3D content (TimeSensor + Interpolator + ROUT
 
 | Tool | Description |
 |------|-------------|
-| `animate_x3d_node` | Insert a complete animation chain for a target field. Auto-selects the interpolator from the field's type via X3DUOM (SFRotation -> OrientationInterpolator, SFVec3f -> PositionInterpolator, SFColor -> ColorInterpolator, SFFloat -> ScalarInterpolator, etc.). |
+| `animate_x3d_node` | Insert an animation chain with unique DEF names, even on repeated calls. Auto-selects the interpolator from the field's type via X3DUOM (SFRotation -> OrientationInterpolator, SFVec3f -> PositionInterpolator, SFColor -> ColorInterpolator, SFFloat -> ScalarInterpolator, etc.). |
 | `add_x3d_route` | Validate and insert a single ROUTE statement, with full DEF / field / accessType / type-match checking. |
 | `x3d_animation_info` | Reference documentation for X3D's animation system. Topics: `interpolators`, `timesensor`, `routes`, `examples`, or empty for overview. |
 

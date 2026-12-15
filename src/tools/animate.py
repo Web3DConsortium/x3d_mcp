@@ -153,8 +153,15 @@ def _animate(
             f"Only inputOutput or inputOnly fields can be animation targets."
         )
 
-    timer_def = f"{target_def}_{field_name}_Timer"
-    interp_def = f"{target_def}_{field_name}_Interp"
+    used = set(scene.xpath(".//@DEF"))
+    prefix = f"{target_def}_{field_name}"
+    suffix = ""
+    serial = 1
+    while {f"{prefix}_Timer{suffix}", f"{prefix}_Interp{suffix}"} & used:
+        serial += 1
+        suffix = f"_{serial}"
+    timer_def = f"{prefix}_Timer{suffix}"
+    interp_def = f"{prefix}_Interp{suffix}"
     interp_node_type = interp_info["node"]
 
     timer_el = etree.SubElement(scene, "TimeSensor")

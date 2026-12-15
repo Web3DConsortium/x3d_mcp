@@ -247,3 +247,16 @@ def test_animate_missing_def_with_apostrophe_reports_not_found():
     out = _animate(src, "it's", "translation", "0 0 0", "0 1 0")
     assert "<TimeSensor" not in out
     assert "T" in out  # lists the available DEFs
+
+
+def test_repeat_animation_keeps_unique_defs_and_valid_routes():
+    from lxml import etree
+    from validation.validate import validate_xml
+    xml = ANIM_SCENE
+    for _ in range(3):
+        xml = _animate(xml, "Spinner", "translation", "0 0 0", "1 2 3")
+    root = etree.fromstring(xml.encode())
+    names = root.xpath("//@DEF")
+    assert len(set(names)) == len(names)
+    assert len(root.findall(".//ROUTE")) == 6
+    assert validate_xml(xml)["valid"]

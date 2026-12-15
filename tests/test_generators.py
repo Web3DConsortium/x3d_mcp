@@ -194,7 +194,7 @@ class TestGenerateExamples:
         with tempfile.NamedTemporaryFile(suffix=".jsonl", delete=False) as f:
             output_path = f.name
 
-        stats = generate_examples(
+        generate_examples(
             output_path,
             types=["indexed-face-set"],
             count=10,

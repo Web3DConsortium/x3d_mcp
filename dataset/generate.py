@@ -6,7 +6,6 @@ Usage:
         --validate --seed 42
 """
 
-import json
 import sys
 import random
 import argparse

@@ -387,14 +387,17 @@ _NODE_FIELD_TYPES = {"SFNode", "MFNode"}
 
 def _type_ancestry(typename: str, nodes: dict, abstracts: dict) -> set[str]:
     """Return {typename} plus every abstract base it inherits from."""
-    chain = {typename}
-    cur = nodes.get(typename) or abstracts.get(typename)
-    while cur:
-        base = cur.get("baseType")
-        if not base or base in chain:
-            break
-        chain.add(base)
-        cur = nodes.get(base) or abstracts.get(base)
+    chain = set()
+    pending = [typename]
+    while pending:
+        name = pending.pop()
+        if name in chain:
+            continue
+        chain.add(name)
+        info = nodes.get(name) or abstracts.get(name) or {}
+        if info.get("baseType"):
+            pending.append(info["baseType"])
+        pending.extend(info.get("additionalBases", []))
     return chain
 
 

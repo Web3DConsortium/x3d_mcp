@@ -40,7 +40,7 @@ def _parse_x3d_source(source: str) -> etree._Element:
             parser = etree.XMLParser(remove_blank_text=True)
             return etree.fromstring(stripped.encode(), parser)
         except etree.XMLSyntaxError as e:
-            raise ValueError(f"Invalid X3D XML: {e}")
+            raise ValueError(f"Invalid X3D XML: {e}") from e
 
     if _http_transport_active():
         raise ValueError(
@@ -64,13 +64,13 @@ def _parse_x3d_source(source: str) -> etree._Element:
         with open(stripped, "r", encoding="utf-8") as f:
             content = f.read()
     except Exception as e:
-        raise ValueError(f"Could not read file '{stripped}': {e}")
+        raise ValueError(f"Could not read file '{stripped}': {e}") from e
 
     try:
         parser = etree.XMLParser(remove_blank_text=True)
         return etree.fromstring(content.encode(), parser)
     except etree.XMLSyntaxError as e:
-        raise ValueError(f"Invalid XML in file '{stripped}': {e}")
+        raise ValueError(f"Invalid XML in file '{stripped}': {e}") from e
 
 
 def _find_scene(tree: etree._Element) -> etree._Element:

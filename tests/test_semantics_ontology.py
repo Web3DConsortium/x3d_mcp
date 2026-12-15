@@ -175,3 +175,7 @@ def test_query_ontology_tool_reports_rejection():
 def test_plain_queries_still_work(onto):
     rows = onto.query("ASK { x3d:Sphere ?p ?o }")
     assert rows == [{"ask": True}]
+
+
+def test_unrecognized_node_text_returns_no_parents(onto):
+    assert onto.node_parents("not a node!") == []

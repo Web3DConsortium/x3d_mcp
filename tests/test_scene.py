@@ -259,3 +259,74 @@ def test_removed_sfnode_child_not_serialized(sm):
     assert "<Box" in sm.to_xml()
     sm.remove_node(box)
     assert "<Box" not in sm.to_xml()
+
+
+def test_references_follow_def_and_disappear_with_subtree(sm):
+    group = sm.create_node("Group")
+    target = sm.create_node("Transform")
+    sm.add_child(group, target)
+    sm.def_node(target, "Old")
+    clock = sm.create_node("PositionInterpolator")
+    sm.def_node(clock, "Track")
+    sm.add_route(clock, "value_changed", target, "translation")
+    sm.use_node("Old")
+    sm.def_node(target, "New")
+    xml = sm.to_xml()
+    assert "USE='New'" in xml and "toNode='New'" in xml and "Old" not in xml
+    sm.set_field(clock, "DEF", "Path")
+    assert "fromNode='Path'" in sm.to_xml()
+    sm.remove_node(group)
+    assert "ROUTE" not in sm.to_xml() and "USE=" not in sm.to_xml()
+    assert list(sm._nodes) == [clock]
+
+
+def test_create_def_and_delete_source(sm):
+    a = sm.create_node("TimeSensor", DEF="Clock")
+    b = sm.create_node("PositionInterpolator", DEF="Move")
+    sm.add_route(a, "fraction_changed", b, "set_fraction")
+    sm.remove_node(a)
+    assert "ROUTE" not in sm.to_xml()
+
+
+def test_no_cycles_or_lost_children(sm):
+    a, b = sm.create_node("Group"), sm.create_node("Group")
+    sm.add_child(a, b)
+    before = sm.to_xml()
+    for parent in (a, b):
+        with pytest.raises(SceneError, match="cycle"):
+            sm.add_child(parent, a)
+    assert before == sm.to_xml()
+
+
+def test_invalid_container_is_atomic(sm):
+    shape, box = sm.create_node("Shape"), sm.create_node("Box")
+    sm.add_child(shape, box)
+    other = sm.create_node("Shape")
+    before = sm.to_xml()
+    with pytest.raises(SceneError):
+        sm.add_child(other, box, "appearance")
+    assert before == sm.to_xml()
+    with pytest.raises(SceneError):
+        sm.add_child(shape, sm.create_node("Sphere"))
+    with pytest.raises(SceneError):
+        sm.add_child(shape, sm.create_node("Material"))
+
+
+def test_reparent_forgets_previous_container(sm):
+    pm, ap = sm.create_node("PhysicalMaterial"), sm.create_node("Appearance")
+    tex = sm.create_node("ImageTexture")
+    sm.add_child(pm, tex, "normalTexture")
+    assert "normalTexture" in sm.to_xml()
+    sm.add_child(ap, tex)
+    assert "normalTexture" not in sm.to_xml()
+    assert "ImageTexture" in sm.to_xml()
+
+
+def test_secondary_inheritance_and_use_cycle(sm):
+    group = sm.create_node("Group", DEF="Parent")
+    data = sm.create_node("MetadataString", name="label")
+    sm.add_child(group, data, "metadata")
+    assert "MetadataString" in sm.to_xml()
+    ref = sm.use_node("Parent")
+    with pytest.raises(SceneError, match="cycle"):
+        sm.add_child(group, ref)

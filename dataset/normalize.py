@@ -9,7 +9,7 @@ import sys
 import argparse
 from pathlib import Path
 
-from dataset.schema import TrainingExample, validate_example, normalize_metadata
+from dataset.schema import TrainingExample, validate_example
 
 
 def normalize_file(input_path: str, output_path: str, report: bool = False) -> dict:

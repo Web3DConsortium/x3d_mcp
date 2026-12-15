@@ -17,12 +17,15 @@ from x3d_utils.source import load_x3d_source
 def register(mcp: FastMCP):
 
     @mcp.tool()
-    def validate_x3d(content: str = "", encoding: str = "xml", path: str = "") -> str:
+    def validate_x3d(content: str = "", encoding: str = "xml", path: str = "",
+                     strict_json: bool = False) -> str:
         """Validate X3D against the X3D 4.1 schema (inline content OR a file path).
 
         Args:
             content: The X3D content string to validate (inline).
             encoding: Content encoding - "xml" or "json".
+            strict_json: Apply the unmodified 4.0 schema. By default, allow the
+                4.1 version label and NavigationInfo.type MFString arrays.
             path: Path to an X3D file to validate instead of inline content.
                   Provide exactly one of `content` or `path`.
         """
@@ -33,7 +36,7 @@ def register(mcp: FastMCP):
         if encoding == "xml":
             result = validate_xml(text)
         elif encoding == "json":
-            result = validate_json(text)
+            result = validate_json(text, strict=strict_json)
         else:
             result = {"valid": False, "errors": [f"Unsupported encoding: {encoding}"]}
         return json.dumps(result, indent=2)
