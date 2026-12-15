@@ -65,6 +65,30 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  examples:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build the metadata corpus and check provenance and splits
+        run: |
+          python -m dataset.export_archives --output-dir corpus
+          cp LICENSE docs/example-archives.md docs/archive-build.md corpus/
+          repo="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          sed -i -e "s|](\.\./|]($repo/|g" -e "s|](scene-queries.md)|]($repo/docs/scene-queries.md)|g" corpus/*.md
+      - name: Save the versioned Example Archives dataset
+        if: github.event_name == 'push'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: example-archives-${{ github.sha }}
+          path: corpus/
+          if-no-files-found: error
+
   docker:
     runs-on: ubuntu-latest
     timeout-minutes: 15

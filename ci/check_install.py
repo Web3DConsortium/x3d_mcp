@@ -26,7 +26,7 @@ async def exercise(command, args):
         await client.initialize()
         names = {t.name for t in (await client.list_tools()).tools}
         assert {"validate_x3d", "create_geometry", "node_parents", "document_x3d",
-                "query_scene_semantics", "validate_schematron"} <= names
+                "query_scene_semantics", "validate_schematron", "search_examples"} <= names
 
         async def invoke(tool, **arguments):
             result = await client.call_tool(tool, arguments)
@@ -39,6 +39,16 @@ async def exercise(command, args):
             assert json.loads(report)["valid"], report
         assert json.loads(await invoke("node_parents", node_type="Sphere"))["parents"]
         resources = (await client.list_resources()).resources
+        summary = next(r for r in resources if str(r.uri) == "x3d://examples/index")
+        archive = json.loads((await client.read_resource(summary.uri)).contents[0].text)
+        assert archive["record_count"] >= archive["catalogued_count"] > 0
+        matches = json.loads(await invoke("search_examples", query="Chapter01TechnicalOverview/HelloWorld",
+                                          collection="X3dForWebAuthors", encoding="turtle",
+                                          catalogued=True))
+        scene = await client.read_resource(matches["results"][0]["uri"])
+        record = json.loads(scene.contents[0].text)
+        assert record["id"] == matches["results"][0]["id"]
+        assert record["encodings"]["turtle"].endswith("/HelloWorld.ttl")
         for version in ("4.0", "4.1"):
             ontology = next(r for r in resources if str(r.uri) == f"x3d://ontology/{version}")
             assert ontology.mimeType == "text/turtle"
@@ -50,7 +60,7 @@ async def exercise(command, args):
                 sparql="ASK { <urn:test> a x3do:Sphere }",
             )
             assert json.loads(scene_query)["rows"] == [{"ask": True}], scene_query
-        print(f"{Path(command).name} {' '.join(args)}: {len(names)} tools, XML, JSON, SPARQL and Turtle OK")
+        print(f"{Path(command).name} {' '.join(args)}: {len(names)} tools, XML, JSON, SPARQL, Turtle and Example Archives OK")
 
 
 if __name__ == "__main__":

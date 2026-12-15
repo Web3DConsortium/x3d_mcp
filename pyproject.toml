@@ -65,6 +65,7 @@ include = ["x3d_mcp", "x3d_mcp.*"]
 namespaces = false
 
 [tool.setuptools.package-data]
+"x3d_mcp" = ["data/archives.json", "data/examples.jsonl.gz"]
 # XSD, JSON schema, X3DUOM, tooltips and ontology files read at runtime.
 "x3d_mcp.validation" = ["schemas/*"]
 

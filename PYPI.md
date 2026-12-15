@@ -4,7 +4,7 @@
 
 Create, animate, convert and validate X3D scenes from a Model Context Protocol client.
 Explore X3D node types, look up field constraints, query the bundled Web3D ontologies
-and preview your work in a browser.
+and preview your work in a browser. Use [archive search](https://github.com/Web3DConsortium/x3d_mcp/blob/main/docs/example-archives.md) to find existing examples without downloading the model archives.
 
 ## Run locally
 

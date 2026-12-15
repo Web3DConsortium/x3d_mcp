@@ -1,0 +1,133 @@
+{
+  "build_note": "No archive programs were executed. Python build and self-test status is not_run.",
+  "catalogued_count": 4038,
+  "collections": [
+    {
+      "archive_url": "https://www.web3d.org/x3d/content/examples/X3dExamplesBasic.zip",
+      "archive_version": "sha256:5c6fdce5b6084c417fdfb4a21b1d6393d9b3389ae36507d852e8c83befcfbf1c",
+      "catalogued_count": 732,
+      "excluded": [
+        {
+          "reason": "xml_parse",
+          "source_path": "www.web3d.org/x3d/content/examples/Basic/NURBS/originals/4ducks.x3d"
+        }
+      ],
+      "name": "Basic",
+      "record_count": 744,
+      "xml_members": 745
+    },
+    {
+      "archive_url": "https://www.web3d.org/x3d/content/examples/X3dExamplesConformanceNist.zip",
+      "archive_version": "sha256:8336bab33755de70553889932d7cd37bddaedc0c9f41088a12e607b021838248",
+      "catalogued_count": 763,
+      "excluded": [],
+      "name": "ConformanceNist",
+      "record_count": 763,
+      "xml_members": 763
+    },
+    {
+      "archive_url": "https://www.web3d.org/x3d/content/examples/X3dExamplesHumanoidAnimation.zip",
+      "archive_version": "sha256:d9b7e2356a07b449d6432edbc5fdce3f1148ef48eceafd9a5b15f07c7f6a810d",
+      "catalogued_count": 479,
+      "excluded": [],
+      "name": "HumanoidAnimation",
+      "record_count": 932,
+      "xml_members": 932
+    },
+    {
+      "archive_url": "https://www.web3d.org/x3d/content/examples/X3dExamplesSavage.zip",
+      "archive_version": "sha256:bb8c3bb2c076b701df2f77bae9e1f1f28488c013602b8b2d83214c71551e1b81",
+      "catalogued_count": 1235,
+      "excluded": [
+        {
+          "reason": "missing_scene",
+          "source_path": "www.web3d.org/x3d/content/examples/Savage/InstallingCortonaBrowserAsPowerpointControl_files/filelist.x3d"
+        },
+        {
+          "reason": "xml_parse",
+          "source_path": "www.web3d.org/x3d/content/examples/Savage/InstallingCortonaBrowserAsPowerpointControl_files/master03.x3d"
+        },
+        {
+          "reason": "missing_scene",
+          "source_path": "www.web3d.org/x3d/content/examples/Savage/InstallingCortonaBrowserAsPowerpointControl_files/pres.x3d"
+        },
+        {
+          "reason": "missing_scene",
+          "source_path": "www.web3d.org/x3d/content/examples/Savage/Scenarios/CollisionUssGreenevilleMvEhimeMaru/CollisionUssGreenevilleMvEhimeMaru_files/filelist.x3d"
+        },
+        {
+          "reason": "xml_parse",
+          "source_path": "www.web3d.org/x3d/content/examples/Savage/Scenarios/CollisionUssGreenevilleMvEhimeMaru/CollisionUssGreenevilleMvEhimeMaru_files/master04.x3d"
+        },
+        {
+          "reason": "missing_scene",
+          "source_path": "www.web3d.org/x3d/content/examples/Savage/Scenarios/CollisionUssGreenevilleMvEhimeMaru/CollisionUssGreenevilleMvEhimeMaru_files/pres.x3d"
+        },
+        {
+          "reason": "missing_scene",
+          "source_path": "www.web3d.org/x3d/content/examples/Savage/ShipsMilitary/DDGArleighBurkeUnitedStates/ArleighBurkeReadme_files/filelist.x3d"
+        }
+      ],
+      "name": "Savage",
+      "record_count": 13335,
+      "xml_members": 13342
+    },
+    {
+      "archive_url": "https://www.web3d.org/x3d/content/examples/X3dExamplesVrml2Sourcebook.zip",
+      "archive_version": "sha256:3929d7921f56537573dab5b93bbee9abb8c1504052a507111ff9c84a4e615401",
+      "catalogued_count": 418,
+      "excluded": [],
+      "name": "Vrml2Sourcebook",
+      "record_count": 418,
+      "xml_members": 418
+    },
+    {
+      "archive_url": "https://www.web3d.org/x3d/content/examples/X3dExamplesX3dForAdvancedModeling.zip",
+      "archive_version": "sha256:473955c30af430285f9c858e265d192bbbf5909a346eccf71f3e8f96738e4d23",
+      "catalogued_count": 138,
+      "excluded": [],
+      "name": "X3dForAdvancedModeling",
+      "record_count": 164,
+      "xml_members": 164
+    },
+    {
+      "archive_url": "https://www.web3d.org/x3d/content/examples/X3dExamplesX3dForWebAuthors.zip",
+      "archive_version": "sha256:a9c4435c2f4ea936a69177526d5b817f82d1b7fbef6fef4fb5bb096b9f10e8d5",
+      "catalogued_count": 273,
+      "excluded": [],
+      "name": "X3dForWebAuthors",
+      "record_count": 274,
+      "xml_members": 274
+    }
+  ],
+  "encodings": {
+    "classicvrml": 4039,
+    "java": 4013,
+    "json": 4028,
+    "python": 4027,
+    "turtle": 4028,
+    "xml": 16630
+  },
+  "jsonl_sha256": "e751ceec180d0b5df67a50ab2d0c887d0a41c61fdd441e8722f0df3371523de5",
+  "license_note": "Review each file's declarations and associated assets before reuse. Missing declarations are null. This index contains metadata and links only.",
+  "record_count": 16630,
+  "schema_results": {
+    "fail": 112,
+    "not_run": 1,
+    "pass": 16517
+  },
+  "schema_target": "X3D 4.1 XSD",
+  "schema_version": 1,
+  "semantic_results": {
+    "clean": 502,
+    "error": 337,
+    "info": 14751,
+    "warning": 1040
+  },
+  "splits": {
+    "test": 786,
+    "train": 13704,
+    "validation": 2140
+  },
+  "version": "2026.12.15"
+}

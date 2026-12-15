@@ -64,6 +64,9 @@ def check_dist(dist, index=None):
             if asset.is_file() and not asset.name.startswith("."):
                 require(z.read(asset.relative_to(ROOT / "src").as_posix()) == asset.read_bytes(),
                         f"Stale asset {asset.name}")
+        for name in ("archives.json", "examples.jsonl.gz"):
+            path = f"x3d_mcp/data/{name}"
+            require(z.read(path) == (ROOT / "src" / path).read_bytes(), f"Stale {name}")
     with tarfile.open(source) as tar:
         for path in ("LICENSE", "PYPI.md", "server.json", "pyproject.toml"):
             require(tar.extractfile(f"{stem}/{path}").read() == (ROOT / path).read_bytes(),
