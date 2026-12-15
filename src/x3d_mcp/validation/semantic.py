@@ -862,6 +862,11 @@ def _find_scene(root: etree._Element) -> etree._Element | None:
     return None
 
 
+def semantic_diagnostics(scene: etree._Element) -> list[Diagnostic]:
+    """Run native checks on a parsed Scene without formatting or reparsing XML."""
+    return [diagnostic for check in _ALL_CHECKS for diagnostic in check(scene)]
+
+
 def validate_semantic(xml_string: str) -> str:
     """Run all semantic checks on an X3D XML string and return a markdown report."""
     try:
@@ -873,9 +878,7 @@ def validate_semantic(xml_string: str) -> str:
     if scene is None:
         return "# Semantic Check: No Scene\n\nNo Scene element found in the X3D document."
 
-    all_diagnostics: list[Diagnostic] = []
-    for check_fn in _ALL_CHECKS:
-        all_diagnostics.extend(check_fn(scene))
+    all_diagnostics = semantic_diagnostics(scene)
 
     if not all_diagnostics:
         return (

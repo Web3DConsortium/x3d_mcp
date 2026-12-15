@@ -34,6 +34,10 @@ async def check():
         assert "viewpoint" in (await author("validate_semantic", content=xml)).lower()
         assert "<html" in (await author("x3dom_page", content=xml)).lower()
 
+        examples = json.loads(await author("search_examples", collection="X3dForWebAuthors",
+                                           node="TimeSensor", pattern="animation-chain", limit=1))
+        assert examples["total"] > 0 and len(examples["results"]) == 1
+
         created = await author("create_node", node_type="Transform")
         await author("def_node", node_id=created.split("ID: ")[1], name="PrivateTransform")
         async with session(url) as other:
