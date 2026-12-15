@@ -24,7 +24,7 @@ _IS_HTTP = _TRANSPORT in ("http", "streamable-http")
 with redirect_stdout(sys.stderr):
     from x3d_mcp.tools import (
         workflow, granular, convert, query, validate_tool, render, scene_ops, animate,
-        prompts, semantics,
+        prompts, semantics, documentation,
     )
 
 # Surfaced to the client on connect -- the proactive "read me first" that keeps a
@@ -69,7 +69,7 @@ if _IS_HTTP:
 
 if _IS_HTTP:
     INSTRUCTIONS += (
-        "\nHTTP requires inline documents. Server-side PNG rendering is disabled. Use x3dom_page "
+        "\nHTTP requires inline documents. Local XSLT and server-side PNG rendering are disabled. Use x3dom_page "
         "to preview trusted content locally instead of calling a PNG tool."
     )
 mcp = FastMCP("x3d-mcp", instructions=INSTRUCTIONS, **_fastmcp_kwargs)
@@ -84,6 +84,7 @@ scene_ops.register(mcp)
 animate.register(mcp)
 prompts.register(mcp)
 semantics.register(mcp)
+documentation.register(mcp)
 
 
 # Friendly responses on the root and /pulse paths under HTTP transport.
