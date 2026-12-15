@@ -20,8 +20,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import x3d.x3d as x3d_mod
 
-from validation.validate import validate_xml
-from validation.semantic import validate_semantic
+from x3d_mcp.validation.validate import validate_xml
+from x3d_mcp.validation.semantic import validate_semantic
 
 
 DOC = """<?xml version="1.0" encoding="UTF-8"?>
@@ -46,7 +46,7 @@ def level2(tool: str, payload: dict) -> bool:
     protocol layer rejects it before the tool function runs."""
     from mcp.server.fastmcp import FastMCP
     from mcp.server.fastmcp.exceptions import ToolError
-    from tools import workflow
+    from x3d_mcp.tools import workflow
 
     mcp = FastMCP("ablation")
     workflow.register(mcp)

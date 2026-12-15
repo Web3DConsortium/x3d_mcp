@@ -46,7 +46,7 @@ def generate_examples(
     validate_fn = None
     if validate:
         sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-        from validation.validate import validate_xml
+        from x3d_mcp.validation.validate import validate_xml
         validate_fn = validate_xml
 
     output_p = Path(output_path)

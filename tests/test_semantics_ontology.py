@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from x3d_utils.ontology import get_ontology
+from x3d_mcp.x3d_utils.ontology import get_ontology
 
 
 @pytest.fixture(scope="module")
@@ -73,7 +73,7 @@ def test_describe_term_unknown(onto):
 
 def test_mcp_tools_registered():
     from mcp.server.fastmcp import FastMCP
-    from tools import semantics
+    from x3d_mcp.tools import semantics
 
     mcp = FastMCP("test")
     semantics.register(mcp)
@@ -85,7 +85,7 @@ def test_mcp_tools_registered():
 
 def test_query_ontology_tool_output():
     from mcp.server.fastmcp import FastMCP
-    from tools import semantics
+    from x3d_mcp.tools import semantics
 
     mcp = FastMCP("test")
     semantics.register(mcp)
@@ -104,7 +104,7 @@ def test_query_ontology_tool_output():
 
 def test_query_ontology_bad_sparql():
     from mcp.server.fastmcp import FastMCP
-    from tools import semantics
+    from x3d_mcp.tools import semantics
 
     mcp = FastMCP("test")
     semantics.register(mcp)
@@ -163,7 +163,7 @@ def test_query_rejects_remote_access(onto, template):
 
 def test_query_ontology_tool_reports_rejection():
     from mcp.server.fastmcp import FastMCP
-    from tools.semantics import register
+    from x3d_mcp.tools.semantics import register
 
     mcp = FastMCP("t")
     register(mcp)
@@ -179,3 +179,21 @@ def test_plain_queries_still_work(onto):
 
 def test_unrecognized_node_text_returns_no_parents(onto):
     assert onto.node_parents("not a node!") == []
+
+
+def test_resource_serves_bundled_ontology():
+    import asyncio
+    from mcp.server.fastmcp import FastMCP
+    from x3d_mcp.tools.semantics import register
+    from x3d_mcp.x3d_utils.ontology import ONTOLOGY_PATH
+
+    async def verify():
+        server = FastMCP("ontology")
+        register(server)
+        resources = await server.list_resources()
+        resource = next(r for r in resources if str(r.uri) == "x3d://ontology/4.0")
+        assert resource.mimeType == "text/turtle"
+        (content,) = await server.read_resource(str(resource.uri))
+        assert content.content == ONTOLOGY_PATH.read_text(encoding="utf-8")
+
+    asyncio.run(verify())

@@ -1,13 +1,10 @@
 """Tests for the shared X3D source resolver (inline content OR file path)."""
 
-import sys
-from pathlib import Path
 
 import pytest
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from x3d_utils.source import load_x3d_source
+from x3d_mcp.x3d_utils.source import load_x3d_source
 
 
 def test_inline_content():
@@ -37,7 +34,7 @@ def test_missing_file_raises(tmp_path):
 
 def test_validate_x3d_accepts_path(tmp_path):
     """The validate_semantic pipeline should run on a file loaded by path."""
-    from validation.semantic import validate_semantic
+    from x3d_mcp.validation.semantic import validate_semantic
     f = tmp_path / "bad.x3d"
     f.write_text(
         '<?xml version="1.0"?><X3D profile="Full" version="4.1"><Scene>'

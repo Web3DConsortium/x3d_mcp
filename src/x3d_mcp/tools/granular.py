@@ -14,7 +14,7 @@ import weakref
 
 from mcp.server.fastmcp import Context, FastMCP
 
-from x3d_utils.scene import SceneManager, SceneError
+from x3d_mcp.x3d_utils.scene import SceneManager, SceneError
 
 
 # Fallback for callers with no live session (direct in-process calls,

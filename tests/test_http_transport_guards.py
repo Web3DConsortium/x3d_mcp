@@ -3,8 +3,8 @@ file-path input rejection."""
 
 import pytest
 
-from tools.granular import _scene, _scene_for
-from tools.scene_ops import _modify_node, _parse_x3d_source
+from x3d_mcp.tools.granular import _scene, _scene_for
+from x3d_mcp.tools.scene_ops import _modify_node, _parse_x3d_source
 
 
 INLINE_SCENE = """<?xml version="1.0" encoding="UTF-8"?>
@@ -94,7 +94,7 @@ import types as _types
 def _render_tools(monkeypatch, captured):
     """Register the render tools with Playwright and the renderer stubbed."""
     from mcp.server.fastmcp import FastMCP
-    import tools.render as render
+    import x3d_mcp.tools.render as render
 
     pw = _types.ModuleType("playwright")
     pw.async_api = _types.ModuleType("playwright.async_api")

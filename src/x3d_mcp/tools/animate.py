@@ -12,8 +12,8 @@ from lxml import etree
 
 from mcp.server.fastmcp import FastMCP
 
-from tools.scene_ops import _parse_x3d_source, _find_scene
-from x3d_utils.x3duom import get_x3duom
+from x3d_mcp.tools.scene_ops import _parse_x3d_source, _find_scene
+from x3d_mcp.x3d_utils.x3duom import get_x3duom
 
 
 _INTERPOLATOR_MAP = {

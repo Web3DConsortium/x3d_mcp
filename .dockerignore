@@ -1,0 +1,12 @@
+.git
+.env
+.env.*
+.venv
+**/__pycache__
+**/*.pyc
+**/*.egg-info
+**/.DS_Store
+build
+dist
+output
+work

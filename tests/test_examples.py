@@ -1,11 +1,9 @@
 """Tests for example scenes -- validate all .x3d files pass XSD (Issue #6)."""
 
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from validation.validate import validate_xml
+from x3d_mcp.validation.validate import validate_xml
 
 EXAMPLES_DIR = Path(__file__).resolve().parent.parent / "examples" / "scenes"
 

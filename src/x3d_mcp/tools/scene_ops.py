@@ -14,7 +14,7 @@ from lxml import etree
 
 from mcp.server.fastmcp import FastMCP
 
-from x3d_utils.x3duom import get_x3duom
+from x3d_mcp.x3d_utils.x3duom import get_x3duom
 
 
 def _http_transport_active() -> bool:

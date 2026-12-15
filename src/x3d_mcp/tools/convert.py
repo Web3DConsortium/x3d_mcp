@@ -9,7 +9,7 @@ import x3d.x3d as x3d_mod
 from x3d.x3d import X3D, Scene, head, meta
 from mcp.server.fastmcp import FastMCP
 
-from x3d_utils.encoding import child_field, decode_field, fields_for, xml_to_json
+from x3d_mcp.x3d_utils.encoding import child_field, decode_field, fields_for, xml_to_json
 
 
 def _parse_xml_to_model(xml_string: str) -> X3D:

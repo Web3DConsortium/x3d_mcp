@@ -4,7 +4,7 @@ Provides workflow-oriented tools that generate complete X3D scenes
 from high-level descriptions.
 """
 
-from x3d_utils.encoding import model_xml, xml_to_json
+from x3d_mcp.x3d_utils.encoding import model_xml, xml_to_json
 from x3d.x3d import (
     X3D, Scene, head, meta,
     Shape, Appearance, Material,

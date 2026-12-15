@@ -5,13 +5,10 @@ https://github.com/niknarra/x3d-mcp/blob/main/tests/test_generation.py
 (Nikhil Narra, Nicholas Polys -- Virginia Tech / Web3D Consortium).
 """
 
-import sys
 import pytest
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from tools.render import _x3dom_page, _x3dom_starter
+from x3d_mcp.tools.render import _x3dom_page, _x3dom_starter
 
 
 def test_basic_page():
@@ -77,7 +74,7 @@ def test_starter_generates_complete_page():
 # ---- helpers that don't need a browser ----
 
 def test_ensure_full_x3d_wraps_fragment():
-    from tools.render import _ensure_full_x3d
+    from x3d_mcp.tools.render import _ensure_full_x3d
     out = _ensure_full_x3d('<Shape><Box/></Shape>')
     assert out.lstrip().startswith("<?xml")
     assert "<X3D" in out and "<Scene>" in out and "<Box/>" in out
@@ -87,7 +84,7 @@ def test_ensure_full_x3d_wraps_fragment():
 
 
 def test_xite_page_loads_scene():
-    from tools.render import _xite_page
+    from x3d_mcp.tools.render import _xite_page
     html = _xite_page(320, 240)
     assert "x_ite" in html
     assert 'src="scene.x3d"' in html
@@ -98,7 +95,7 @@ def test_xite_page_loads_scene():
 def test_render_xite_smoke():
     pytest.importorskip("playwright")
     import asyncio
-    from tools.render import _render_xite_async
+    from x3d_mcp.tools.render import _render_xite_async
     scene = (
         '<X3D profile="Immersive" version="4.1"><Scene>'
         '<Viewpoint position="0 0 6"/>'
@@ -114,7 +111,7 @@ def test_render_xite_smoke():
 def test_render_xite_path_smoke(tmp_path):
     pytest.importorskip("playwright")
     import asyncio
-    from tools.render import _render_xite_path_async
+    from x3d_mcp.tools.render import _render_xite_path_async
     f = tmp_path / "scene.x3d"
     f.write_text(
         '<X3D profile="Immersive" version="4.1"><Scene>'
@@ -134,6 +131,6 @@ def test_render_xite_path_smoke(tmp_path):
 
 def test_xite_cdn_is_pinned():
     import re
-    from tools.render import _XITE_CDN_JS
+    from x3d_mcp.tools.render import _XITE_CDN_JS
     assert "@latest" not in _XITE_CDN_JS
     assert re.search(r"x_ite@\d+\.\d+\.\d+/", _XITE_CDN_JS), _XITE_CDN_JS

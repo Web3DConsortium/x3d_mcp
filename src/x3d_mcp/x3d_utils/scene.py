@@ -11,7 +11,7 @@ from x3d.x3d import X3D, Scene, head, meta, ROUTE
 
 from .x3duom import get_x3duom
 from .encoding import model_xml, xml_to_json
-from validation.semantic import _type_ancestry, _field_accepts
+from x3d_mcp.validation.semantic import _type_ancestry, _field_accepts
 
 
 class SceneError(Exception):

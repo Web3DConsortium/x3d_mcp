@@ -13,15 +13,13 @@ nodes get positional names like :Shape_2_2_1_1, and every instance is
 typed `a x3do:<NodeType>`.
 """
 
-import sys
 from pathlib import Path
 
 import pytest
 import rdflib
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from x3d_utils.ontology import PREFIXES, get_ontology
+from x3d_mcp.x3d_utils.ontology import PREFIXES, get_ontology
 
 FIXTURES = Path(__file__).resolve().parent / "fixtures" / "semantics"
 

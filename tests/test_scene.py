@@ -1,12 +1,7 @@
 """Tests for the scene state manager."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
 import pytest
-from x3d_utils.scene import SceneManager, SceneError
+from x3d_mcp.x3d_utils.scene import SceneManager, SceneError
 
 
 @pytest.fixture
@@ -205,7 +200,7 @@ def test_complete_scene(sm):
 
 def test_containerfield_override_nondefault_placement():
     """Granular mode can place a node in a non-default field (the x3d.py gap)."""
-    from validation.semantic import validate_semantic
+    from x3d_mcp.validation.semantic import validate_semantic
     s = SceneManager()
     ap = s.create_node("Appearance")
     pm = s.create_node("PhysicalMaterial")

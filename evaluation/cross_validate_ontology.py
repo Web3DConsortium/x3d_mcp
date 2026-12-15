@@ -17,9 +17,9 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 
-from validation.validate import validate_xml
-from x3d_utils.ontology import get_ontology
-from x3d_utils.x3duom import get_x3duom
+from x3d_mcp.validation.validate import validate_xml
+from x3d_mcp.x3d_utils.ontology import get_ontology
+from x3d_mcp.x3d_utils.x3duom import get_x3duom
 
 
 # Wrapper context needed to legally place a parent node under Scene,

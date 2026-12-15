@@ -1,12 +1,7 @@
 """Tests for containerField auto-fix (returns a corrected X3D document)."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from validation.autofix import autofix_containerfields
-from validation.semantic import validate_semantic
+from x3d_mcp.validation.autofix import autofix_containerfields
+from x3d_mcp.validation.semantic import validate_semantic
 
 
 def _wrap(body: str) -> str:

@@ -19,7 +19,7 @@ from lxml import etree
 
 from mcp.server.fastmcp import Context, FastMCP, Image
 
-from x3d_utils.source import _http_transport_active, load_x3d_source
+from x3d_mcp.x3d_utils.source import _http_transport_active, load_x3d_source
 
 
 _X3DOM_CDN_CSS = "https://www.x3dom.org/download/1.8.2/x3dom.css"
@@ -418,7 +418,7 @@ def register(mcp: FastMCP):
             save_path: Optional path to also write the PNG to disk (local/stdio
                        only; refused over the HTTP transport).
         """
-        from tools.granular import _scene_for
+        from x3d_mcp.tools.granular import _scene_for
         if _http_transport_active():
             return _SAVE_PATH_HTTP_ERROR if save_path else _HTTP_RENDER_ERROR
         try:

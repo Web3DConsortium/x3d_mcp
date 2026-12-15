@@ -166,7 +166,7 @@ class X3DUOM:
 
     def get_enriched_node(self, node_name: str) -> dict | None:
         """Return node info with tooltip data merged into fields."""
-        from x3d_utils.tooltips import get_tooltips
+        from x3d_mcp.x3d_utils.tooltips import get_tooltips
 
         nodes = self.get_concrete_nodes()
         node = nodes.get(node_name)
@@ -214,7 +214,7 @@ class X3DUOM:
 
     def get_coverage_report(self) -> dict:
         """Compare X3DUOM nodes/fields with tooltips. Returns drift report."""
-        from x3d_utils.tooltips import get_tooltips
+        from x3d_mcp.x3d_utils.tooltips import get_tooltips
 
         tips = get_tooltips()
         tip_nodes = tips.get_nodes()

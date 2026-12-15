@@ -4,6 +4,7 @@ import tomllib
 from pathlib import Path
 
 from packaging.requirements import Requirement
+from packaging.version import Version
 
 ROOT = Path(__file__).resolve().parent.parent
 PYPROJECT = tomllib.loads((ROOT / "pyproject.toml").read_text())
@@ -30,7 +31,7 @@ def test_schema_files_are_package_data():
     # validation/schemas/ at runtime; without package data an installed
     # wheel fails with "x3d-4.1.xsd: No such file".
     package_data = PYPROJECT.get("tool", {}).get("setuptools", {}).get("package-data", {})
-    patterns = package_data.get("validation", [])
+    patterns = package_data.get("x3d_mcp.validation", [])
     assert any(p.startswith("schemas/") for p in patterns), package_data
 
 
@@ -39,3 +40,15 @@ def test_x3d_supported_versions():
     assert "4.0.65.5" not in spec
     assert "4.0.65.8" in spec
     assert "5" not in spec
+
+
+def test_ci_minimums_match_pyproject():
+    minimums = [Requirement(s) for s in (ROOT / "ci/minimum.txt").read_text().splitlines()
+                if s and not s.startswith("#")]
+    expected = {Requirement(s).name for s in PYPROJECT["project"]["dependencies"]}
+    assert {r.name for r in minimums} == expected
+    for req in minimums:
+        pinned, = req.specifier
+        assert pinned.operator == "=="
+        lower, = (s for s in _requirement(req.name).specifier if s.operator == ">=")
+        assert Version(lower.version) == Version(pinned.version)

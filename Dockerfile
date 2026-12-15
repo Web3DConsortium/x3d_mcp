@@ -24,11 +24,10 @@ COPY src/ ./src/
 # Install runtime dependencies only (no [dev] / pytest).
 RUN pip install --no-cache-dir .
 
-ENV PYTHONPATH=/app/src:/app
 ENV PYTHONUNBUFFERED=1
 ENV MCP_TRANSPORT=streamable-http
 ENV PORT=8000
 
 EXPOSE 8000
 
-CMD ["python", "src/server.py"]
+CMD ["x3d-mcp"]

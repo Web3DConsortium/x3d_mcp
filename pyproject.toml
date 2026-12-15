@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 dependencies = [
     # mcp 2.x renamed mcp.server.fastmcp (FastMCP -> MCPServer); stay on 1.x
     # until the server is migrated.
-    "mcp>=1.7,<2",
+    "mcp>=1.27.1,<2",
     "x3d>=4.0.65.8,<5",
     "lxml>=6.0",
     "xmlschema>=4.3",
@@ -18,9 +18,13 @@ dependencies = [
     "rdflib>=7.0",
 ]
 
+[project.scripts]
+x3d-mcp = "x3d_mcp.server:main"
+
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "packaging>=24",
 ]
 # render_image renders scenes to PNG via headless Chromium. Heavy, so optional:
 #   pip install 'x3d-mcp[render]' && python -m playwright install chromium
@@ -28,9 +32,18 @@ render = [
     "playwright>=1.40",
 ]
 
+[tool.setuptools]
+py-modules = []
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["x3d_mcp", "x3d_mcp.*"]
+namespaces = false
+
 [tool.setuptools.package-data]
 # XSD, JSON schema, X3DUOM, tooltips and ontology files read at runtime.
-validation = ["schemas/*"]
+"x3d_mcp.validation" = ["schemas/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+pythonpath = ["src", "."]

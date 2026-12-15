@@ -6,12 +6,12 @@ Exposes validation pipeline as MCP tools.
 import json
 from mcp.server.fastmcp import FastMCP
 
-from validation.validate import validate_xml, validate_json
-from validation.semantic import validate_semantic as _validate_semantic
+from x3d_mcp.validation.validate import validate_xml, validate_json
+from x3d_mcp.validation.semantic import validate_semantic as _validate_semantic
 from mcp.server.fastmcp import Context
-from validation.autofix import autofix_containerfields
-from tools.granular import _scene_for
-from x3d_utils.source import load_x3d_source
+from x3d_mcp.validation.autofix import autofix_containerfields
+from x3d_mcp.tools.granular import _scene_for
+from x3d_mcp.x3d_utils.source import load_x3d_source
 
 
 def register(mcp: FastMCP):

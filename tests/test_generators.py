@@ -7,7 +7,6 @@ import random
 import tempfile
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dataset.generators.numeric_sequences import (
@@ -16,7 +15,7 @@ from dataset.generators.numeric_sequences import (
     generate_interpolator,
 )
 from dataset.generate import generate_examples
-from validation.validate import validate_xml
+from x3d_mcp.validation.validate import validate_xml
 
 
 class TestIndexedFaceSet:

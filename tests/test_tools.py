@@ -1,15 +1,10 @@
 """Integration tests for MCP tools."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from validation.validate import validate_xml
+from x3d_mcp.validation.validate import validate_xml
 
 
 def test_workflow_create_scene():
-    from tools.workflow import _serialize
+    from x3d_mcp.tools.workflow import _serialize
     from x3d.x3d import X3D, Scene, head, meta, Shape, Box
 
     model = X3D(
@@ -74,7 +69,7 @@ def test_workflow_compose_scene():
 
 
 def test_granular_scene_building():
-    from x3d_utils.scene import SceneManager
+    from x3d_mcp.x3d_utils.scene import SceneManager
     sm = SceneManager()
 
     shape_id = sm.create_node("Shape")
@@ -94,7 +89,7 @@ def test_granular_scene_building():
 
 
 def test_granular_def_use():
-    from x3d_utils.scene import SceneManager
+    from x3d_mcp.x3d_utils.scene import SceneManager
     sm = SceneManager()
 
     shape_id = sm.create_node("Shape")
@@ -107,7 +102,7 @@ def test_granular_def_use():
 
 
 def test_query_list_nodes():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     components = uom.get_components()
     geo3d = components.get("Geometry3D", [])
@@ -118,7 +113,7 @@ def test_query_list_nodes():
 
 
 def test_query_describe_node():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     nodes = uom.get_concrete_nodes()
     box = nodes["Box"]
@@ -127,14 +122,14 @@ def test_query_describe_node():
 
 
 def test_query_list_components():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     components = uom.get_components()
     assert len(components) == 37
 
 
 def test_query_list_profiles():
-    from x3d_utils.x3duom import get_x3duom
+    from x3d_mcp.x3d_utils.x3duom import get_x3duom
     uom = get_x3duom()
     profiles = uom.get_profiles()
     assert "Interchange" in profiles
@@ -142,7 +137,7 @@ def test_query_list_profiles():
 
 
 def test_convert_xml_to_json():
-    from x3d_utils.encoding import xml_to_json
+    from x3d_mcp.x3d_utils.encoding import xml_to_json
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <X3D profile="Interchange" version="4.1">
   <Scene>
@@ -160,7 +155,7 @@ def test_convert_xml_to_json():
 
 
 def test_convert_xml_to_vrml():
-    from tools.convert import _parse_xml_to_model
+    from x3d_mcp.tools.convert import _parse_xml_to_model
     xml = """<?xml version="1.0" encoding="UTF-8"?>
 <X3D profile="Interchange" version="4.1">
   <Scene>

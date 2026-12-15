@@ -6,8 +6,8 @@ import pytest
 from mcp.server.fastmcp import FastMCP
 from lxml import etree
 
-from tools import convert, granular, validate_tool, workflow
-from validation.validate import validate_json, validate_xml
+from x3d_mcp.tools import convert, granular, validate_tool, workflow
+from x3d_mcp.validation.validate import validate_json, validate_xml
 
 
 XML = """<X3D version="4.1" profile="Full"><Scene>
@@ -121,7 +121,7 @@ def test_schema_compatibility_is_explicit_and_rejects_invalid_nodes():
 
 
 def test_json_preserves_escaped_mfstrings():
-    from x3d_utils.encoding import decode_field
+    from x3d_mcp.x3d_utils.encoding import decode_field
     assert decode_field(r'"a \"b\"" "a\\b" ""', "MFString") == ['a "b"', 'a\\b', '']
 
 

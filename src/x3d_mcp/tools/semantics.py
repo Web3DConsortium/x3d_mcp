@@ -14,10 +14,15 @@ import json
 
 from mcp.server.fastmcp import FastMCP
 
-from x3d_utils.ontology import get_ontology
+from x3d_mcp.x3d_utils.ontology import ONTOLOGY_PATH, get_ontology
 
 
 def register(mcp: FastMCP):
+
+    @mcp.resource("x3d://ontology/4.0", mime_type="text/turtle")
+    def x3d_ontology() -> str:
+        """Read the bundled Web3D X3D 4.0 ontology used by query_ontology."""
+        return ONTOLOGY_PATH.read_text(encoding="utf-8")
 
     @mcp.tool()
     def query_ontology(sparql: str) -> str:

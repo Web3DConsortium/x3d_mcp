@@ -1,11 +1,6 @@
 """Tests for the X3DUOM parser."""
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from x3d_utils.x3duom import get_x3duom, X3DUOM
+from x3d_mcp.x3d_utils.x3duom import get_x3duom, X3DUOM
 
 
 def test_loads_x3duom():

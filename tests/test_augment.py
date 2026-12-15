@@ -1,12 +1,9 @@
 """Tests for augmentation pipeline (Issue #3)."""
 
 import json
-import sys
 import random
 import tempfile
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dataset.schema import TrainingExample
 from dataset.augment import (

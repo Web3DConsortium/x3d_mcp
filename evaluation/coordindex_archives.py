@@ -14,7 +14,7 @@ from zipfile import ZipFile
 
 from lxml import etree
 
-from validation.semantic import _check_coordindex_health
+from x3d_mcp.validation.semantic import _check_coordindex_health
 
 
 def documents(path):
@@ -30,10 +30,11 @@ def documents(path):
         yield path.name, path.read_bytes()
 
 
-def scan(path, verbose=False):
+def scan(path, verbose=False, *, large_files=False):
     counts = Counter()
     checks = Counter()
-    parser = etree.XMLParser(no_network=True, load_dtd=False, resolve_entities=False)
+    parser = etree.XMLParser(no_network=True, load_dtd=False, resolve_entities=False,
+                             huge_tree=large_files)
     for name, data in documents(path):
         counts["documents"] += 1
         try:
@@ -65,6 +66,8 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("paths", nargs="+", type=Path)
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument("--large-files", action="store_true",
+                        help="Allow large XML attributes in trusted local archives only")
     args = parser.parse_args()
     for path in args.paths:
-        print(json.dumps(scan(path, args.verbose)), flush=True)
+        print(json.dumps(scan(path, args.verbose, large_files=args.large_files)), flush=True)

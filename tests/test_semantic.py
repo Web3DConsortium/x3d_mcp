@@ -5,12 +5,7 @@ https://github.com/niknarra/x3d-mcp/blob/main/tests/test_semantic_check.py
 (Nikhil Narra, Nicholas Polys -- Virginia Tech / Web3D Consortium).
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from validation.semantic import validate_semantic
+from x3d_mcp.validation.semantic import validate_semantic
 
 
 def _wrap(scene_body: str, profile: str = "Immersive") -> str:

@@ -1,11 +1,8 @@
 """Tests for dataset schema normalization (Issue #2)."""
 
 import json
-import sys
 import tempfile
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from dataset.schema import (
     TrainingExample,

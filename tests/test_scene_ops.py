@@ -5,13 +5,8 @@ https://github.com/niknarra/x3d-mcp/blob/main/tests/test_scene_manipulation.py
 (Nikhil Narra, Nicholas Polys -- Virginia Tech / Web3D Consortium).
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
-from tools.scene_ops import _modify_node, _remove_node, _move_node
-from validation.validate import validate_xml
+from x3d_mcp.tools.scene_ops import _modify_node, _remove_node, _move_node
+from x3d_mcp.validation.validate import validate_xml
 
 
 SAMPLE_SCENE = '''<?xml version="1.0" encoding="UTF-8"?>

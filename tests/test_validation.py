@@ -1,12 +1,10 @@
 """Tests for the validation pipeline."""
 
 import json
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from validation.validate import validate_xml, validate_json
+from x3d_mcp.validation.validate import validate_xml, validate_json
 
 
 def test_valid_minimal_scene():
@@ -182,7 +180,7 @@ def test_json_error_format_includes_path():
 
 def test_strip_xsi_recognizes_standard_namespace_only_on_root():
     from lxml import etree
-    from validation.validate import _strip_xsi
+    from x3d_mcp.validation.validate import _strip_xsi
     node = etree.XML('<X3D xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
                      'xsi:noNamespaceSchemaLocation="scene.xsd" profile="Full"/>')
     _strip_xsi(node)

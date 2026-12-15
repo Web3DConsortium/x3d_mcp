@@ -13,8 +13,8 @@ structural and intent-dependent; the validator reports it for a human decision.
 
 from lxml import etree
 
-from x3d_utils.x3duom import get_x3duom
-from validation.semantic import (
+from x3d_mcp.x3d_utils.x3duom import get_x3duom
+from x3d_mcp.validation.semantic import (
     _local_tag, _type_ancestry, _node_field_map, _field_accepts,
 )
 

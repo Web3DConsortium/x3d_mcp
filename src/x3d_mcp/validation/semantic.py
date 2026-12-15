@@ -12,7 +12,7 @@ import re
 from dataclasses import dataclass
 from lxml import etree
 
-from x3d_utils.x3duom import get_x3duom
+from x3d_mcp.x3d_utils.x3duom import get_x3duom
 
 
 _GROUPING_NODES = {

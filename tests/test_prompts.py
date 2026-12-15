@@ -6,14 +6,9 @@ https://github.com/niknarra/x3d-mcp by Nikhil Narra and Nicholas Polys
 (Virginia Tech / Web3D Consortium).
 """
 
-import sys
-from pathlib import Path
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-
 from mcp.server.fastmcp import FastMCP
 
-from tools.prompts import register
+from x3d_mcp.tools.prompts import register
 
 
 def _build_mcp():

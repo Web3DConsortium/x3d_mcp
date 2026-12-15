@@ -7,5 +7,6 @@ services:
       - ./src:/app/src
       - ./tests:/app/tests
       - ./dataset:/app/dataset
+      - ./evaluation:/app/evaluation
       - ./examples:/app/examples
       - ./output:/app/output
