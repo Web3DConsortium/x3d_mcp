@@ -283,3 +283,158 @@ def test_clean_names_not_flagged():
         '<Appearance><Material/></Appearance><Box/></Shape></Transform>'
         '<Viewpoint description="v"/>'))
     assert "naming-convention" not in report
+
+
+# ---- IndexedFaceSet coordIndex health (ISO/IEC 19775-1 13.3.6) ----
+# The XSD types coordIndex as an int array and Coordinate.point as floats,
+# and checks no relation between them: both fault fixtures below pass
+# validate_xml (measured, valid: True). A bad index renders corrupt or blank
+# depending on the player, so this Level-4 check is the only guard.
+
+def test_coordindex_out_of_range_error():
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 3 -1'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-out-of-range" in report
+    assert "3 point" in report          # message quotes the real counts
+
+
+def test_coordindex_in_range_clean():
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 2 -1'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-" not in report
+
+
+def test_coordindex_trailing_separator_optional():
+    # The spec: "The last face may be (but does not have to be) followed by
+    # a -1 index." A separator-free all-distinct list is a legal single face.
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 2'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-" not in report
+
+
+def test_coordindex_negative_index_error():
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 -2 2 -1'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-out-of-range" in report
+
+
+def test_coordindex_empty_warned():
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-empty" in report
+
+
+def test_coordindex_no_coordinate_node_error():
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 2 -1'/></Shape>"))
+    assert "coordindex-out-of-range" in report
+
+
+def test_coordindex_use_coordinate_resolved():
+    # The out-of-range defect must be caught through a <Coordinate USE=.../>.
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 2 -1'>"
+        "<Coordinate DEF='Pts' point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"
+        "<Shape><IndexedFaceSet coordIndex='0 1 5 -1'>"
+        "<Coordinate USE='Pts'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-out-of-range" in report
+
+
+def test_coordindex_missing_separator_warned():
+    # Repeated indices with no -1 anywhere mean concatenated faces: a single
+    # valid polygon never revisits a vertex.
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 2 0 2 3'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0 1 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-missing-separator" in report
+
+
+def test_coordindex_degenerate_face_error():
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 1 -1'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-degenerate-face" in report
+
+    report2 = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet coordIndex='0 1 -1'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert "coordindex-degenerate-face" in report2
+
+
+def test_coordindex_use_ifs_skipped():
+    # A USE'd IndexedFaceSet reuses the DEF'd node wholesale; only the DEF
+    # site is checked, and a healthy DEF produces no coordindex diagnostics.
+    report = validate_semantic(_wrap(
+        "<Shape><IndexedFaceSet DEF='Mesh' coordIndex='0 1 2 -1'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"
+        "<Shape><IndexedFaceSet USE='Mesh'/></Shape>"))
+    assert "coordindex-" not in report
+
+
+def test_coordindex_dynamic_fields_are_indeterminate():
+    for body in (
+        "<IndexedFaceSet coordIndex='0 1 2'><ProtoInstance name='Coords' containerField='coord'/></IndexedFaceSet>",
+        "<IndexedFaceSet coordIndex='0 1 2'><IS><connect nodeField='coord' protoField='c'/></IS></IndexedFaceSet>",
+        "<IndexedFaceSet><IS><connect nodeField='coordIndex' protoField='indices'/></IS></IndexedFaceSet>",
+        "<IndexedFaceSet coordIndex='0 1 2'><Coordinate><IS><connect nodeField='point' protoField='points'/></IS></Coordinate></IndexedFaceSet>",
+    ):
+        assert "coordindex-" not in validate_semantic(_wrap("<Shape>" + body + "</Shape>"))
+
+
+def test_coordindex_still_checks_known_faces_with_dynamic_points():
+    xml = _wrap("<Shape><IndexedFaceSet coordIndex='0 1 1 -1'>"
+                "<ProtoInstance name='Points' containerField='coord'/>"
+                "</IndexedFaceSet></Shape>")
+    result = validate_semantic(xml)
+    assert "coordindex-out-of-range" not in result
+    assert "coordindex-degenerate-face" in result
+
+
+def test_coordindex_repeats_are_per_face_and_bounded():
+    indices = "0 1 2 1 -1 " * 1000 + "0 1 2 -1 0 2 1 -1"
+    result = validate_semantic(_wrap(
+        f"<Shape><IndexedFaceSet coordIndex='{indices}'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert result.count("coordindex-repeated-index") == 1
+    assert "1000 faces" in result and "0, 1, 2" in result
+    assert "coordindex-missing-separator" not in result
+    assert len(result) < 1500
+
+
+def test_coordindex_degenerate_diagnostics_are_bounded():
+    indices = "0 0 1 -1 " * 500
+    result = validate_semantic(_wrap(
+        f"<Shape><IndexedFaceSet coordIndex='{indices}'>"
+        "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"))
+    assert result.count("coordindex-degenerate-face") == 1
+    assert "500 faces" in result and len(result) < 1500
+
+
+def test_coordindex_respects_proto_scopes():
+    coord = "<Coordinate DEF='C' point='0 0 0 1 0 0 0 1 0'/>"
+    xml = _wrap(f"<Shape><IndexedFaceSet coordIndex='0 1 2'>{coord}</IndexedFaceSet></Shape>"
+                "<ProtoDeclare name='P'><ProtoBody><Shape><PointSet>"
+                "<Coordinate DEF='C' point='0 0 0'/></PointSet></Shape></ProtoBody></ProtoDeclare>"
+                "<Shape><IndexedFaceSet coordIndex='0 1 2'><Coordinate USE='C'/>"
+                "</IndexedFaceSet></Shape>")
+    assert "coordindex-out-of-range" not in validate_semantic(xml)
+
+
+def test_coordindex_namespaced_face_and_invalid_negative():
+    result = validate_semantic("<Scene xmlns='urn:test'><Shape><IndexedFaceSet coordIndex='0,1,-2,-1'>"
+                               "<CoordinateDouble point='0 0 0, 1 0 0, 0 1 0'/>"
+                               "</IndexedFaceSet></Shape></Scene>")
+    assert "coordindex-out-of-range" in result
+
+
+def test_coordindex_runtime_routes_do_not_imply_empty_mesh():
+    xml = _wrap("<Shape><IndexedFaceSet DEF='Mesh'><Coordinate DEF='C'/></IndexedFaceSet></Shape>"
+                "<Shape><IndexedFaceSet coordIndex='0 1 2'><Coordinate USE='C'/></IndexedFaceSet></Shape>"
+                "<ROUTE fromNode='Script' fromField='points' toNode='C' toField='point'/>"
+                "<ROUTE fromNode='Script' fromField='indices' toNode='Mesh' toField='set_coordIndex'/>")
+    assert "coordindex-" not in validate_semantic(xml)

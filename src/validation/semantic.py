@@ -626,6 +626,143 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
     return diagnostics
 
 
+_IFS_SPEC_URL = (
+    "https://www.web3d.org/specifications/X3Dv4/"
+    "ISO-IEC19775-1v4-IS/Part01/components/geometry3D.html#IndexedFaceSet"
+)
+
+# Concrete X3DCoordinateNode types an IndexedFaceSet can index into.
+_COORDINATE_TAGS = {"Coordinate", "CoordinateDouble", "GeoCoordinate"}
+
+
+def _mesh_scope(el):
+    """DEF names inside a prototype body are local to that body."""
+    return next((parent for parent in el.iterancestors()
+                 if _local_tag(parent) == "ProtoBody"), None)
+
+
+def _dynamic_field(el, field, routes):
+    """An IS binding can replace a literal. ROUTEs can populate empty arrays."""
+    for binding in el.findall("{*}IS/{*}connect"):
+        if binding.get("nodeField") in (field, "set_" + field):
+            return True
+    return (not (el.get(field) or "").strip() and el.get("DEF") is not None
+            and (_mesh_scope(el), el.get("DEF"), field) in routes)
+
+
+def _point_count(mesh, definitions, routes):
+    """None means unknown at authoring time. Zero means statically empty."""
+    if _dynamic_field(mesh, "coord", routes):
+        return None
+    coord = next((c for c in mesh if _local_tag(c) in _COORDINATE_TAGS), None)
+    if coord is None:
+        if any(_local_tag(c) == "ProtoInstance" and c.get("containerField", "coord") == "coord"
+               for c in mesh):
+            return None
+        return 0
+    if coord.get("USE"):
+        coord = definitions.get((_mesh_scope(coord), coord.get("USE")))
+        if coord is None:
+            return None  # the DEF/USE checker handles unresolved names
+    if _dynamic_field(coord, "point", routes):
+        return None
+    return _count(coord.get("point", "")) // 3
+
+
+def _face_health(indices):
+    """Count bad faces while keeping at most three examples of each problem."""
+    counts = {"degenerate": 0, "repeated": 0}
+    samples = {key: [] for key in counts}
+    vertices = set()
+    start = 0
+    face = 0
+    for end, index in enumerate(indices):
+        if index != -1:
+            vertices.add(index)
+            continue
+        if len(vertices) < 3:
+            problem = "degenerate"
+        elif len(vertices) < end - start:
+            problem = "repeated"
+        else:
+            problem = None
+        if problem:
+            counts[problem] += 1
+            if len(samples[problem]) < 3:
+                samples[problem].append(str(face))
+        face += 1
+        vertices.clear()
+        start = end + 1
+    for key, count in counts.items():
+        if count:
+            yield key, count, ", ".join(samples[key])
+
+
+def _check_coordindex_health(scene: etree._Element) -> list[Diagnostic]:
+    """Compare IndexedFaceSet indices with statically available coordinates.
+
+    ISO/IEC 19775-1 13.3.6 permits omitting the final -1. Fewer than three
+    distinct indices proves degeneracy. Coincident positions under distinct
+    indices require a separate geometry check. Repeats alone are warnings.
+    """
+    diagnostics: list[Diagnostic] = []
+    definitions = {}
+    routes = set()
+    for el in scene.iter():
+        tag = _local_tag(el)
+        if tag in _COORDINATE_TAGS and el.get("DEF"):
+            definitions[_mesh_scope(el), el.get("DEF")] = el
+        elif tag == "ROUTE":
+            routes.add((_mesh_scope(el), el.get("toNode"),
+                        el.get("toField", "").removeprefix("set_")))
+
+    for el in scene.iter("{*}IndexedFaceSet"):
+        if el.get("USE") or _dynamic_field(el, "coordIndex", routes):
+            continue
+        name = el.get("DEF", "")
+        label = f"IndexedFaceSet (DEF={name!r})" if name else "IndexedFaceSet"
+
+        def report(level, check, text):
+            diagnostics.append(Diagnostic(level, "coordindex-" + check,
+                                          f"{label}: {text}", "IndexedFaceSet", name))
+
+        tokens = el.get("coordIndex", "").replace(",", " ").split()
+        if not tokens:
+            report("warning", "empty", "No coordIndex values. This mesh defines no faces.")
+            continue
+        try:
+            indices = [int(t) for t in tokens]
+        except ValueError:
+            continue  # lexical diagnostics belong to the XSD checker
+
+        points = _point_count(el, definitions, routes)
+        minimum, maximum = min(indices), max(indices)
+        if minimum < -1:
+            report("error", "out-of-range",
+                   f"Index {minimum} is invalid. Only -1 may separate faces.")
+        if points is not None and maximum >= points:
+            report("error", "out-of-range",
+                   f"Index {maximum} needs at least {maximum + 1} points, "
+                   f"but the coordinate array has {points} point(s). See {_IFS_SPEC_URL}")
+
+        has_separator = -1 in indices
+        if indices[-1] != -1:
+            indices.append(-1)
+        for kind, count, examples in _face_health(indices):
+            summary = f"{count} face{'s' if count != 1 else ''} (zero-based indices {examples})"
+            if kind == "degenerate":
+                report("error", "degenerate-face",
+                       f"{summary} with fewer than three distinct indices. "
+                       f"Remove empty faces and check repeated vertices. See {_IFS_SPEC_URL}")
+            elif has_separator:
+                report("warning", "repeated-index",
+                       f"{summary} with repeated vertices. Check each polygon for overlaps.")
+            else:
+                report("warning", "missing-separator",
+                       "Repeated indices without any -1. Check for missing face separators.")
+    return diagnostics
+
+
 def _check_missing_viewpoint(scene: etree._Element) -> list[Diagnostic]:
     if list(scene.iter("Viewpoint")):
         return []
@@ -647,6 +784,7 @@ _ALL_CHECKS = [
     _check_route_validity,
     _check_naming_conventions,
     _check_interpolator_keys,
+    _check_coordindex_health,
     _check_missing_viewpoint,
 ]
 
