@@ -1,6 +1,6 @@
 # x3d_mcp
 
-Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **37 tools**, **four guided prompts** and **two read-only ontology resources**. It runs locally over stdio or serves clients over Streamable HTTP.
+Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **38 tools**, **four guided prompts**, **two ontologies** and a **searchable Example Archives index**. It runs locally over stdio or serves clients over Streamable HTTP.
 
 [Quickstart](#quickstart) · [Client configuration](#client-configuration) · [Validation](#validation-pipeline) · [Tools](#mcp-tools) · [Tests](#testing-and-evaluation) · [Self-hosting](DEPLOYMENT.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
 
@@ -213,6 +213,7 @@ The wheel installs the server under `x3d_mcp`. The dataset, evaluation and test 
 | [`x3d_utils/`](src/x3d_mcp/x3d_utils) | Scene graph, typed encoding, input handling, X3DUOM, tooltips and ontology loading |
 | [`validation/`](src/x3d_mcp/validation) | XML and JSON validation, semantic diagnostics and `containerField` repair |
 | [`validation/schemas/`](src/x3d_mcp/validation/schemas) | Bundled schemas, DTDs, object models, tooltip profile and Turtle ontology |
+| [`data/`](src/x3d_mcp/data) | Compressed archive metadata, source fingerprints and exclusions |
 | [`tests/`](tests) and [`ci/`](ci) | Regression tests, dependency constraints and installed-wheel checks |
 | [`evaluation/`](evaluation) | Validation coverage, ontology comparisons and mesh scans |
 | [`dataset/`](dataset) | Command-line utilities for preparing training data |
@@ -272,6 +273,29 @@ For document checks, supply either inline `content` or a local `path` over stdio
 | `list_components` | Return each component’s node names and count. |
 | `list_profiles` | List profile names, descriptions and documentation links. |
 
+### Example Archives
+
+Search **4,038 catalogued examples** or include auxiliary scene files for a total of 16,630 records across seven Web3D collections. The index works offline. The models remain at their original source.
+
+| Tool | Description |
+|---|---|
+| `search_examples` | Find examples by text, collection, component, node, encoding, pattern, split, schema result and license metadata. |
+
+Try `search_examples` with these arguments.
+
+```json
+{
+  "collection": "X3dForWebAuthors",
+  "node": "TimeSensor",
+  "pattern": "animation-chain",
+  "encoding": "turtle",
+  "catalogued": true,
+  "limit": 5
+}
+```
+
+Read the returned `uri` as an MCP resource to see the source and encoding links, component list, license declarations and QA results. Read `x3d://examples/index` for the snapshot version and totals. See [search and export](docs/example-archives.md) and the [dataset card](docs/archive-build.md).
+
 ### Semantic Query Tools
 
 The query tools use X3D 4.0 by default. Pass `ontology_version="4.1"` for the draft ontology. Both are available as Turtle resources at `x3d://ontology/4.0` and `x3d://ontology/4.1`. See [scene queries and examples](docs/scene-queries.md) for questions about a model's triples and the ontology comparison. For example, `node_parents("Sphere")` identifies `Shape.geometry` as a possible placement. Confirm candidate placements with the XML and semantic validators.
@@ -327,6 +351,16 @@ These four prompts guide a client through a sequence of calls. They are adapted 
 | `convert_to_x3dom` | None | Turn a scene into an interactive HTML page. |
 
 ## Dataset Pipeline
+
+To export the [Example Archives metadata](docs/example-archives.md) and check split integrity, run the following command from the repository root.
+
+```sh
+python -m dataset.export_archives --output-dir build/example-archives
+```
+
+The three JSONL partitions, `qa.json` and `manifest.json` support retrieval and dataset research. Review each source license before training or redistributing models.
+
+### Instruction examples
 
 Run these commands from the checkout. They prepare JSONL training examples independently of the MCP server.
 

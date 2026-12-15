@@ -42,7 +42,7 @@ The original PR reported errors in 29 files. Accounting for prototype and runtim
 
 ## Build a reproducible research dataset
 
-1. [Archive index and corpus · #22](https://github.com/Web3DConsortium/x3d_mcp/issues/22). Start with a small versioned metadata index linking to the source encodings. Record provenance, checksums, licenses and validation outcomes. Verify redistribution rights before packaging examples.
-2. [Training data · #31](https://github.com/Web3DConsortium/x3d_mcp/issues/31). Use that index to select tested examples and label design patterns. Keep all encodings and variants of one scene in the same train or evaluation split.
+1. [Archive index and corpus · #22](https://github.com/Web3DConsortium/x3d_mcp/issues/22). The [search tool and MCP resources](example-archives.md) cover seven collections. CI builds versioned JSONL partitions and checks their provenance. Keep the upstream ZIP fingerprints with each refresh.
+2. [Training data · #31](https://github.com/Web3DConsortium/x3d_mcp/issues/31). The [dataset card](archive-build.md) records validation differences, metadata coverage, design patterns and split rules. Review rights and group boundaries before selecting scenes for training. Instruction pairs, training runs and third-party hosting remain separate follow-ups.
 3. [Benchmark · #12](https://github.com/Web3DConsortium/x3d_mcp/issues/12). Reuse published Web3D 2024 prompts where possible. Compare direct generation and MCP-assisted generation with the same model, prompts and budget. Report XML validity, semantic findings, visual task completion, retries and cost separately.
 4. [Web3D 2026 materials · #15](https://github.com/Web3DConsortium/x3d_mcp/issues/15). The [paper](Model_Context_Protocol__MCP__for_Machine_Aided_X3D_Authoring.pdf) is available. Link the proceedings, slides and recording when available for distribution.

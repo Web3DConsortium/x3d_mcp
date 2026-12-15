@@ -4,6 +4,7 @@
 
 ### Authoring
 
+- Added offline search of the Web3D Example Archives, per-scene MCP resources and a versioned research dataset with metadata, encoding links, validation checks and grouped splits.
 - Added a scene-level SPARQL tool for inline Turtle and optional draft X3D 4.1 ontology queries. X3D 4.0 remains the default. Both ontologies are available as MCP resources.
 - Added static HTML model documentation and Schematron validation through optional local Web3D stylesheets.
 - Added checks for malformed URL fallbacks, out-of-range mesh indices, degenerate faces and repeated vertices. Runtime bindings are taken into account when testing mesh bounds.
