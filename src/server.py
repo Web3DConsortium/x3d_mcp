@@ -71,6 +71,11 @@ if _IS_HTTP:
     _fastmcp_kwargs["host"] = os.environ.get("HOST", "0.0.0.0")
     _fastmcp_kwargs["port"] = int(os.environ.get("PORT", "8000"))
 
+if _IS_HTTP:
+    INSTRUCTIONS += (
+        "\nHTTP exception: server-side PNG rendering is disabled. Use x3dom_page "
+        "to preview trusted content locally instead of calling a PNG tool."
+    )
 mcp = FastMCP("x3d-mcp", instructions=INSTRUCTIONS, **_fastmcp_kwargs)
 
 workflow.register(mcp)

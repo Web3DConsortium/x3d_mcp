@@ -1,0 +1,9 @@
+PR 38 • isolated CPython 3.12.16 on macOS arm64, mcp 1.30.0, x3d 4.0.65.8
+python -m pytest -q with Playwright Chromium (Docker unavailable)
+........................................................................ [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 91%]
+............................                                             [100%]
+316 passed in 21.12s
+Separate clean wheel install: initialize, list_tools (34), create_geometry, validate_x3d and node_parents passed via stdio.

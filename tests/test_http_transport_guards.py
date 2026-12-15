@@ -154,3 +154,15 @@ def test_render_image_save_path_still_works_over_stdio(monkeypatch, tmp_path):
     _asyncio.run(tool("render_image")(content=INLINE_SCENE, save_path=str(target)))
 
     assert target.read_bytes() == b"\x89PNG fake"
+
+
+@pytest.mark.parametrize("transport", ["http", "streamable-http"])
+@pytest.mark.parametrize("name", ["render_image", "render_current_scene"])
+def test_http_never_launches_renderer(monkeypatch, name, transport):
+    monkeypatch.setenv("MCP_TRANSPORT", transport)
+    captured = []
+    tool = _render_tools(monkeypatch, captured)
+    args = {"content": INLINE_SCENE} if name == "render_image" else {}
+    result = _asyncio.run(tool(name)(**args))
+    assert not captured
+    assert "disabled" in result and "stdio" in result

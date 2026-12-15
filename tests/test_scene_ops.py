@@ -241,3 +241,15 @@ def test_modify_def_with_apostrophe():
 def test_modify_missing_def_with_apostrophe_reports_not_found():
     out = _modify_node(_ONE_T, "it's", {"translation": "1 2 3"})
     assert "No node with DEF=" in out
+
+
+def test_modify_rejects_unknown_and_non_attribute_fields():
+    for field in ("translatoin", "children", "addChildren"):
+        result = _modify_node(_ONE_T, "T", {field: "bad"})
+        assert field in result and "<X3D" not in result
+
+
+def test_modify_rejects_null_and_object_values():
+    for value in (None, [1, None, 3], {"x": 0}):
+        result = _modify_node(_ONE_T, "T", {"translation": value})
+        assert "translation" in result and "<X3D" not in result

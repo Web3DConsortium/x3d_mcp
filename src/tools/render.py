@@ -304,9 +304,14 @@ def _x3dom_starter(
     return _x3dom_page(scene_content, title=title, width=width, height=height)
 
 
+_HTTP_RENDER_ERROR = (
+    "Server-side PNG rendering is disabled over HTTP. Use local stdio with "
+    "trusted scenes, or request an interactive page with x3dom_page."
+)
+
 _SAVE_PATH_HTTP_ERROR = (
     "save_path is disabled over the HTTP transport: it would let remote "
-    "callers write files on the server. The PNG is returned in the response."
+    "callers write files on the server. Use local stdio for PNG rendering."
 )
 
 
@@ -372,8 +377,8 @@ def register(mcp: FastMCP):
             save_path: Optional path to also write the PNG to disk (local/stdio
                        only; refused over the HTTP transport).
         """
-        if save_path and _http_transport_active():
-            return _SAVE_PATH_HTTP_ERROR
+        if _http_transport_active():
+            return _SAVE_PATH_HTTP_ERROR if save_path else _HTTP_RENDER_ERROR
         try:
             text = load_x3d_source(content, path)   # validates exactly-one-of
         except ValueError as exc:
@@ -414,8 +419,8 @@ def register(mcp: FastMCP):
                        only; refused over the HTTP transport).
         """
         from tools.granular import _scene_for
-        if save_path and _http_transport_active():
-            return _SAVE_PATH_HTTP_ERROR
+        if _http_transport_active():
+            return _SAVE_PATH_HTTP_ERROR if save_path else _HTTP_RENDER_ERROR
         try:
             import playwright.async_api  # noqa: F401
         except ImportError:

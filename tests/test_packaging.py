@@ -32,3 +32,10 @@ def test_schema_files_are_package_data():
     package_data = PYPROJECT.get("tool", {}).get("setuptools", {}).get("package-data", {})
     patterns = package_data.get("validation", [])
     assert any(p.startswith("schemas/") for p in patterns), package_data
+
+
+def test_x3d_supported_versions():
+    spec = _requirement("x3d").specifier
+    assert "4.0.65.5" not in spec
+    assert "4.0.65.8" in spec
+    assert "5" not in spec
