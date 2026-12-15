@@ -14,6 +14,8 @@ from lxml import etree
 
 from mcp.server.fastmcp import FastMCP
 
+from x3d_utils.x3duom import get_x3duom
+
 
 def _http_transport_active() -> bool:
     """Whether the server is running over the Streamable HTTP transport.
@@ -89,7 +91,9 @@ def _serialize(tree: etree._Element) -> str:
 
 
 def _find_node_by_def(scene: etree._Element, def_name: str) -> etree._Element | None:
-    matches = scene.xpath(f"//*[@DEF='{def_name}']")
+    # Bind the name as an XPath variable: pasting it into the expression
+    # breaks on quotes ("Invalid predicate") and lets input rewrite the query.
+    matches = scene.xpath("//*[@DEF=$def_name]", def_name=def_name)
     return matches[0] if matches else None
 
 
@@ -123,6 +127,30 @@ def _is_descendant_of(node: etree._Element, ancestor: etree._Element) -> bool:
     return False
 
 
+def _format_field_value(value) -> str:
+    """Render a JSON-ish value in X3D XML attribute syntax.
+
+    MCP clients send field values as JSON, so a vector arrives as a list and
+    a boolean as True/False. str() would write "[1, 2, 3]" and "False",
+    which fail XSD validation; X3D wants "1 2 3" and "false".
+    """
+    if value is None or isinstance(value, dict):
+        raise ValueError("expected an attribute value, got null or an object")
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (list, tuple)):
+        if value and all(isinstance(v, str) for v in value):
+            # MFString: each item quoted, embedded quotes/backslashes escaped
+            return " ".join(
+                '"' + v.replace("\\", "\\\\").replace('"', '\\"') + '"'
+                for v in value)
+        if value and all(isinstance(v, (list, tuple)) for v in value):
+            # MFVec3f, MFColor, ...: one tuple per item, comma-separated
+            return ", ".join(_format_field_value(v) for v in value)
+        return " ".join(_format_field_value(v) for v in value)
+    return str(value)
+
+
 def _modify_node(source: str, def_name: str, field_changes: dict) -> str:
     if not def_name:
         return "A def_name is required to identify the node to modify."
@@ -151,8 +179,21 @@ def _modify_node(source: str, def_name: str, field_changes: dict) -> str:
             f"No node with DEF='{def_name}' found. The scene has no DEF'd nodes."
         )
 
+    if not isinstance(field_changes, dict):
+        return "field_changes must be a JSON object"
+    tag = etree.QName(target).localname
+    attributes = {
+        field["name"] for field in get_x3duom().get_node_fields(tag)
+        if field["type"] not in {"SFNode", "MFNode"}
+        and field["accessType"] in {"initializeOnly", "inputOutput"}
+    }
     for field_name, value in field_changes.items():
-        target.set(field_name, str(value))
+        if field_name not in attributes:
+            return f"{tag} has no editable attribute '{field_name}'"
+        try:
+            target.set(field_name, _format_field_value(value))
+        except ValueError as exc:
+            return f"Invalid value for {tag}.{field_name}: {exc}"
 
     return _serialize(tree)
 

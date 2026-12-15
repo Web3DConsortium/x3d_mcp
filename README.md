@@ -45,6 +45,8 @@ MCP_TRANSPORT=streamable-http PORT=8000 uv run python src/server.py
 
 The MCP endpoint is `/mcp`; `/` returns a small server info card and `/pulse` is a dependency-free health check for hosting platforms. Two safeguards apply under HTTP: each connected session gets its own granular scene state (concurrent clients cannot see or mutate each other's scenes), and file-path tool inputs are disabled (inline content only) so remote callers cannot read files from the server's filesystem. The production `Dockerfile` runs this mode by default.
 
+**PNG rendering is local-only.** Over HTTP, `render_image` and `render_current_scene` reject requests before launching Chromium. A scene can reference external resources, so use stdio rendering only with trusted input. HTTP clients can still generate an X3DOM page for local preview. The server provides no authentication. Keep the HTTP endpoint private or place it behind an authenticated gateway.
+
 ### MCP Inspector
 
 Test the server interactively using the MCP Inspector (bundled with the `mcp[cli]` dependency):
@@ -127,7 +129,7 @@ uv run --directory /absolute/path/to/x3d_mcp python src/server.py
 
 ### Language: Python
 
-- **`x3d.py`** (PyPI `x3d` v4.0.65.5, BSD-3) -- official Web3D Consortium package, auto-generated from X3DUOM
+- **`x3d.py`** (PyPI `x3d` v4.0.65.8, BSD-3) -- official Web3D Consortium package, auto-generated from X3DUOM
 - **`lxml`** -- XSD and ISO-Schematron validation, 42x faster than pure-Python alternatives
 - **`FastMCP`** (PyPI `mcp`) -- official Anthropic MCP SDK, decorator-based tool registration
 - All dependencies are BSD/MIT licensed. Project uses [Web3D Consortium Open-Source License](https://www.web3d.org/license).
@@ -276,8 +278,8 @@ Backed by the bundled X3D Ontology (`X3dOntology4.0.ttl`, 17,736 triples, parsed
 |------|-------------|
 | `x3dom_page` | Wrap X3D content (full document or scene fragment) in a standalone X3DOM HTML page for browser viewing. Lowercases tag/attr names, strips namespace declarations, embeds X3DOM 1.8.2 from CDN. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
 | `x3dom_starter` | Return a starter X3DOM HTML page with a small example scene. Useful as a known-good baseline. |
-| `render_image` | Render a scene to PNG via a headless X\_ITE browser (Playwright/Chromium), covering PBR materials and HAnim that X3DOM leaves blank headlessly. Requires the optional `[render]` extra. |
-| `render_current_scene` | Render the current granular scene to PNG via the same X\_ITE backend. |
+| `render_image` | Local stdio only. Render a scene to PNG via a headless X\_ITE browser (Playwright/Chromium), covering PBR materials and HAnim that X3DOM leaves blank headlessly. Requires the optional `[render]` extra. |
+| `render_current_scene` | Local stdio only. Render the current granular scene to PNG via the same X\_ITE backend. |
 
 ### Scene Manipulation Tools
 
@@ -285,7 +287,7 @@ Operate on serialized X3D content (file path or inline XML) and return the modif
 
 | Tool | Description |
 |------|-------------|
-| `modify_x3d_node` | Update one or more attribute values on a DEF'd node. Field changes passed as a JSON object string. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
+| `modify_x3d_node` | Update one or more attribute values on a DEF'd node. Pass editable X3D attributes as a JSON object string. Unknown fields, node-valued fields, nulls and nested objects are rejected. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
 | `remove_x3d_node` | Remove a node and its children. Identify by DEF name or by node type plus index. |
 | `move_x3d_node` | Reparent a DEF'd node. Empty `new_parent_def` moves it to the Scene root. Rejects moves that would create a cycle. |
 
@@ -388,8 +390,8 @@ Full node reference: [docs/x3d-node-reference.md](docs/x3d-node-reference.md)
 
 | Package | Version | Purpose |
 |---------|---------|---------|
-| `mcp` | >=1.7 | MCP SDK (FastMCP) |
-| `x3d` | >=4.0.65.5,<5 | Official X3D scene construction and type validation |
+| `mcp` | >=1.7,<2 | MCP SDK (FastMCP) |
+| `x3d` | >=4.0.65.8,<5 | Official X3D scene construction and type validation |
 | `lxml` | >=6.0 | XSD validation, Schematron validation, XSLT transforms |
 | `xmlschema` | >=4.3 | Pure-Python XSD validation (fallback) |
 | `jsonschema` | >=4.26 | JSON Schema validation for X3D JSON encoding |
