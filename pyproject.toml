@@ -56,6 +56,8 @@ xslt = ["saxonche==12.10.1"]
 
 [tool.setuptools]
 py-modules = []
+# Ship only the explicit runtime assets below, independent of the sdist manifest.
+include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["src"]

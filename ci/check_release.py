@@ -38,14 +38,21 @@ def check_manifest(project, server, description):
             "Expected a local uvx launch")
 
 
+def distribution_files(dist, stem):
+    wheel = dist / f"{stem}-py3-none-any.whl"
+    source = dist / f"{stem}.tar.gz"
+    # uv build creates a .gitignore in its output directory.
+    files = set(dist.iterdir()) - {dist / ".gitignore"}
+    require(files == {source, wheel}, "Expected exactly the current wheel and sdist")
+    return wheel, source
+
+
 def check_dist(dist, index=None):
     project = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
     server = json.loads((ROOT / "server.json").read_text())
     version = project["version"]
     stem = project["name"].replace("-", "_") + "-" + version
-    wheel = dist / f"{stem}-py3-none-any.whl"
-    source = dist / f"{stem}.tar.gz"
-    require(set(dist.iterdir()) == {source, wheel}, "Expected exactly the current wheel and sdist")
+    wheel, source = distribution_files(dist, stem)
     license_bytes = (ROOT / "LICENSE").read_bytes()
     with ZipFile(wheel) as z:
         metadata = BytesParser().parsebytes(z.read(f"{stem}.dist-info/METADATA"))

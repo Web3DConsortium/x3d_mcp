@@ -3,6 +3,7 @@
 import asyncio
 import hashlib
 import json
+import os
 import threading
 
 from mcp.server.fastmcp import FastMCP
@@ -28,7 +29,6 @@ def _svrl(findings=""):
 @pytest.fixture
 def tool(monkeypatch):
     monkeypatch.setenv("MCP_TRANSPORT", "stdio")
-    monkeypatch.delenv("X3D_SCHEMATRON_XSLT", raising=False)
     mcp = FastMCP("test")
     validate_tool.register(mcp)
     run = mcp._tool_manager.get_tool("validate_schematron").fn
@@ -83,6 +83,7 @@ def test_http_rejects_schematron_before_any_file_or_engine_access(tool, monkeypa
 
 
 def test_setup_errors_are_distinct_from_clear_reports(tool, tmp_path, monkeypatch):
+    monkeypatch.delenv(schematron.STYLESHEET_ENV, raising=False)
     assert "error" in json.loads(tool())
     assert "error" in json.loads(tool(content=SCENE, path="also.x3d"))
     assert "X3D_SCHEMATRON_XSLT" in json.loads(tool(content=SCENE))["error"]
@@ -133,3 +134,23 @@ def test_limit_keeps_late_errors_before_advisory_messages():
     assert len(report["findings"]) == 50
     assert report["findings"][0]["level"] == "error"
     assert len(report["findings"][0]["message"]) < 1100
+
+
+@pytest.mark.skipif(not os.getenv(schematron.STYLESHEET_ENV), reason="Web3D Schematron not configured")
+def test_web3d_schematron_finds_malformed_texture_address(tool):
+    pytest.importorskip("saxonche")
+    scene = """<X3D profile="Immersive" version="4.0">
+      <Scene><Viewpoint/><Shape>
+        <Appearance><ImageTexture url='"https:/example.invalid/a.png"'/></Appearance>
+        <Sphere/>
+      </Shape></Scene>
+    </X3D>"""
+    report = json.loads(tool(content=scene))
+    assert "error" not in report, report
+    assert report["fired_rules"] == 7
+    assert report["counts"] == {"error": 0, "warning": 3, "info": 5}
+    assert any(
+        item["location"] == "/X3D/Scene/Shape/Appearance/ImageTexture"
+        and "https:/" in item["message"] and item["level"] == "warning"
+        for item in report["findings"]
+    )

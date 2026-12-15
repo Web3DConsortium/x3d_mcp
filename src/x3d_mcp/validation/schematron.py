@@ -7,6 +7,7 @@ from x3d_mcp.x3d_utils.xslt import transform_xml
 
 # X3dSchematronValidityChecks.xslt from Web3D, SVN revision 40058.
 # See docs/schematron.md for the source and repeatable test cases.
+STYLESHEET_ENV = "X3D_SCHEMATRON_XSLT"
 STYLESHEET_SHA256 = "bd0a9de73c5ef0dc6d75a49d421b564cb2596548e7743daf0c6c0aa5eb816618"
 _SVRL = "{http://purl.oclc.org/dsdl/svrl}"
 _LIMIT = 50
@@ -72,7 +73,7 @@ def validate_schematron(content: str) -> dict:
     """Run the pinned full rule set only on an explicit local request."""
     report = transform_xml(
         content,
-        stylesheet_env="X3D_SCHEMATRON_XSLT",
+        stylesheet_env=STYLESHEET_ENV,
         sha256=STYLESHEET_SHA256,
         timeout=180,
     )

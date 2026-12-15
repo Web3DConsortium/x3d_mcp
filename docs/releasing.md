@@ -10,12 +10,12 @@ The [test workflow](../.github/workflows/test.yml) builds and checks distributio
 
 ```sh
 stage=$(mktemp -d)
-uv build --out-dir "$stage"
-uvx twine check --strict "$stage"/*
-uv run python ci/check_release.py --dist "$stage"
+uv build --out-dir "$stage/dist"
+uvx twine check --strict "$stage"/dist/*
+uv run --no-project --python 3.12 python ci/check_release.py --dist "$stage/dist"
 mcp-publisher validate server.json
 uv venv --python 3.12 "$stage/venv"
-uv pip install --python "$stage/venv/bin/python" "$stage"/*.whl
+uv pip install --python "$stage/venv/bin/python" "$stage"/dist/*.whl
 ( . "$stage/venv/bin/activate" && python -I ci/check_install.py )
 ```
 
