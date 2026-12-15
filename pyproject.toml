@@ -1,11 +1,24 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "x3d-mcp"
 version = "0.1.0"
-description = "MCP server for generating, validating, and converting valid X3D content"
+description = "Create, validate, animate and query X3D scenes from an MCP client"
+readme = "PYPI.md"
+authors = [{name = "Web3D Consortium contributors"}]
+license = "LicenseRef-Web3D-Consortium"
+license-files = ["LICENSE"]
+keywords = ["x3d", "web3d", "mcp", "3d", "scene-graph"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
+]
 requires-python = ">=3.12"
 dependencies = [
     # mcp 2.x renamed mcp.server.fastmcp (FastMCP -> MCPServer); stay on 1.x
@@ -17,6 +30,12 @@ dependencies = [
     "jsonschema>=4.26",
     "rdflib>=7.0",
 ]
+
+[project.urls]
+Homepage = "https://github.com/Web3DConsortium/x3d_mcp"
+Documentation = "https://github.com/Web3DConsortium/x3d_mcp#quickstart"
+Issues = "https://github.com/Web3DConsortium/x3d_mcp/issues"
+Changelog = "https://github.com/Web3DConsortium/x3d_mcp/blob/main/CHANGELOG.md"
 
 [project.scripts]
 x3d-mcp = "x3d_mcp.server:main"
@@ -31,6 +50,9 @@ dev = [
 render = [
     "playwright>=1.40",
 ]
+
+# The upstream stylesheets are installed separately by the operator.
+xslt = ["saxonche==12.10.1"]
 
 [tool.setuptools]
 py-modules = []

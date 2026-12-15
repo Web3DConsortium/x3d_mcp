@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Web3DConsortium/x3d-mcp",
+  "title": "X3D MCP",
+  "description": "Create, validate, animate and query X3D scenes with the Web3D Consortium's authoring tools.",
+  "repository": {
+    "url": "https://github.com/Web3DConsortium/x3d_mcp",
+    "source": "github"
+  },
+  "websiteUrl": "https://github.com/Web3DConsortium/x3d_mcp#quickstart",
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "pypi",
+      "identifier": "x3d-mcp",
+      "version": "0.1.0",
+      "runtimeHint": "uvx",
+      "transport": { "type": "stdio" }
+    }
+  ]
+}

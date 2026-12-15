@@ -25,10 +25,11 @@ async def exercise(command, args):
     async with stdio_client(server) as streams, ClientSession(*streams) as client:
         await client.initialize()
         names = {t.name for t in (await client.list_tools()).tools}
-        assert {"validate_x3d", "create_geometry", "node_parents"} <= names
+        assert {"validate_x3d", "create_geometry", "node_parents", "document_x3d",
+                "query_scene_semantics", "validate_schematron"} <= names
 
-        async def invoke(name, **arguments):
-            result = await client.call_tool(name, arguments)
+        async def invoke(tool, **arguments):
+            result = await client.call_tool(tool, arguments)
             assert not result.isError, result
             return result.content[0].text
 
@@ -38,10 +39,17 @@ async def exercise(command, args):
             assert json.loads(report)["valid"], report
         assert json.loads(await invoke("node_parents", node_type="Sphere"))["parents"]
         resources = (await client.list_resources()).resources
-        ontology = next(r for r in resources if str(r.uri) == "x3d://ontology/4.0")
-        assert ontology.mimeType == "text/turtle"
-        data = await client.read_resource(ontology.uri)
-        assert "X3dOntology4.0" in data.contents[0].text
+        for version in ("4.0", "4.1"):
+            ontology = next(r for r in resources if str(r.uri) == f"x3d://ontology/{version}")
+            assert ontology.mimeType == "text/turtle"
+            data = await client.read_resource(ontology.uri)
+            assert f"X3dOntology{version}" in data.contents[0].text
+            scene_query = await invoke(
+                "query_scene_semantics", ontology_version=version,
+                scene_ttl=f"<urn:test> a <https://www.web3d.org/specifications/X3dOntology{version}#Sphere> .",
+                sparql="ASK { <urn:test> a x3do:Sphere }",
+            )
+            assert json.loads(scene_query)["rows"] == [{"ask": True}], scene_query
         print(f"{Path(command).name} {' '.join(args)}: {len(names)} tools, XML, JSON, SPARQL and Turtle OK")
 
 

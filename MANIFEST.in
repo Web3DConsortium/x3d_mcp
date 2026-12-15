@@ -1,0 +1,6 @@
+include LICENSE README.md PYPI.md CHANGELOG.md DEPLOYMENT.md server.json
+include ci/*.py ci/minimum.txt
+recursive-include dataset *.py
+recursive-include evaluation *.py
+recursive-include examples/scenes *.x3d
+recursive-include tests *.py *.ttl *.json

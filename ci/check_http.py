@@ -15,9 +15,9 @@ async def session(url):
         async with ClientSession(reader, writer) as client:
             await client.initialize()
 
-            async def call(tool, **arguments):
+            async def call(tool, *, expect_error=False, **arguments):
                 result = await client.call_tool(tool, arguments)
-                assert not result.isError, result
+                assert result.isError == expect_error, result
                 return result.content[0].text
 
             yield call
@@ -40,6 +40,9 @@ async def check():
             assert "PrivateTransform" not in await other("get_scene")
             assert "disabled" in await other("render_image", content=xml)
             assert "disabled" in await other("render_current_scene")
+            assert "disabled" in await other("document_x3d", content=xml, expect_error=True)
+            qa = json.loads(await other("validate_schematron", content=xml))
+            assert "stdio" in qa["error"], qa
             report = json.loads(await other("validate_x3d", path="example.x3d"))
             assert not report["valid"] and "disabled" in report["errors"][0]
         assert "PrivateTransform" in await author("get_scene")

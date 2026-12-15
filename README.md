@@ -1,8 +1,8 @@
 # x3d_mcp
 
-Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **34 tools**, **four guided prompts** and **one read-only ontology resource**. It runs locally over stdio or serves clients over Streamable HTTP.
+Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **37 tools**, **four guided prompts** and **two read-only ontology resources**. It runs locally over stdio or serves clients over Streamable HTTP.
 
-[Quickstart](#quickstart) · [Client configuration](#client-configuration) · [Validation](#validation-pipeline) · [Tools](#mcp-tools) · [Tests](#testing-and-evaluation) · [Roadmap](docs/roadmap.md)
+[Quickstart](#quickstart) · [Client configuration](#client-configuration) · [Validation](#validation-pipeline) · [Tools](#mcp-tools) · [Tests](#testing-and-evaluation) · [Self-hosting](DEPLOYMENT.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
 
 ## Overview
 
@@ -68,6 +68,13 @@ uv run --extra render x3d-mcp
 
 For clients using `uv run`, include `"--extra", "render"` before `"x3d-mcp"` in the argument list. PNG rendering loads X_ITE 16.9.1 from a CDN. The HTML preview loads X3DOM 1.8.2 from a CDN. Both viewers may load resources referenced by the scene.
 
+### Optional model documentation and Schematron
+
+For trusted scenes over local stdio, install the `xslt` extra and configure a pinned Web3D stylesheet for each tool you need. Both tools check the file digest before running a local SaxonC worker. Neither stylesheet is bundled.
+
+- [Model documentation](docs/model-documentation.md) uses `X3D_DOCUMENTATION_XSLT`. Save the HTML returned by `document_x3d` to browse the source and event routing table.
+- [Schematron validation](docs/schematron.md) uses `X3D_SCHEMATRON_XSLT`. Call `validate_schematron` explicitly for additional diagnostics. Allow several GiB of memory and roughly a minute for compilation, depending on the machine.
+
 ### Streamable HTTP transport
 
 This repository provides a self-hosted server. It does not advertise a public Web3D endpoint. To start a private endpoint on this machine, bind to the loopback address.
@@ -86,6 +93,7 @@ Connect a Streamable HTTP client to `http://127.0.0.1:8000/mcp`. In another term
 | Document input | Inline text or a local file for tools that support paths | Inline text only |
 | Interactive HTML | `x3dom_page` and `x3dom_starter` | Same, rendered in the client’s browser |
 | PNG rendering | `render_image` and `render_current_scene` with the `render` extra | Disabled, including `save_path` |
+| Model documentation and Schematron | Optional `xslt` extra and local stylesheets | Disabled |
 
 On disconnect, MCP SDK 1.30.0 can log `ClosedResourceError` from the standalone SSE writer after a successful `DELETE /mcp`. In the [HTTP check](ci/check_http.py), the other client retains its scene and a new session starts empty. Investigate errors during active requests separately.
 
@@ -165,7 +173,7 @@ The checks depend on the path into the server. The four levels below match the [
 
 Call both XML validators on a document, or `validate_current_scene` to run both on a granular scene. Supplying XML directly bypasses the X3D constructors. The semantic report separates errors, warnings and information. Check the preview too, since a valid scene can be poorly lit or out of frame.
 
-Semantic checks also cover Shape completeness, empty groups, DEF/USE order, `containerField` placement, Script and prototype interfaces, interpolator keys, naming and viewpoints. They build on [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp) by Nikhil Narra and Nicholas Polys of Virginia Tech and the Web3D Consortium.
+Semantic checks also cover Shape completeness, empty groups, DEF/USE order, `containerField` placement, Script and prototype interfaces, interpolator keys, naming, malformed HTTP URLs, URL fallback order and viewpoints. They build on [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp) by Nikhil Narra and Nicholas Polys of Virginia Tech and the Web3D Consortium.
 
 ### JSON Conversion
 
@@ -234,6 +242,7 @@ For document checks, supply either inline `content` or a local `path` over stdio
 | `validate_x3d` | Check XML against XSD or JSON against JSON Schema. Returns a JSON report with `valid` and `errors`. See [JSON modes](#json-conversion). |
 | `validate_current_scene` | Run both XSD and semantic checks on the granular scene. |
 | `validate_semantic` | Return a Markdown report of XML authoring issues, including [mesh diagnostics](#checking-mesh-diagnostics-against-the-example-archives). |
+| `validate_schematron` | Run the [Web3D rules](docs/schematron.md) on local XML. Returns severity counts and up to 50 findings. |
 | `autofix_x3d` | Return corrected XML, changes and unresolved placements. Review ambiguous choices before using the result. |
 
 ### Conversion Tools
@@ -253,11 +262,12 @@ For document checks, supply either inline `content` or a local `path` over stdio
 
 ### Semantic Query Tools
 
-Read `x3d://ontology/4.0` through MCP resources to retrieve the bundled X3D 4.0 ontology as `text/turtle`. The tools query this same ontology. For example, `node_parents("Sphere")` identifies `Shape.geometry` as a possible placement. Confirm candidate placements with the XML and semantic validators.
+The query tools use X3D 4.0 by default. Pass `ontology_version="4.1"` for the draft ontology. Both are available as Turtle resources at `x3d://ontology/4.0` and `x3d://ontology/4.1`. See [scene queries and examples](docs/scene-queries.md) for questions about a model's triples and the ontology comparison. For example, `node_parents("Sphere")` identifies `Shape.geometry` as a possible placement. Confirm candidate placements with the XML and semantic validators.
 
 | Tool | Description |
 |---|---|
 | `query_ontology` | Run SPARQL SELECT or ASK queries over the local ontology. The server provides `x3d`, `owl`, `rdf`, `rdfs` and `dcterms` prefixes. It rejects `SERVICE`, `FROM` and `FROM NAMED` clauses. |
+| `query_scene_semantics` | Query supplied `scene_ttl` and the selected ontology together with SELECT or ASK. Use `scene:` for the scene's default namespace and `x3do:` for the ontology. Each call uses its own graph. |
 | `node_parents` | List candidate parent classes and the fields that accept a node type. |
 | `describe_ontology_term` | Inspect a class or property, including its hierarchy, domains, ranges and inverse properties. |
 
@@ -265,6 +275,7 @@ Read `x3d://ontology/4.0` through MCP resources to retrieve the bundled X3D 4.0 
 
 | Tool | Description |
 |---|---|
+| `document_x3d` | Generate a [static HTML listing](docs/model-documentation.md) with tooltips, DEF/USE navigation and event routing for a trusted model. |
 | `x3dom_page` | Wrap a full document or scene fragment in HTML for interactive browser viewing. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
 | `x3dom_starter` | Return a starter HTML page with an example scene. |
 | `render_image` | Render a PNG in local stdio mode. Supply `content` or `path`. A file path lets relative textures and inline scenes resolve from the source directory. |
@@ -381,6 +392,7 @@ Use `list_components` for the complete inventory or `list_nodes(component="Geome
 | `jsonschema` | `>=4.26` | JSON Schema validation |
 | `rdflib` | `>=7.0` | RDF graph and SPARQL queries |
 | `playwright` | `>=1.40`, optional `render` extra | Headless Chromium for local PNG rendering |
+| `saxonche` | `==12.10.1`, optional `xslt` extra | Local XSLT processing for model documentation and Schematron |
 | `pytest` and `packaging` | `>=8.0` and `>=24`, optional `dev` extra | Test runner and dependency checks |
 
 ## Docker
@@ -392,7 +404,7 @@ docker build -t x3d-mcp .
 docker run --rm -p 127.0.0.1:8000:8000 x3d-mcp
 ```
 
-Use the [HTTP endpoint and health check](#streamable-http-transport) above. Docker Compose uses the separate [test image](Dockerfile.test).
+Use the [HTTP endpoint and health check](#streamable-http-transport) above. See [self-hosting](DEPLOYMENT.md) for the Docker integration check and shared deployment considerations. Docker Compose uses the separate [test image](Dockerfile.test).
 
 ## Testing and Evaluation
 
@@ -406,14 +418,14 @@ uv run --extra dev python -m pytest -q
 docker compose up --build --exit-code-from app
 ```
 
-Both configurations omit the optional browser dependency by default. To include the headless rendering tests, install Chromium and run with both extras.
+Both configurations omit browser and SaxonC dependencies by default. Tests requiring a real stylesheet run only when the corresponding local file is configured. To include the headless rendering tests, install Chromium and run with both extras.
 
 ```bash
 uv run --extra render python -m playwright install chromium
 uv run --extra dev --extra render python -m pytest -q
 ```
 
-[GitHub Actions](.github/workflows/test.yml) tests Python 3.12 with the [minimum runtime dependencies](ci/minimum.txt) and Python 3.14 with the latest compatible releases and Chromium. It also runs the Docker test suite and checks the production image with [two HTTP clients](ci/check_http.py).
+[GitHub Actions](.github/workflows/test.yml) tests Python 3.12 with the [minimum runtime dependencies](ci/minimum.txt) and Python 3.14 with the latest compatible runtime releases, Chromium and the pinned SaxonC version. It also runs the Docker test suite and checks the production image with [two HTTP clients](ci/check_http.py).
 
 After [installing the wheel](#install-a-local-wheel), run [`ci/check_install.py`](ci/check_install.py) from outside the checkout. It checks the package namespace and exercises both entry points over stdio.
 
@@ -429,7 +441,7 @@ The evaluation commands measure which checks detect example faults and compare o
 
 ```bash
 uv run python -m evaluation.ablation_matrix
-uv run python -m evaluation.cross_validate_ontology
+uv run python -m evaluation.cross_validate_ontology --ontology-version both
 ```
 
 ### Checking mesh diagnostics against the Example Archives
@@ -450,12 +462,13 @@ See the [results for seven archives](docs/roadmap.md#archive-results). The scann
 | Document | Description |
 |----------|-------------|
 | [docs/roadmap.md](docs/roadmap.md) | Planned work and issue tracking |
+| [docs/releasing.md](docs/releasing.md) | Build and verify a release candidate, then promote tested distributions manually |
 | [docs/x3d-standard-overview.md](docs/x3d-standard-overview.md) | ISO standards, scene graph architecture, profiles, components, field types, execution model |
 | [docs/x3d-file-structure.md](docs/x3d-file-structure.md) | Minimal valid files (XML/JSON/VRML), DOCTYPE declarations, encoding rules, 4-layer validation |
 | [docs/x3d-node-reference.md](docs/x3d-node-reference.md) | All ~260 nodes organized by component with descriptions |
 | [docs/x3d-examples.md](docs/x3d-examples.md) | Code patterns from hello world through PBR and animation. Links to 4,142+ Web3D example scenes |
 | [docs/x3d-tools-and-references.md](docs/x3d-tools-and-references.md) | URLs for schemas, DTDs, X3DUOM, validators, viewers, converters, libraries |
-| [docs/x3d-validation-strategy.md](docs/x3d-validation-strategy.md) | Design notes covering XSD, container fields and proposed Schematron integration |
+| [docs/x3d-validation-strategy.md](docs/x3d-validation-strategy.md) | Design notes covering XSD, container fields and optional Schematron integration |
 | [docs/ecosystem-research.md](docs/ecosystem-research.md) | Survey of existing tools, Python vs TypeScript analysis, community resources |
 
 ## External References

@@ -1,0 +1,128 @@
+name: Promote a tested X3D MCP release
+# Only explicit manual dispatch on an existing release tag can publish.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Test X3D MCP run ID for this exact commit on main
+        required: true
+        type: string
+      target:
+        description: Select one destination
+        type: choice
+        required: true
+        options: [verify, testpypi, pypi, ghcr, registry]
+        default: verify
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Require a matching version tag and a successful main CI run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          [[ "$GITHUB_REPOSITORY" == Web3DConsortium/x3d_mcp ]]
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          [[ "$GITHUB_REF" == "refs/tags/v$(jq -r .version server.json)" ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+            jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .head_branch == "main" and
+              .event == "push" and .path == ".github/workflows/test.yml" and .conclusion == "success"'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions-${{ github.sha }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
+      - name: Verify staged files and prior destination
+        env:
+          TARGET: ${{ inputs.target }}
+        run: |
+          case "$TARGET" in
+            pypi) python3 ci/check_release.py --index test.pypi.org ;;
+            ghcr|registry) python3 ci/check_release.py --index pypi.org ;;
+            verify|testpypi) python3 ci/check_release.py ;;
+            *) exit 1 ;;
+          esac
+
+  python:
+    needs: verify
+    if: inputs.target == 'testpypi' || inputs.target == 'pypi'
+    environment: ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: distributions-${{ github.sha }}
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+          path: dist
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          repository-url: ${{ inputs.target == 'testpypi' && 'https://test.pypi.org/legacy/' || 'https://upload.pypi.org/legacy/' }}
+
+  container:
+    needs: verify
+    if: inputs.target == 'ghcr'
+    environment: ghcr
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build and exercise the versioned container
+        run: |
+          version=$(jq -r .version server.json)
+          image="ghcr.io/web3dconsortium/x3d_mcp:$version"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
+          docker build --build-arg VERSION="$version" --build-arg REVISION="$GITHUB_SHA" -t "$image" .
+          cid=$(docker run --detach -p 127.0.0.1:8000:8000 "$image")
+          trap 'docker rm -f "$cid"' EXIT
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/pulse | grep -q '"ok"'
+          docker exec -i "$cid" python -I - < ci/check_http.py
+      - name: Push the versioned image
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE"
+
+  registry:
+    needs: verify
+    if: inputs.target == 'registry'
+    environment: registry
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          bash ci/install-publisher.sh
+          "$RUNNER_TEMP/mcp-publisher" validate server.json
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish
