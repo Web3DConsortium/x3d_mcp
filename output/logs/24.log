@@ -1,0 +1,47 @@
+Distribution and HTTP startup | #24, #30 and #16 | 2026-12-15
+GitHub Actions run https://github.com/Web3DConsortium/x3d_mcp/actions/runs/49639891908 (87d54ee)
+
+docker HTTP quickstart, session isolation, reconnect and transport restrictions OK
+tests (3.12, minimum) 357 passed, 2 skipped, 628 warnings in 6.65s
+tests (3.12, minimum) x3d-mcp : 34 tools, XML, JSON, SPARQL and Turtle OK
+tests (3.12, minimum) python -m x3d_mcp: 34 tools, XML, JSON, SPARQL and Turtle OK
+tests (3.14, latest) 359 passed in 22.48s
+tests (3.14, latest) x3d-mcp : 34 tools, XML, JSON, SPARQL and Turtle OK
+tests (3.14, latest) python -m x3d_mcp: 34 tools, XML, JSON, SPARQL and Turtle OK
+
+Full Docker Compose test log in 25.log from the same run.
+
+Local macOS arm64, Python 3.12.16, Chromium headless shell
+python -m pytest -q
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+.......................................................................  [100%]
+359 passed in 21.18s
+
+Clean wheel, python -I ci/check_install.py
+x3d.py package 4.0.65.8 loaded, have fun with X3D Graphics!
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type ListResourcesRequest
+Processing request of type ReadResourceRequest
+x3d.py package 4.0.65.8 loaded, have fun with X3D Graphics!
+Processing request of type ListToolsRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type CallToolRequest
+Processing request of type ListResourcesRequest
+Processing request of type ReadResourceRequest
+x3d-mcp : 34 tools, XML, JSON, SPARQL and Turtle OK
+python -m x3d_mcp: 34 tools, XML, JSON, SPARQL and Turtle OK
+
+Loopback HTTP, ci/check_http.py
+HTTP quickstart, session isolation, reconnect and transport restrictions OK
+MCP SDK 1.30.0 logged ClosedResourceError in the standalone SSE writer on session shutdown. All three DELETE requests returned HTTP 200.

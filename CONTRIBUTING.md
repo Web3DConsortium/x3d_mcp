@@ -12,13 +12,17 @@ The closing commit references the issue with `Closes #N` so it auto-closes on pu
 
 ## Testing
 
-All code lives on the host. The Dockerfile and `docker-compose.yml` exist solely to run `pytest` in a clean container. There is no runtime MCP Docker image.
+Docker Compose uses [Dockerfile.test](Dockerfile.test) to run pytest in a clean container. The separate [Dockerfile](Dockerfile) builds the [HTTP server](README.md#docker).
 
 ```bash
-docker compose up --build
+docker compose up --build --exit-code-from app
 ```
 
-Per-issue log goes to `output/logs/<issue-number>.log` and is committed with the work.
+Commit the per-issue log in `output/logs/<issue-number>.log`. The [CI workflow](.github/workflows/test.yml) also runs Docker Compose and checks the production HTTP image.
+
+For local development, see [testing and evaluation](README.md#testing-and-evaluation). Run `uv run --extra dev python -m pytest -q` for the default suite. Install Chromium and the render extra for the PNG tests. Keep [ci/minimum.txt](ci/minimum.txt) in sync with the lower bounds in `pyproject.toml`. Test the installed wheel with [ci/check_install.py](ci/check_install.py) to catch missing data and import errors.
+
+For semantic checks, include both valid and invalid scenes. Document the coverage gap in the [ablation matrix](evaluation/ablation_matrix.py) and review affected [archive examples](docs/roadmap.md#archive-results) before promoting a warning to an error.
 
 ## Commit messages
 

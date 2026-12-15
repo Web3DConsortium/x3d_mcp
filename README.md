@@ -1,344 +1,327 @@
 # x3d_mcp
 
-The x3d_mcp project provides a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) server for generating, validating, and converting valid X3D content using assets and tools developed for the official X3D International Standards.
-The final-draft paper *[x3d_mcp: A Model Context Protocol Server for AI-Assisted X3D
-Authoring](https://github.com/Web3DConsortium/x3d_mcp/blob/main/docs/Model_Context_Protocol__MCP__for_Machine_Aided_X3D_Authoring.pdf)* by Nikhil Narra, Rick Lentz, Nicholas Polys, and Don Brutzman 
-describes project motivation and details, and has been accepted for publication at the [Web3D 2026 Conference](https://web3d.siggraph.org/2026) (October 13-15, 2026, Doha, Qatar).  Comments are always welcome!
+Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **34 tools**, **four guided prompts** and **one read-only ontology resource**. It runs locally over stdio or serves clients over Streamable HTTP.
 
-[Extensible 3D (X3D) Graphics](https://www.web3d.org/x3d/what-x3d) is the open, royalty-free International Standard for publishing, viewing, printing, and archiving interactive 3D models on the Web. X3D further supports the Humanoid Animation (HAnim) Standard which includes full-fidelity representations for articulated skeleton and skin of the human body.  These are powerful capabilities. 
-
-More information can be found at [MCP Specification](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) page, sponsored by [Linux Foundation](https://lfprojects.org).
-
-This project supports the [AI with X3D Special Interest Group](https://www.web3d.org/working-groups/ai-x3d) of the [Web3D Consortium](https://www.web3d.org), merging capabilities from [ricklentz/x3d_mcp](https://github.com/ricklentz/x3d_mcp) and [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). Unless otherwise indicated for specific contributions, the default open-source license is the BSD-style [Web3D Consortium Open-Source License](https://www.web3d.org/license).
+[Quickstart](#quickstart) · [Client configuration](#client-configuration) · [Validation](#validation-pipeline) · [Tools](#mcp-tools) · [Tests](#testing-and-evaluation) · [Roadmap](docs/roadmap.md)
 
 ## Overview
 
-x3d_mcp exposes X3D capabilities to LLMs via the Model Context Protocol (MCP). It generates spec-compliant X3D scenes in XML, JSON, and ClassicVRML encodings, with full validation against the ISO/IEC 19775 standard.
+An MCP client translates a request such as “make a red sphere” into structured tool arguments. The Python server builds X3D, checks documents against bundled standards data and returns XML, JSON or ClassicVRML. You can work with a complete document or edit a scene node by node in one client session.
 
-LLMs have spatial and visual understanding of 3D space. X3D (Extensible 3D) provides a declarative, XML-based means to express that understanding as valid, interoperable 3D content. This server bridges the two.
+[Extensible 3D (X3D) Graphics](https://www.web3d.org/x3d/what-x3d) is an open, royalty-free international standard for publishing, viewing, printing and archiving interactive 3D models. It also supports Humanoid Animation (HAnim) for articulated skeletons and skin.
+
+The [Web3D 2026 Conference](https://web3d.siggraph.org/2026) in Doha, Qatar, accepted the paper *[x3d_mcp: A Model Context Protocol Server for AI-Assisted X3D Authoring](https://github.com/Web3DConsortium/x3d_mcp/blob/main/docs/Model_Context_Protocol__MCP__for_Machine_Aided_X3D_Authoring.pdf)* by Nikhil Narra, Rick Lentz, Nicholas Polys and Don Brutzman. Read the final draft for the technical motivation and design.
+
+This project supports the [AI with X3D Special Interest Group](https://www.web3d.org/working-groups/ai-x3d) of the [Web3D Consortium](https://www.web3d.org). It brings together work from [ricklentz/x3d_mcp](https://github.com/ricklentz/x3d_mcp) and [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). For protocol background, see the [MCP introduction](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) and [Linux Foundation Projects](https://lfprojects.org).
 
 ## Quickstart
 
-**Prerequisites:** Python 3.12+, [uv](https://docs.astral.sh/uv/), git
+Use Python 3.12 or later, Git and [uv](https://docs.astral.sh/uv/). From a terminal, clone the repository and run the server.
 
 ```bash
 git clone https://github.com/Web3DConsortium/x3d_mcp.git
 cd x3d_mcp
 uv sync
+uv run x3d-mcp
 ```
 
-To verify the server starts correctly:
+**The default stdio server waits for an MCP client.** A quiet terminal is expected. Press Ctrl+C to stop the manual launch, then [configure your client](#client-configuration) to start its own process.
+
+### Try a scene
+
+In the client, call `create_geometry` with these arguments.
+
+```json
+{
+  "shape": "sphere",
+  "size": [1.5],
+  "color": [0.9, 0.1, 0.1],
+  "encoding": "xml"
+}
+```
+
+1. Pass the returned XML as `content` to `validate_x3d` and `validate_semantic`. The first checks the XML schema. The second reports authoring issues, such as the absence of a viewpoint.
+2. Pass the same XML to `x3dom_page` and save the returned HTML to preview it in a browser. For a PNG, [enable local rendering](#optional-png-rendering).
+3. Try [a table with several objects](examples/02_composed_table.md) or explore the [solar system example](examples/solar_system_x3dom.html).
+
+### Install a local wheel
+
+From the checkout, build the wheel and install it into a separate Python environment. The commands below use a POSIX shell.
 
 ```bash
-uv run python src/server.py
+uv build --wheel
+uv venv --python 3.12 .venv-wheel
+uv pip install --python .venv-wheel/bin/python dist/x3d_mcp-*.whl
+.venv-wheel/bin/x3d-mcp
 ```
 
-The default transport is stdio: the server is designed to be launched as a subprocess by an MCP client, not run standalone. See the client configuration sections below.
+In the activated environment, `x3d-mcp` and `python -m x3d_mcp` both start the server. Point a client at the absolute path to the installed executable to use it outside the checkout. Existing configurations that launch `uv run python src/server.py` from the repository still work.
+
+### Optional PNG rendering
+
+For trusted scenes in a local stdio session, install the `render` extra and the browser used by [Playwright](https://playwright.dev/python/docs/browsers).
+
+```bash
+uv run --extra render python -m playwright install chromium
+uv run --extra render x3d-mcp
+```
+
+For clients using `uv run`, include `"--extra", "render"` before `"x3d-mcp"` in the argument list. PNG rendering loads X_ITE 16.9.1 from a CDN. The HTML preview loads X3DOM 1.8.2 from a CDN. Both viewers may load resources referenced by the scene.
 
 ### Streamable HTTP transport
 
-Set `MCP_TRANSPORT=streamable-http` to serve remote MCP clients over HTTP instead:
+This repository provides a self-hosted server. It does not advertise a public Web3D endpoint. To start a private endpoint on this machine, bind to the loopback address.
 
 ```bash
-MCP_TRANSPORT=streamable-http PORT=8000 uv run python src/server.py
+MCP_TRANSPORT=streamable-http HOST=127.0.0.1 PORT=8000 uv run x3d-mcp
 ```
 
-The MCP endpoint is `/mcp`; `/` returns a small server info card and `/pulse` is a dependency-free health check for hosting platforms. Two safeguards apply under HTTP: each connected session gets its own granular scene state (concurrent clients cannot see or mutate each other's scenes), and file-path tool inputs are disabled (inline content only) so remote callers cannot read files from the server's filesystem. The production `Dockerfile` runs this mode by default.
+Connect a Streamable HTTP client to `http://127.0.0.1:8000/mcp`. In another terminal, `curl http://127.0.0.1:8000/pulse` should return `{"status":"ok"}`. The root path `/` returns server information. The same endpoints are available in the [Docker image](#docker).
 
-**PNG rendering is local-only.** Over HTTP, `render_image` and `render_current_scene` reject requests before launching Chromium. A scene can reference external resources, so use stdio rendering only with trusted input. HTTP clients can still generate an X3DOM page for local preview. The server provides no authentication. Keep the HTTP endpoint private or place it behind an authenticated gateway.
+**Keep HTTP private or use an authenticated gateway.** The server has no built-in authentication. When `MCP_TRANSPORT` is `streamable-http` or `http`, the default `HOST` is `0.0.0.0` and the default `PORT` is `8000`.
+
+| Capability | Local stdio | Streamable HTTP |
+|---|---|---|
+| Granular scene | In memory for the session | Separate in-memory scene per session |
+| Document input | Inline text or a local file for tools that support paths | Inline text only |
+| Interactive HTML | `x3dom_page` and `x3dom_starter` | Same, rendered in the client’s browser |
+| PNG rendering | `render_image` and `render_current_scene` with the `render` extra | Disabled, including `save_path` |
+
+On disconnect, MCP SDK 1.30.0 can log `ClosedResourceError` from the standalone SSE writer after a successful `DELETE /mcp`. In the [HTTP check](ci/check_http.py), the other client retains its scene and a new session starts empty. Investigate errors during active requests separately.
 
 ### MCP Inspector
 
-Test the server interactively using the MCP Inspector (bundled with the `mcp[cli]` dependency):
+With Node.js and `npx` available, launch the [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector) from the checkout.
 
 ```bash
-uv run mcp dev src/server.py
+npx @modelcontextprotocol/inspector uv run x3d-mcp
 ```
 
-This opens a web UI where you can call each tool, inspect input schemas, and view responses — useful for verifying your setup before connecting a client.
+Connect over stdio and try `list_profiles` or the [sphere example](#try-a-scene). To inspect a running HTTP server, launch `npx @modelcontextprotocol/inspector` and select Streamable HTTP with the `/mcp` URL above.
 
 ## Client Configuration
 
+Replace `/absolute/path/to/x3d_mcp` with the checkout path. If your client cannot find `uv`, use its absolute path as the command. Keep each argument separate even when the path contains spaces.
+
 ### Claude Desktop
 
-Add to your `claude_desktop_config.json`:
-- **macOS:** `~/Library/Application Support/Claude/claude_desktop_config.json`
-- **Windows:** `%APPDATA%\Claude\claude_desktop_config.json`
+Merge the `x3d` entry into `mcpServers` in [Claude Desktop’s configuration](https://modelcontextprotocol.io/docs/develop/connect-local-servers) and restart the app.
+
+- **macOS** — `~/Library/Application Support/Claude/claude_desktop_config.json`
+- **Windows** — `%APPDATA%\Claude\claude_desktop_config.json`
 
 ```json
 {
   "mcpServers": {
     "x3d": {
       "command": "uv",
-      "args": ["run", "python", "src/server.py"],
-      "cwd": "/absolute/path/to/x3d_mcp"
+      "args": ["run", "--directory", "/absolute/path/to/x3d_mcp", "x3d-mcp"]
     }
   }
 }
 ```
-
-Replace `/absolute/path/to/x3d_mcp` with the actual path to this repository. Restart Claude Desktop after saving.
 
 ### Claude Code
 
-Run this command from your terminal to register the server globally:
+Register a [user-scoped server](https://code.claude.com/docs/en/mcp) across projects.
 
 ```bash
-claude mcp add x3d -- uv run --directory /absolute/path/to/x3d_mcp python src/server.py
-```
-
-Or add it manually to `~/.claude/mcp.json`:
-
-```json
-{
-  "mcpServers": {
-    "x3d": {
-      "command": "uv",
-      "args": ["run", "--directory", "/absolute/path/to/x3d_mcp", "python", "src/server.py"]
-    }
-  }
-}
+claude mcp add --scope user --transport stdio x3d -- uv run --directory "/absolute/path/to/x3d_mcp" x3d-mcp
 ```
 
 ### Cursor
 
-Add to `.cursor/mcp.json` in your project root (create the file if it doesn't exist):
-
-```json
-{
-  "mcpServers": {
-    "x3d": {
-      "command": "uv",
-      "args": ["run", "--directory", "/absolute/path/to/x3d_mcp", "python", "src/server.py"]
-    }
-  }
-}
-```
-
-Using `--directory` is more reliable than `cwd` for paths containing spaces. If Cursor cannot find `uv`, use its full path (e.g. `/opt/homebrew/bin/uv` on macOS).
+Use the [same JSON configuration](#claude-desktop) in [`.cursor/mcp.json`](https://cursor.com/docs/context/mcp) at your project root.
 
 ### Other MCP Clients
 
-Any client that supports the MCP stdio transport can connect to this server. Use the following command:
+Clients that accept a single stdio command can launch the server directly.
 
-```
-uv run --directory /absolute/path/to/x3d_mcp python src/server.py
+```bash
+uv run --directory "/absolute/path/to/x3d_mcp" x3d-mcp
 ```
 
 ## Design Decisions
 
-### Language: Python
-
-- **`x3d.py`** (PyPI `x3d` v4.0.65.8, BSD-3) -- official Web3D Consortium package, auto-generated from X3DUOM
-- **`lxml`** -- XSD and ISO-Schematron validation, 42x faster than pure-Python alternatives
-- **`FastMCP`** (PyPI `mcp`) -- official Anthropic MCP SDK, decorator-based tool registration
-- All dependencies are BSD/MIT licensed. Project uses [Web3D Consortium Open-Source License](https://www.web3d.org/license).
-
 ### Two Operating Modes
 
-**Workflow Mode** -- high-level tools for end-to-end scene generation. The LLM describes what it wants; the server handles construction, validation, and serialization. Fewer tool calls, higher reliability.
+| Goal | Tool sequence | Where the scene lives |
+|---|---|---|
+| Generate a document | `create_geometry` for one primitive or `compose_scene` for several | The returned document. Pass it to document tools as `content`. |
+| Build a scene incrementally | `reset_scene`, `create_node`, `set_field`, `add_child`, `get_scene` | The current MCP session. Save the result of `get_scene` before disconnecting. |
 
-**Granular Mode** -- low-level tools for node-by-node scene construction. The LLM builds the scene graph incrementally: create nodes, set fields, add children, define routes. Full control for complex or iterative workflows.
-
-Construction checks field types. For complete validation run `validate_x3d` and `validate_semantic` on the XML, or `validate_current_scene` on a granular scene.
-
-### JSON Conversion
-
-The JSON tools use the bundled X3DUOM field definitions to translate X3D XML to typed JSON. A common encoder handles vectors, arrays, explicit container fields, comments, statements and DEF/USE references. ClassicVRML output uses x3d.py. Conversion accepts XML input only.
-
-The JSON Schema is experimental and covers X3D 4.0. Set `strict_json=true` in `validate_x3d` to run the original schema unchanged. Default compatibility mode accepts the 4.1 version label and MFString arrays for `NavigationInfo.type`, matching X3DUOM and the [Web3D LOD example](https://www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter03Grouping/LODExample.json). The report identifies these exceptions. Use the XML validator for 4.1-specific features.
+Workflow tools and XML editing tools return documents independently of the granular session. For an existing file, start with the `audit_scene` prompt. For a new scene, use `build_scene`.
 
 ### Validation Pipeline
 
-Four layers, matching the X3D specification's own validation hierarchy:
+The checks depend on the path into the server. The four levels below match the [evaluation harness](evaluation/ablation_matrix.py).
 
-1. **Type checking at generation time** -- `x3d.py` enforces field types, ranges, and enumerations during scene construction
-2. **XSD validation** -- `lxml.etree.XMLSchema` against `x3d-4.1.xsd` (bundled with companion schemas)
-3. **JSON Schema validation** -- `jsonschema.Draft202012Validator` against `x3d-4.0-JSONSchema.json` (Web3D Consortium, 364 `$defs`). Catches misspelled keys (`head`/`meta`/etc.), unknown node names inside `Scene`, missing required fields (`encoding`, `@version`, `@profile`, `Scene`), and wrong-type values. Web3D has not yet published a 4.1 JSON Schema, so the 4.0 schema is bundled in the meantime.
-4. **Semantic checks** -- imperative Python checks for authoring-level bugs XSD cannot express: missing geometry/appearance on Shapes, empty grouping nodes, duplicate DEFs, USE/DEF consistency and USE-before-DEF ordering, wrong or defaulted containerField (with the canonical field suggested), ROUTE field/access-type/type validity (honoring Script and ProtoInstance declared interfaces and the spec's set_X/X_changed aliases), interpolator key/keyValue length mismatches, IndexedFaceSet coordIndex health (indices out of range for the coordinate array, empty index lists, missing -1 face separators, degenerate faces), naming conventions (periods and hyphens in DEF/USE/name values), and missing Viewpoints. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp) (Nikhil Narra, Nicholas Polys -- Virginia Tech / Web3D Consortium).
+| Level | What it checks | Example |
+|---|---|---|
+| 1. X3D object construction | `x3d.py` checks constructor arguments and typed fields. | An invalid material color |
+| 2. MCP input | FastMCP checks tool arguments against the tool’s input schema. | A missing `shape` argument |
+| 3. XML schema | `validate_x3d` checks an XML document with `lxml` and the bundled 4.1 XSD. | A misspelled element or malformed radius |
+| 4. Semantic checks | `validate_semantic` checks relationships and authoring conventions in XML. | A missing DEF, incompatible ROUTE or out-of-range face index |
 
-#### Checking mesh diagnostics against the Example Archives
+Call both XML validators on a document, or `validate_current_scene` to run both on a granular scene. Supplying XML directly bypasses the X3D constructors. The semantic report separates errors, warnings and information. Check the preview too, since a valid scene can be poorly lit or out of frame.
 
-Run `python -m evaluation.coordindex_archives path/to/X3dExamples*.zip` on local [Web3D Example Archives](https://www.web3d.org/x3d/content/examples/X3dResources.html#Examples) downloads. The command also accepts directories or individual XML scenes. Add `--verbose` for file-level findings. It reads the XML without rendering scenes or following external references.
+Semantic checks also cover Shape completeness, empty groups, DEF/USE order, `containerField` placement, Script and prototype interfaces, interpolator keys, naming and viewpoints. They build on [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp) by Nikhil Narra and Nicholas Polys of Virginia Tech and the Web3D Consortium.
 
-The IndexedFaceSet check evaluates statically known index bounds and faces. It skips unknown bounds supplied by prototypes, IS bindings or initial ROUTEs. Repeated indices within a face are warnings unless fewer than three distinct indices remain. Diagnostics group affected faces per mesh and show at most three zero-based examples. Distinct indices with coincident positions require geometric analysis beyond this check.
+### JSON Conversion
+
+The shared JSON encoder uses X3DUOM field types to preserve numbers, booleans, vectors, arrays, explicit container fields, comments, statements and DEF/USE references. `convert_x3d` accepts XML input only. ClassicVRML output uses `x3d.py`.
+
+For a JSON document, call `validate_x3d` with `encoding="json"`. The bundled experimental X3D 4.0 JSON Schema provides a separate validation path.
+
+- **Compatibility mode** (default) accepts the 4.1 version label and MFString arrays for `NavigationInfo.type`, as in the [Web3D LOD example](https://www.web3d.org/x3d/content/examples/X3dForWebAuthors/Chapter03Grouping/LODExample.json). The report adds a `warning` when either exception applies.
+- **Strict mode** applies the original 4.0 schema unchanged. Set `strict_json` to `true` in the tool arguments.
+
+Use the XML validator for 4.1-specific features. Semantic validation requires XML.
 
 ### X3DUOM as Foundation
 
-The `X3dUnifiedObjectModel-4.1.xml` (X3DUOM) is the single source of truth for all 267 concrete nodes (new in 4.1: EnvironmentLight, FontLibrary, GaussianSplats, HAnimPose, InlineGeometry, RenderedTexture, Tangent), abstract types, simple types, and statements. The X3D Ontology (`X3dOntology4.0.ttl`) is bundled alongside it, backing SPARQL queries over the type system that the flat X3DUOM index cannot answer (see Semantic Query Tools). It is parsed at build time to generate:
-
-- Node/field metadata lookup tables
-- containerField mapping rules
-- Enumeration value sets
-- Default value tables
-- Inheritance hierarchy
+The bundled X3D Unified Object Model (X3DUOM) 4.1 describes 267 concrete nodes across 37 components. The server loads it at runtime for field types, defaults, ranges, access, inheritance and child placement. `describe_node` supplements these definitions with hints and warnings from the 4.0 tooltip profile. The [ontology tools](#semantic-query-tools) use a separate RDF graph.
 
 ## Architecture
 
-```
-x3d_mcp/
-  src/
-    server.py              # FastMCP server, tool registration
-    tools/
-      workflow.py          # High-level scene generation tools
-      granular.py          # Low-level node manipulation tools
-      validate_tool.py     # Validation MCP tool wrappers
-      convert.py           # Encoding conversion (XML, JSON, VRML)
-      query.py             # Node/field metadata queries
-      render.py            # X3DOM HTML pages + X_ITE render-to-PNG (optional playwright)
-      scene_ops.py         # Scene CRUD: modify, remove, move nodes
-      animate.py           # Animation chain generation (TimeSensor + Interpolator + ROUTE)
-      semantics.py         # SPARQL query tools over the bundled X3D Ontology
-      prompts.py           # MCP prompts for guided workflows
-    x3d_utils/
-      scene.py             # Scene graph state management
-      x3duom.py            # X3DUOM parser, node/field metadata
-      tooltips.py          # X3D-Edit tooltip overlay for enriched descriptions
-      ontology.py          # rdflib loader for the X3D Ontology
-      source.py            # Inline-content / file-path input resolver
-    validation/
-      validate.py          # XSD + JSON validation pipeline
-      semantic.py          # Layer 4 semantic checks (DEF/USE, ROUTE validity, containerField, naming, ...)
-      autofix.py           # containerField autofixer
-      schemas/             # Bundled x3d-4.1.xsd, x3d-4.1.dtd, X3DUOM 4.1, X3dOntology4.0.ttl
-  dataset/
-    schema.py              # Canonical training example schema, normalization
-    normalize.py           # JSONL schema normalization CLI
-    validate_schema.py     # JSONL schema validation CLI
-    augment.py             # Tunable augmentation pipeline CLI
-    filter.py              # Dataset filter/split by source and token budget
-    generate.py            # Numeric sequence example generator CLI
-    generators/
-      numeric_sequences.py # IndexedFaceSet, Extrusion, Interpolator generators
-  tests/
-  evaluation/              # Ontology-vs-XSD cross-validation, validation-level ablation harness
-  output/
-    logs/                  # Container logs per issue number
-  docs/                    # Research and reference documentation
-  Dockerfile               # Production HTTP server image
-  Dockerfile.test          # Pytest image (used by docker-compose)
-  docker-compose.yml
-  pyproject.toml
-  README.md
-```
+The wheel installs the server under `x3d_mcp`. The dataset, evaluation and test commands run from a source checkout.
+
+| Location | Responsibility |
+|---|---|
+| [`src/x3d_mcp/server.py`](src/x3d_mcp/server.py) | FastMCP registration, transport selection and health routes. [`__main__.py`](src/x3d_mcp/__main__.py) and the [checkout launcher](src/server.py) call the same entry point. |
+| [`tools/`](src/x3d_mcp/tools) | Workflow and granular authoring, XML editing, animation, validation, queries, rendering and prompts |
+| [`x3d_utils/`](src/x3d_mcp/x3d_utils) | Scene graph, typed encoding, input handling, X3DUOM, tooltips and ontology loading |
+| [`validation/`](src/x3d_mcp/validation) | XML and JSON validation, semantic diagnostics and `containerField` repair |
+| [`validation/schemas/`](src/x3d_mcp/validation/schemas) | Bundled schemas, DTDs, object models, tooltip profile and Turtle ontology |
+| [`tests/`](tests) and [`ci/`](ci) | Regression tests, dependency constraints and installed-wheel checks |
+| [`evaluation/`](evaluation) | Validation coverage, ontology comparisons and mesh scans |
+| [`dataset/`](dataset) | Command-line utilities for preparing training data |
 
 ## MCP Tools
 
 ### Workflow Tools
 
+Each call returns a new X3D document. Set `encoding` to `xml` (default), `json` or `vrml`.
+
 | Tool | Description |
-|------|-------------|
-| `create_scene` | Create an empty scene with a title in XML, JSON or ClassicVRML. Use `compose_scene` to place objects. |
-| `create_geometry` | Generate a single geometric object with material and an optional transform. |
-| `compose_scene` | Combine multiple objects, lights, viewpoints, and backgrounds into a complete scene. |
+|---|---|
+| `create_scene` | Create an empty scene using `description` as the title. Accepts an optional `profile`. |
+| `create_geometry` | Generate one box, sphere, cone or cylinder with a material and optional transform. |
+| `compose_scene` | Combine a list of primitives with optional lights, a viewpoint and a background. |
 
 ### Granular Tools
 
+Use the returned node IDs for subsequent operations in the same session. An X3D `DEF` is the name written to the document. It is distinct from the session’s node ID.
+
 | Tool | Description |
-|------|-------------|
-| `create_node` | Create an X3D node by type name. Returns a node handle for further manipulation. |
-| `set_field` | Set a field value on a node (with type validation). |
-| `add_child` | Add a child node to a parent (validates containerField rules). Optional `container_field` places the child in a non-default parent field, e.g. `baseTexture` or `skeleton`. |
-| `add_route` | Connect two DEF’d nodes. Run `validate_current_scene` to check field compatibility. |
+|---|---|
+| `create_node` | Create a node by type, optionally setting its initial fields. |
+| `set_field` | Set a named field. Pass vectors as lists. |
+| `add_child` | Attach or reparent a node. Use `container_field` for placements such as `baseTexture`. The server rejects cycles, incompatible placements and occupied single-node fields before detaching the child. |
+| `add_route` | Connect two nodes using their tracking IDs. Each must have a DEF name. Run `validate_current_scene` to check field compatibility. |
 | `def_node` | Assign or rename a DEF and update its USE and ROUTE references. |
-| `use_node` | Reference a previously DEF'd node via USE. |
+| `use_node` | Create a USE reference to a named node. |
 | `remove_node` | Remove a subtree and its dependent USE references and ROUTEs. |
-| `get_scene` | Serialize the current scene state to X3D (xml, json, or vrml). |
-| `reset_scene` | Clear all nodes and reset the scene to empty state. |
+| `get_scene` | Serialize the session’s scene as XML, JSON or ClassicVRML. |
+| `reset_scene` | Clear the session’s scene and invalidate its node IDs. |
 
 ### Validation Tools
 
+For document checks, supply either inline `content` or a local `path` over stdio. HTTP clients must send inline content.
+
 | Tool | Description |
-|------|-------------|
-| `validate_x3d` | Validate XML against XSD or JSON against JSON Schema. Accepts inline `content` or a `path` (stdio transport only). Returns pass/fail with detailed error messages. |
-| `validate_current_scene` | Validate the current granular scene -- both the XSD schema check and the semantic checks. |
-| `validate_semantic` | Run semantic checks beyond XSD: Shape completeness, empty groups, duplicate DEFs, USE/DEF consistency and ordering, containerField correctness, ROUTE validity (including Script/ProtoInstance interfaces and set_X/X_changed aliases), interpolator key lengths, naming conventions, missing Viewpoints. Returns a markdown report. |
-| `autofix_x3d` | Rewrite wrong or defaulted containerField values to the canonical field and return the corrected document. |
+|---|---|
+| `validate_x3d` | Check XML against XSD or JSON against JSON Schema. Returns a JSON report with `valid` and `errors`. See [JSON modes](#json-conversion). |
+| `validate_current_scene` | Run both XSD and semantic checks on the granular scene. |
+| `validate_semantic` | Return a Markdown report of XML authoring issues, including [mesh diagnostics](#checking-mesh-diagnostics-against-the-example-archives). |
+| `autofix_x3d` | Return corrected XML, changes and unresolved placements. Review ambiguous choices before using the result. |
 
 ### Conversion Tools
 
 | Tool | Description |
-|------|-------------|
-| `convert_x3d` | Convert an XML document to JSON or ClassicVRML, or preserve the input XML. |
+|---|---|
+| `convert_x3d` | Pass XML in `content` with `from_encoding="xml"`. Set `to_encoding` to `json`, `vrml` or `xml`. XML output preserves the input document. |
 
 ### Query Tools
 
 | Tool | Description |
-|------|-------------|
-| `list_nodes` | List available X3D nodes, optionally filtered by component. |
-| `describe_node` | Get full field definitions for a node type: field names, types, defaults, ranges, access types. |
-| `list_components` | List all X3D components with their support levels. |
-| `list_profiles` | List available profiles and their component requirements. |
+|---|---|
+| `list_nodes` | List node types, optionally filtered by component. |
+| `describe_node` | Look up fields, defaults, access types, supported children, container fields and authoring hints. |
+| `list_components` | Return each component’s node names and count. |
+| `list_profiles` | List profile names, descriptions and documentation links. |
 
 ### Semantic Query Tools
 
-Backed by the bundled X3D Ontology (`X3dOntology4.0.ttl`, 17,736 triples, parsed via rdflib at first use). Ontology answers are advisory; XSD and semantic validation remain ground truth.
+Read `x3d://ontology/4.0` through MCP resources to retrieve the bundled X3D 4.0 ontology as `text/turtle`. The tools query this same ontology. For example, `node_parents("Sphere")` identifies `Shape.geometry` as a possible placement. Confirm candidate placements with the XML and semantic validators.
 
 | Tool | Description |
-|------|-------------|
-| `query_ontology` | Run a SPARQL SELECT or ASK query against the X3D Ontology. Standard prefixes (x3d, owl, rdf, rdfs, dcterms) are pre-declared. |
-| `node_parents` | List the node types whose fields may legally contain a given node type, naming the admitting field -- a relationship query the X3DUOM index cannot answer. |
-| `describe_ontology_term` | Describe an ontology class or property: labels, super/sub classes and properties, domains, ranges, inverses. |
+|---|---|
+| `query_ontology` | Run SPARQL SELECT or ASK queries over the local ontology. The server provides `x3d`, `owl`, `rdf`, `rdfs` and `dcterms` prefixes. It rejects `SERVICE`, `FROM` and `FROM NAMED` clauses. |
+| `node_parents` | List candidate parent classes and the fields that accept a node type. |
+| `describe_ontology_term` | Inspect a class or property, including its hierarchy, domains, ranges and inverse properties. |
 
 ### Render Tools
 
 | Tool | Description |
-|------|-------------|
-| `x3dom_page` | Wrap X3D content (full document or scene fragment) in a standalone X3DOM HTML page for browser viewing. Lowercases tag/attr names, strips namespace declarations, embeds X3DOM 1.8.2 from CDN. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
-| `x3dom_starter` | Return a starter X3DOM HTML page with a small example scene. Useful as a known-good baseline. |
-| `render_image` | Local stdio only. Render a scene to PNG via a headless X\_ITE browser (Playwright/Chromium), covering PBR materials and HAnim that X3DOM leaves blank headlessly. Requires the optional `[render]` extra. |
-| `render_current_scene` | Local stdio only. Render the current granular scene to PNG via the same X\_ITE backend. |
+|---|---|
+| `x3dom_page` | Wrap a full document or scene fragment in HTML for interactive browser viewing. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
+| `x3dom_starter` | Return a starter HTML page with an example scene. |
+| `render_image` | Render a PNG in local stdio mode. Supply `content` or `path`. A file path lets relative textures and inline scenes resolve from the source directory. |
+| `render_current_scene` | Render the current session’s granular scene to PNG in local stdio mode. |
+
+Both PNG tools require [Playwright and Chromium](#optional-png-rendering). Pass `save_path` to also write a local copy.
 
 ### Scene Manipulation Tools
 
-Operate on serialized X3D content (file path or inline XML) and return the modified document. Distinct from the granular tools, which mutate the in-memory `SceneManager` state.
+These tools return a modified XML document. Pass that result to the next tool and save the final XML yourself. On stdio, `content` can also be the path to an existing `.x3d` file.
 
 | Tool | Description |
-|------|-------------|
-| `modify_x3d_node` | Update one or more attribute values on a DEF'd node. Pass editable X3D attributes as a JSON object string. Unknown fields, node-valued fields, nulls and nested objects are rejected. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
-| `remove_x3d_node` | Remove a node and its children. Identify by DEF name or by node type plus index. |
-| `move_x3d_node` | Reparent a DEF'd node. Empty `new_parent_def` moves it to the Scene root. Rejects moves that would create a cycle. |
+|---|---|
+| `modify_x3d_node` | Update a node by DEF. Pass `field_changes` as a JSON object encoded as a string, such as `{"translation":[1,2,3]}`. The tool rejects unknown fields, node-valued fields, nulls and nested objects. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). |
+| `remove_x3d_node` | Remove a node and its children by DEF name or by node type and index. |
+| `move_x3d_node` | Reparent a named node. An empty `new_parent_def` moves it to the scene root. The tool rejects cycles. |
 
 ### Animation Tools
 
-Generate event-driven animation in X3D content (TimeSensor + Interpolator + ROUTE chains). Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp).
+Animation tools operate on XML documents. They build on [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp).
 
 | Tool | Description |
-|------|-------------|
-| `animate_x3d_node` | Insert an animation chain with unique DEF names, even on repeated calls. Auto-selects the interpolator from the field's type via X3DUOM (SFRotation -> OrientationInterpolator, SFVec3f -> PositionInterpolator, SFColor -> ColorInterpolator, SFFloat -> ScalarInterpolator, etc.). |
-| `add_x3d_route` | Validate and insert a single ROUTE statement, with full DEF / field / accessType / type-match checking. |
-| `x3d_animation_info` | Reference documentation for X3D's animation system. Topics: `interpolators`, `timesensor`, `routes`, `examples`, or empty for overview. |
+|---|---|
+| `animate_x3d_node` | Add a TimeSensor, a field-appropriate interpolator and two ROUTEs. Repeating the call adds a new chain with unique DEF names and leaves the previous chain in place. |
+| `add_x3d_route` | Check DEF names, field existence, access types and matching field types before inserting a ROUTE. |
+| `x3d_animation_info` | Read an overview or request `interpolators`, `timesensor`, `routes` or `examples`. |
 
 ## MCP Prompts
 
-Guided multi-step workflows. Prompts steer the LLM through the right tool sequence for tasks where ordering matters. Adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp).
+These four prompts guide a client through a sequence of calls. They are adapted from [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp).
 
-| Prompt | Argument | Description |
-|--------|----------|-------------|
-| `build_scene` | `description` | Step-by-step guide to build an X3D scene from scratch. Covers both workflow and granular paths, validation, and X3DOM rendering. |
-| `audit_scene` | `content` | Audit existing X3D content for schema and authoring issues. Walks through `validate_x3d`, `validate_semantic`, `describe_node`, and the scene CRUD tools. |
-| `animate_scene` | `target_description` | Add animation. Walks through `x3d_animation_info`, `describe_node`, `animate_x3d_node`, validation, and rendering. |
-| `convert_to_x3dom` | -- | Convert X3D content to a browser-viewable X3DOM HTML page via `validate_x3d` and `x3dom_page`. |
+| Prompt | Argument | Goal |
+|---|---|---|
+| `build_scene` | `description` | Choose an authoring mode, build a scene, validate and preview it. |
+| `audit_scene` | `content` | Inspect an existing document, apply corrections and validate again. |
+| `animate_scene` | `target_description` | Select a target field, build an animation and inspect the result. |
+| `convert_to_x3dom` | None | Turn a scene into an interactive HTML page. |
 
 ## Dataset Pipeline
 
-Tools for building, normalizing, augmenting, and generating X3D training data for fine-tuning.
+Run these commands from the checkout. They prepare JSONL training examples independently of the MCP server.
 
 ### Schema Normalization
 
-Normalize mixed-type metadata fields to a consistent schema:
+Normalize mixed-type metadata fields and check the resulting records.
 
 ```bash
-python -m dataset.normalize input.jsonl output.jsonl --report
-python -m dataset.validate_schema input.jsonl
+uv run python -m dataset.normalize input.jsonl output.jsonl --report
+uv run python -m dataset.validate_schema output.jsonl
 ```
 
 ### Augmentation
 
-Tunable augmentation with configurable instruction diversity, X3D mutation, and token budget:
+Control instruction diversity, X3D mutation and the token budget.
 
 ```bash
-python -m dataset.augment base.jsonl augmented.jsonl \
+uv run python -m dataset.augment base.jsonl augmented.jsonl \
     --ratio 5 --seed 42 \
     --instruction-diversity 0.5 \
     --x3d-mutation 0.3 \
@@ -347,18 +330,18 @@ python -m dataset.augment base.jsonl augmented.jsonl \
 
 ### Filtering
 
-Filter by source (original/augmented) and token budget:
+Filter by source and token budget.
 
 ```bash
-python -m dataset.filter input.jsonl output.jsonl --source original --max-tokens 8192
+uv run python -m dataset.filter input.jsonl output.jsonl --source original --max-tokens 8192
 ```
 
 ### Numeric Sequence Generation
 
-Generate training examples targeting long numeric arrays (IndexedFaceSet, Extrusion, Interpolator):
+Generate and validate examples with long numerical sequences for IndexedFaceSet, Extrusion and Interpolator nodes.
 
 ```bash
-python -m dataset.generate output.jsonl \
+uv run python -m dataset.generate output.jsonl \
     --type all --count 50 --complexity mixed \
     --validate --seed 42
 ```
@@ -377,94 +360,138 @@ This server targets **X3D version 4.1** (candidate draft, building on ISO/IEC 19
 
 ### Profiles
 
-Default profile is `Interchange` (static geometry, textures, lighting, navigation). Automatically upgraded to `Immersive` or `Full` when the scene uses sensors, animation, scripting, or advanced components.
+`create_geometry`, `compose_scene` and the granular scene use `Interchange`. `create_scene` accepts an explicit profile. When adding animation, scripting or other components to an existing document, check the declared profile yourself. The tools leave it unchanged.
 
-| Profile | Use Case |
-|---------|----------|
-| Core | Minimal baseline |
-| Interchange | Asset sharing, static 3D models |
-| Interactive | User interaction, basic behaviors |
-| Immersive | Sensors, animation, scripting, physics |
-| Full | Everything |
-| CADInterchange | Engineering / product design |
+Use `list_profiles` to explore Core, Interchange, CADInterchange, Interactive, Immersive, MedicalInterchange, MPEG4Interactive and Full.
 
-### Key Components (37 total)
+### Components
 
-Geometry3D, Shape, Grouping, Rendering, Lighting, Texturing, Navigation, EnvironmentalEffects, Interpolation, PointingDeviceSensor, EnvironmentalSensor, KeyDeviceSensor, EventUtilities, Sound, Text, Scripting, Shaders, NURBS, Geospatial, HAnim, CADGeometry, RigidBodyPhysics, ParticleSystems, VolumeRendering, Followers, Picking, Layering, Layout, Texturing3D, CubeMapTexturing, TextureProjection, Annotation, DIS, Core, Time, Networking, Geometry2D.
-
-Full node reference: [docs/x3d-node-reference.md](docs/x3d-node-reference.md)
+Use `list_components` for the complete inventory or `list_nodes(component="Geometry3D")` for a single component. See the [node reference](docs/x3d-node-reference.md) for descriptions.
 
 ## Dependencies
 
+[`pyproject.toml`](pyproject.toml) defines the installation requirements. [`ci/minimum.txt`](ci/minimum.txt) records the minimum direct runtime versions used for testing.
+
 | Package | Version | Purpose |
-|---------|---------|---------|
-| `mcp` | >=1.7,<2 | MCP SDK (FastMCP) |
-| `x3d` | >=4.0.65.8,<5 | Official X3D scene construction and type validation |
-| `lxml` | >=6.0 | XSD validation, Schematron validation, XSLT transforms |
-| `xmlschema` | >=4.3 | Pure-Python XSD validation (fallback) |
-| `jsonschema` | >=4.26 | JSON Schema validation for X3D JSON encoding |
-| `rdflib` | >=7.0 | SPARQL queries over the bundled X3D Ontology |
-| `playwright` | >=1.40 (optional `[render]` extra) | Headless Chromium for `render_image` / `render_current_scene` |
+|---|---|---|
+| `mcp` | `>=1.27.1,<2` | FastMCP server, sessions and transports |
+| `x3d` | `>=4.0.65.8,<5` | X3D objects, type checking, XML and ClassicVRML serialization |
+| `lxml` | `>=6.0` | XML parsing, editing and XSD validation |
+| `xmlschema` | `>=4.3` | Additional Python XML Schema library |
+| `jsonschema` | `>=4.26` | JSON Schema validation |
+| `rdflib` | `>=7.0` | RDF graph and SPARQL queries |
+| `playwright` | `>=1.40`, optional `render` extra | Headless Chromium for local PNG rendering |
+| `pytest` and `packaging` | `>=8.0` and `>=24`, optional `dev` extra | Test runner and dependency checks |
 
 ## Docker
 
-Two images:
-
-- **`Dockerfile`** -- production server image. Runs the Streamable HTTP transport by default (`MCP_TRANSPORT=streamable-http`, port from `PORT`), making the repo deploy-ready for hosts that auto-detect a root Dockerfile (Render, Fly.io, Railway, Cloud Run, etc.).
-- **`Dockerfile.test`** -- CI/pytest image, used by docker-compose:
+Build the HTTP server with [`Dockerfile`](Dockerfile) and publish its port only on the local machine.
 
 ```bash
-docker compose up --build
+docker build -t x3d-mcp .
+docker run --rm -p 127.0.0.1:8000:8000 x3d-mcp
 ```
 
-The test container mounts `src/` and `tests/` from the host. Logs are written to `output/logs/`.
+Use the [HTTP endpoint and health check](#streamable-http-transport) above. Docker Compose uses the separate [test image](Dockerfile.test).
+
+## Testing and Evaluation
+
+Run the standard suite from the checkout with either uv or [Docker Compose](https://docs.docker.com/reference/cli/docker/compose/up/).
+
+```bash
+uv run --extra dev python -m pytest -q
+```
+
+```bash
+docker compose up --build --exit-code-from app
+```
+
+Both configurations omit the optional browser dependency by default. To include the headless rendering tests, install Chromium and run with both extras.
+
+```bash
+uv run --extra render python -m playwright install chromium
+uv run --extra dev --extra render python -m pytest -q
+```
+
+[GitHub Actions](.github/workflows/test.yml) tests Python 3.12 with the [minimum runtime dependencies](ci/minimum.txt) and Python 3.14 with the latest compatible releases and Chromium. It also runs the Docker test suite and checks the production image with [two HTTP clients](ci/check_http.py).
+
+After [installing the wheel](#install-a-local-wheel), run [`ci/check_install.py`](ci/check_install.py) from outside the checkout. It checks the package namespace and exercises both entry points over stdio.
+
+```bash
+(
+  repo="$PWD"
+  . .venv-wheel/bin/activate
+  cd .. && python -I "$repo/ci/check_install.py"
+)
+```
+
+The evaluation commands measure which checks detect example faults and compare ontology predictions with XSD validation.
+
+```bash
+uv run python -m evaluation.ablation_matrix
+uv run python -m evaluation.cross_validate_ontology
+```
+
+### Checking mesh diagnostics against the Example Archives
+
+Start with the repository examples, or point the scanner at locally downloaded [Web3D Example Archives](https://www.web3d.org/x3d/content/examples/X3dResources.html#Examples).
+
+```bash
+uv run python -m evaluation.coordindex_archives examples/scenes
+uv run python -m evaluation.coordindex_archives --verbose path/to/X3dExamples*.zip
+```
+
+See the [results for seven archives](docs/roadmap.md#archive-results). The scanner reads individual XML scenes, directories and ZIP files in place without rendering or following external references. It reports parse failures separately from mesh diagnostics. Use `--verbose` for individual findings. If a trusted archive exceeds the XML parser’s attribute size limit, rerun it with `--large-files`.
+
+`IndexedFaceSet` checks cover known index bounds and malformed faces. The checker skips bounds it cannot determine because a prototype, IS binding or ROUTE supplies the data. A face with fewer than three distinct indices is an error. Other repeated indices within a face trigger a warning. Reports for degenerate faces and repeated vertices give the count and up to three zero-based face numbers per mesh. Distinct indices at coincident positions require a separate geometry check.
 
 ## Reference Documentation
 
 | Document | Description |
 |----------|-------------|
+| [docs/roadmap.md](docs/roadmap.md) | Planned work and issue tracking |
 | [docs/x3d-standard-overview.md](docs/x3d-standard-overview.md) | ISO standards, scene graph architecture, profiles, components, field types, execution model |
 | [docs/x3d-file-structure.md](docs/x3d-file-structure.md) | Minimal valid files (XML/JSON/VRML), DOCTYPE declarations, encoding rules, 4-layer validation |
 | [docs/x3d-node-reference.md](docs/x3d-node-reference.md) | All ~260 nodes organized by component with descriptions |
 | [docs/x3d-examples.md](docs/x3d-examples.md) | Code patterns from hello world through PBR and animation. Links to 4,142+ Web3D example scenes |
 | [docs/x3d-tools-and-references.md](docs/x3d-tools-and-references.md) | URLs for schemas, DTDs, X3DUOM, validators, viewers, converters, libraries |
-| [docs/x3d-validation-strategy.md](docs/x3d-validation-strategy.md) | Validation approach: X3DUOM parsing, XSD, Schematron, containerField rules |
+| [docs/x3d-validation-strategy.md](docs/x3d-validation-strategy.md) | Design notes covering XSD, container fields and proposed Schematron integration |
 | [docs/ecosystem-research.md](docs/ecosystem-research.md) | Survey of existing tools, Python vs TypeScript analysis, community resources |
 
 ## External References
 
-- X3D Specification (v4.1 draft): https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/Architecture.html
-- X3D Specification (v4.0): https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4-WD2/Part01/Architecture.html
-- X3D Tooltips (HTML): https://www.web3d.org/x3d/tooltips/X3dTooltips.html
-- X3D Tooltips Profile (XML): https://www.web3d.org/x3d/tooltips/x3d-4.0.profile.xml
-- X3D Examples Archive: https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/
-- X3D Resources: https://www.web3d.org/x3d/content/examples/X3dResources.html
-- X3D Schemas and DTDs: https://www.web3d.org/specifications/
-- X3D Unified Object Model: https://www.web3d.org/specifications/X3DUOM.html
-- X3D Schematron QA: https://www.web3d.org/x3d/tools/schematron/X3dSchematron.html
-- X3D JSON Encoding (19776-5): https://www.web3d.org/documents/specifications/19776-5/V3.3/Part05/concepts.html
-- x3d.py Python Package: https://www.web3d.org/x3d/stylesheets/python/python.html
-- MCP Specification: https://modelcontextprotocol.io/specification/2025-11-25
-- FastMCP Documentation: https://gofastmcp.com/servers/tools
-- Web3D Consortium: https://www.web3d.org
+- [X3D Specification (v4.1 draft)](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/Architecture.html)
+- [X3D Specification (v4.0)](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4-WD2/Part01/Architecture.html)
+- [X3D Tooltips (HTML)](https://www.web3d.org/x3d/tooltips/X3dTooltips.html)
+- [X3D Tooltips Profile (XML)](https://www.web3d.org/x3d/tooltips/x3d-4.0.profile.xml)
+- [X3D Examples Archive](https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/)
+- [X3D Resources](https://www.web3d.org/x3d/content/examples/X3dResources.html)
+- [X3D Schemas and DTDs](https://www.web3d.org/specifications/)
+- [X3D Unified Object Model](https://www.web3d.org/specifications/X3DUOM.html)
+- [X3D Schematron QA](https://www.web3d.org/x3d/tools/schematron/X3dSchematron.html)
+- [X3D JSON Encoding (19776-5)](https://www.web3d.org/documents/specifications/19776-5/V3.3/Part05/concepts.html)
+- [x3d.py Python Package](https://www.web3d.org/x3d/stylesheets/python/python.html)
+- [MCP Specification](https://modelcontextprotocol.io/specification/2025-11-25)
+- [FastMCP Documentation](https://gofastmcp.com/servers/tools)
+- [Web3D Consortium](https://www.web3d.org)
 
 ## Acknowledgments
 
-The following features were adopted based on guidance from **Nikhil Narra** ([@niknarra](https://github.com/niknarra)), **Nicholas Polys** ([@npolys](https://github.com/npolys)), and **Don Brutzman** ([@brutzman](https://github.com/brutzman)) of the Web3D Consortium and X3D AI Working Group:
+These features draw on guidance from **Nikhil Narra** ([@niknarra](https://github.com/niknarra)), **Nicholas Polys** ([@npolys](https://github.com/npolys)), and **Don Brutzman** ([@brutzman](https://github.com/brutzman)) of the Web3D Consortium and X3D AI Working Group.
 
-- **Semantic validation** (Validation Tools, Layer 4 of the pipeline) -- DEF/USE consistency, ROUTE validity, Shape completeness, empty-group detection, missing-Viewpoint advisory
-- **Animation tools** -- TimeSensor + Interpolator + ROUTE chain auto-generation, single ROUTE insertion with type checking, animation reference docs
-- **X3DOM rendering** -- standalone HTML page wrapper for browser preview
-- **Scene CRUD** -- modify/remove/move operations on serialized X3D content with cycle detection
-- **MCP guided prompts** -- `build_scene`, `audit_scene`, `animate_scene`, `convert_to_x3dom`
+- **Semantic validation** (Validation Tools, Layer 4 of the pipeline) — DEF/USE consistency, ROUTE validity, Shape completeness, empty-group detection, missing-Viewpoint advisory
+- **Animation tools** — TimeSensor + Interpolator + ROUTE chain auto-generation, single ROUTE insertion with type checking, animation reference docs
+- **X3DOM rendering** — standalone HTML page wrapper for browser preview
+- **Scene CRUD** — modify/remove/move operations on serialized X3D content with cycle detection
+- **MCP guided prompts** — `build_scene`, `audit_scene`, `animate_scene`, `convert_to_x3dom`
 
-Reference implementation: [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). Related published work:
+The reference implementation is [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). Two related publications explore performance testing and spatial reasoning.
 
-- Nikhil Narra, Anuj Marisetty, Nicholas Polys, and Ben Sandbrook. **X3Test: A Headless Browser-Based Framework for Automated Performance Benchmarking of X3D/X3DOM Scenes.** *Proceedings of the 30th International Conference on 3D Web Technology (Web3D '25)*, Siena, Italy, September 9-10, 2025. ACM, ISBN 979-8-4007-2038-3. [doi:10.1145/3746237.3746315](https://doi.org/10.1145/3746237.3746315) -- 3rd place, Web3D 2025 Tools Competition. Repo: [VT-Visionarium/X3Test](https://github.com/VT-Visionarium/X3Test). VTechworks copy: [471dddd8](https://vtechworks.lib.vt.edu/items/471dddd8-7665-4e6f-a8f5-7f9276213835).
-- Earlier work probing visual/spatial knowledge in LLMs: [doi:10.1145/3665318.3677159](https://doi.org/10.1145/3665318.3677159), with the [LLM-generated X3D Model Browser](https://metagrid1.sv.vt.edu/~bsandbro/x3dgen/all_models/) as an empirical artifact.
+- Nikhil Narra, Anuj Marisetty, Nicholas Polys, and Ben Sandbrook. **X3Test: A Headless Browser-Based Framework for Automated Performance Benchmarking of X3D/X3DOM Scenes.** *Proceedings of the 30th International Conference on 3D Web Technology (Web3D '25)*, Siena, Italy, September 9–10, 2025. ACM, ISBN 979-8-4007-2038-3. [doi:10.1145/3746237.3746315](https://doi.org/10.1145/3746237.3746315) — 3rd place, Web3D 2025 Tools Competition. See the [VT-Visionarium/X3Test](https://github.com/VT-Visionarium/X3Test) repository and the [VTechworks copy](https://vtechworks.lib.vt.edu/items/471dddd8-7665-4e6f-a8f5-7f9276213835).
+- Earlier work on visual and spatial knowledge in LLMs appeared under [doi:10.1145/3665318.3677159](https://doi.org/10.1145/3665318.3677159), with the [LLM-generated X3D Model Browser](https://metagrid1.sv.vt.edu/~bsandbro/x3dgen/all_models/) as an empirical artifact.
 
-Coordination ongoing via the X3D AI Working Group ([ai@web3d.org](https://web3d.org/mailman/listinfo/ai_web3d.org)) and the Web3D Consortium.
+Coordination continues via the X3D AI Working Group ([ai@web3d.org](https://web3d.org/mailman/listinfo/ai_web3d.org)) and the Web3D Consortium.
 
 ## License
 
-[Web3D Consortium Open-Source License](https://www.web3d.org/license) -- see [LICENSE](LICENSE).
+[Web3D Consortium Open-Source License](https://www.web3d.org/license) — see [LICENSE](LICENSE).

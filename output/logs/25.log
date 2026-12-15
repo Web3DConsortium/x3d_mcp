@@ -1,0 +1,453 @@
+PR #25 | IndexedFaceSet mesh validation | 2026-12-15
+python -m evaluation.coordindex_archives --large-files --verbose path/to/X3dExamples*.zip
+Scanned all .x3d members, repacked without non-XML assets. Local filenames have an xml- prefix.
+Input fingerprints are SHA-256 over each sorted list of (member name, content SHA-256) pairs, serialized with Python json.dumps.
+47d63beee4c0192997dd6d577035d43a903b2dc92bc10ac470cc3399467a00eb https://www.web3d.org/x3d/content/examples/X3dExamplesBasic.zip
+f46261bc16a6ba70d5b0e90daf719785b499ae234ca107236210d50327f5841a https://www.web3d.org/x3d/content/examples/X3dExamplesConformanceNist.zip
+704b90a00ae4bb69364e2f4517fcede4e8b268cf5de623207c9b9687352e0ea4 https://www.web3d.org/x3d/content/examples/X3dExamplesHumanoidAnimation.zip
+35234e6edb2f1b4c074ae75742c7e8b25a1105575c24fd588ffd52c7e1dd6405 https://www.web3d.org/x3d/content/examples/X3dExamplesSavage.zip
+2ad38bb38b8e39c46b2b53e4c1bbf9513ff6384700316498d2a78baa1a37c701 https://www.web3d.org/x3d/content/examples/X3dExamplesVrml2Sourcebook.zip
+b755226c33dd420e32304be9f229597def87856911f9f71b8acb8b9507f69c33 https://x3dGraphics.com/X3dExamplesX3dForAdvancedModeling.zip
+e150f12fa6da9e4d3c38545c4e281ca78823230e9a0498c691f8a060ee72bd55 https://x3dGraphics.com/X3dExamplesX3dForWebAuthors.zip
+
+Proposed PR 211ed04 (same scanner with the original import path)
+{"archive": "xml-X3dExamplesBasic.zip", "documents": 745, "mesh_documents": 251, "meshes": 1381, "flagged_documents": 18, "error_documents": 3, "parse_errors": 1, "diagnostics": {"coordindex-empty": 51, "coordindex-degenerate-face": 32, "coordindex-missing-separator": 2, "coordindex-out-of-range": 2}}
+{"archive": "xml-X3dExamplesConformanceNist.zip", "documents": 763, "mesh_documents": 218, "meshes": 384, "flagged_documents": 2, "diagnostics": {"coordindex-empty": 4}}
+{"archive": "xml-X3dExamplesHumanoidAnimation.zip", "documents": 932, "mesh_documents": 859, "meshes": 8516, "flagged_documents": 9, "error_documents": 8, "diagnostics": {"coordindex-degenerate-face": 28, "coordindex-out-of-range": 1, "coordindex-empty": 4}}
+{"archive": "xml-X3dExamplesSavage.zip", "documents": 13342, "mesh_documents": 431, "meshes": 7784, "flagged_documents": 32, "error_documents": 9, "parse_errors": 2, "diagnostics": {"coordindex-missing-separator": 28, "coordindex-out-of-range": 9, "coordindex-degenerate-face": 11, "coordindex-empty": 395}}
+{"archive": "xml-X3dExamplesVrml2Sourcebook.zip", "documents": 418, "mesh_documents": 79, "meshes": 127, "flagged_documents": 1, "diagnostics": {"coordindex-missing-separator": 1}}
+{"archive": "xml-X3dExamplesX3dForAdvancedModeling.zip", "documents": 164, "mesh_documents": 95, "meshes": 3152, "flagged_documents": 20, "error_documents": 9, "diagnostics": {"coordindex-empty": 11, "coordindex-out-of-range": 50}}
+{"archive": "xml-X3dExamplesX3dForWebAuthors.zip", "documents": 274, "mesh_documents": 61, "meshes": 99, "flagged_documents": 2, "diagnostics": {"coordindex-empty": 2}}
+29 files with errors
+
+Revised check
+{"archive": "xml-X3dExamplesBasic.zip", "documents": 745, "mesh_documents": 251, "meshes": 1381, "flagged_documents": 18, "error_documents": 1, "parse_errors": 1, "diagnostics": {"coordindex-empty": 42, "coordindex-degenerate-face": 2, "coordindex-repeated-index": 4, "coordindex-missing-separator": 2}}
+{"archive": "xml-X3dExamplesConformanceNist.zip", "documents": 763, "mesh_documents": 218, "meshes": 384, "flagged_documents": 2, "diagnostics": {"coordindex-empty": 4}}
+{"archive": "xml-X3dExamplesHumanoidAnimation.zip", "documents": 932, "mesh_documents": 859, "meshes": 8516, "flagged_documents": 10, "error_documents": 8, "diagnostics": {"coordindex-degenerate-face": 14, "coordindex-repeated-index": 12, "coordindex-out-of-range": 1, "coordindex-empty": 4}}
+{"archive": "xml-X3dExamplesSavage.zip", "documents": 13342, "mesh_documents": 431, "meshes": 7784, "flagged_documents": 65, "error_documents": 8, "parse_errors": 2, "diagnostics": {"coordindex-repeated-index": 263, "coordindex-missing-separator": 28, "coordindex-degenerate-face": 7, "coordindex-empty": 394, "coordindex-out-of-range": 3}}
+{"archive": "xml-X3dExamplesVrml2Sourcebook.zip", "documents": 418, "mesh_documents": 79, "meshes": 127, "flagged_documents": 3, "diagnostics": {"coordindex-repeated-index": 4, "coordindex-missing-separator": 1}}
+{"archive": "xml-X3dExamplesX3dForAdvancedModeling.zip", "documents": 164, "mesh_documents": 95, "meshes": 3152, "flagged_documents": 15, "error_documents": 8, "diagnostics": {"coordindex-repeated-index": 7, "coordindex-out-of-range": 49, "coordindex-empty": 1}}
+{"archive": "xml-X3dExamplesX3dForWebAuthors.zip", "documents": 274, "mesh_documents": 61, "meshes": 99, "flagged_documents": 7, "diagnostics": {"coordindex-repeated-index": 8, "coordindex-empty": 1}}
+25 files with errors
+
+Four files no longer reported as errors
+www.web3d.org/x3d/content/examples/Basic/Web3dOutreach/Web3dTimeline.x3d
+www.web3d.org/x3d/content/examples/Basic/development/Geometry2dComponentPrototypes.x3d
+www.web3d.org/x3d/content/examples/Savage/Buildings/UHRB/SimpleBuildingConstructionPrototypes.x3d
+www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/GeometricShapes/ParallelepipedPrototype.x3d
+
+XML parse failures
+www.web3d.org/x3d/content/examples/Basic/NURBS/originals/4ducks.x3d Start tag expected, '<' not found, line 1, column 1 (<string>, line 1)
+www.web3d.org/x3d/content/examples/Savage/InstallingCortonaBrowserAsPowerpointControl_files/master03.x3d Specification mandates value for attribute master, line 13, column 13 (<string>, line 13)
+www.web3d.org/x3d/content/examples/Savage/Scenarios/CollisionUssGreenevilleMvEhimeMaru/CollisionUssGreenevilleMvEhimeMaru_files/master04.x3d Failed to parse QName 'o:', line 37, column 47 (<string>, line 37)
+
+python -m evaluation.ablation_matrix
+x3d.py package 4.0.65.8 loaded, have fun with X3D Graphics!
+
+fault                                              L1  L2  L3   L4
+--------------------------------------------------------------------
+invented node type (Sphere3D)                      Y   -   -    -
+wrong field type (diffuseColor='red')              Y   -   -    -
+invented field (Sphere(sides=5))                   Y   -   -    -
+out-of-range value (transparency=7)                Y   -   -    -
+tool payload: color as string not array            -   Y   -    -
+tool payload: missing required 'shape'             -   Y   -    -
+unknown element in Shape                           -   -   Y    Y
+geometry under illegal parent (Sphere in Group)    -   -   Y    Y
+malformed attribute value (radius='big')           -   -   Y    pass
+duplicate DEF                                      -   -   Y    Y
+USE without DEF                                    -   -   pass Y
+Shape missing geometry child                       -   -   pass Y
+empty grouping node                                -   -   pass Y
+ROUTE type mismatch (SFFloat -> SFVec3f)           -   -   pass Y
+ROUTE to nonexistent DEF                           -   -   pass Y
+coordIndex out of range (index 3, 3 points)        -   -   pass Y
+coordIndex degenerate face (2 distinct vertices)   -   -   pass Y
+
+Unique catches (only one level stands between this fault and silent acceptance):
+  L1 alone catches: invented node type (Sphere3D)
+  L1 alone catches: wrong field type (diffuseColor='red')
+  L1 alone catches: invented field (Sphere(sides=5))
+  L1 alone catches: out-of-range value (transparency=7)
+  L2 alone catches: tool payload: color as string not array
+  L2 alone catches: tool payload: missing required 'shape'
+  L3 alone catches: malformed attribute value (radius='big')
+  L4 alone catches: USE without DEF
+  L4 alone catches: Shape missing geometry child
+  L4 alone catches: empty grouping node
+  L4 alone catches: ROUTE type mismatch (SFFloat -> SFVec3f)
+  L4 alone catches: ROUTE to nonexistent DEF
+  L4 alone catches: coordIndex out of range (index 3, 3 points)
+  L4 alone catches: coordIndex degenerate face (2 distinct vertices)
+
+GitHub Actions run https://github.com/Web3DConsortium/x3d_mcp/actions/runs/49639891908 (87d54ee)
+docker compose up --build --exit-code-from app
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+cachedir: .pytest_cache
+rootdir: /app
+configfile: pyproject.toml
+plugins: anyio-4.16.0
+collecting ... collected 359 items
+
+tests/test_animate.py::test_rotation_animation PASSED                    [  0%]
+tests/test_animate.py::test_translation_animation PASSED                 [  0%]
+tests/test_animate.py::test_color_animation PASSED                       [  0%]
+tests/test_animate.py::test_scalar_animation PASSED                      [  1%]
+tests/test_animate.py::test_animation_creates_timer_and_routes PASSED    [  1%]
+tests/test_animate.py::test_animation_loop_true PASSED                   [  1%]
+tests/test_animate.py::test_animation_loop_false PASSED                  [  1%]
+tests/test_animate.py::test_animation_custom_duration PASSED             [  2%]
+tests/test_animate.py::test_animate_nonexistent_def PASSED               [  2%]
+tests/test_animate.py::test_animate_invalid_field PASSED                 [  2%]
+tests/test_animate.py::test_animate_no_target_def PASSED                 [  3%]
+tests/test_animate.py::test_animate_no_field PASSED                      [  3%]
+tests/test_animate.py::test_animate_no_values PASSED                     [  3%]
+tests/test_animate.py::test_valid_route_inserted PASSED                  [  3%]
+tests/test_animate.py::test_route_nonexistent_from_def PASSED            [  4%]
+tests/test_animate.py::test_route_nonexistent_to_def PASSED              [  4%]
+tests/test_animate.py::test_route_invalid_from_field PASSED              [  4%]
+tests/test_animate.py::test_route_invalid_to_field PASSED                [  5%]
+tests/test_animate.py::test_route_missing_params PASSED                  [  5%]
+tests/test_animate.py::test_general_overview PASSED                      [  5%]
+tests/test_animate.py::test_interpolators_topic PASSED                   [  5%]
+tests/test_animate.py::test_timesensor_topic PASSED                      [  6%]
+tests/test_animate.py::test_routes_topic PASSED                          [  6%]
+tests/test_animate.py::test_examples_topic PASSED                        [  6%]
+tests/test_animate.py::test_unknown_topic_returns_overview PASSED        [  6%]
+tests/test_animate.py::test_animate_def_with_apostrophe PASSED           [  7%]
+tests/test_animate.py::test_animate_missing_def_with_apostrophe_reports_not_found PASSED [  7%]
+tests/test_animate.py::test_repeat_animation_keeps_unique_defs_and_valid_routes PASSED [  7%]
+tests/test_augment.py::TestAugmentInstruction::test_returns_string PASSED [  8%]
+tests/test_augment.py::TestAugmentInstruction::test_diversity_zero_returns_original PASSED [  8%]
+tests/test_augment.py::TestAugmentInstruction::test_high_diversity_changes_text PASSED [  8%]
+tests/test_augment.py::TestMutateX3D::test_color_mutation_stays_in_range PASSED [  8%]
+tests/test_augment.py::TestMutateX3D::test_transform_mutation_changes_values PASSED [  9%]
+tests/test_augment.py::TestAugmentExample::test_produces_augmented_source PASSED [  9%]
+tests/test_augment.py::TestAugmentExample::test_preserves_original_metadata_fields PASSED [  9%]
+tests/test_augment.py::TestAugmentFile::test_ratio_control PASSED        [ 10%]
+tests/test_augment.py::TestAugmentFile::test_max_tokens_filter PASSED    [ 10%]
+tests/test_augment.py::TestAugmentFile::test_reproducibility_with_seed PASSED [ 10%]
+tests/test_augment.py::TestAugmentFile::test_all_augmented_tagged PASSED [ 10%]
+tests/test_augment.py::TestFilterFile::test_filter_by_source_original PASSED [ 11%]
+tests/test_augment.py::TestFilterFile::test_filter_by_source_augmented PASSED [ 11%]
+tests/test_augment.py::TestFilterFile::test_filter_by_tokens PASSED      [ 11%]
+tests/test_augment.py::TestFilterFile::test_filter_all_no_filter PASSED  [ 11%]
+tests/test_autofix.py::test_texture_in_physicalmaterial_fixed_to_basetexture PASSED [ 12%]
+tests/test_autofix.py::test_hanim_skeleton_root_fixed_to_skeleton PASSED [ 12%]
+tests/test_autofix.py::test_pipe_separated_acceptance_not_flagged PASSED [ 12%]
+tests/test_autofix.py::test_explicit_wrong_containerfield_corrected PASSED [ 13%]
+tests/test_autofix.py::test_clean_document_unchanged PASSED              [ 13%]
+tests/test_autofix.py::test_unfixable_when_no_field_accepts PASSED       [ 13%]
+tests/test_autofix.py::test_parse_error PASSED                           [ 13%]
+tests/test_dataset.py::TestNormalizeMetadata::test_dict_passthrough PASSED [ 14%]
+tests/test_dataset.py::TestNormalizeMetadata::test_string_parsed_as_json PASSED [ 14%]
+tests/test_dataset.py::TestNormalizeMetadata::test_plain_string_wrapped PASSED [ 14%]
+tests/test_dataset.py::TestNormalizeMetadata::test_none_handled PASSED   [ 15%]
+tests/test_dataset.py::TestNormalizeMetadata::test_wrong_type_coerced PASSED [ 15%]
+tests/test_dataset.py::TestNormalizeMetadata::test_extra_fields_preserved PASSED [ 15%]
+tests/test_dataset.py::TestNormalizeMetadata::test_all_defaults_filled PASSED [ 15%]
+tests/test_dataset.py::TestValidateExample::test_valid_example PASSED    [ 16%]
+tests/test_dataset.py::TestValidateExample::test_missing_instruction PASSED [ 16%]
+tests/test_dataset.py::TestValidateExample::test_empty_instruction PASSED [ 16%]
+tests/test_dataset.py::TestValidateExample::test_missing_output PASSED   [ 16%]
+tests/test_dataset.py::TestValidateExample::test_string_metadata_flagged PASSED [ 17%]
+tests/test_dataset.py::TestValidateExample::test_no_metadata_is_ok PASSED [ 17%]
+tests/test_dataset.py::TestTrainingExample::test_from_dict_with_struct_metadata PASSED [ 17%]
+tests/test_dataset.py::TestTrainingExample::test_from_dict_with_string_metadata PASSED [ 18%]
+tests/test_dataset.py::TestTrainingExample::test_round_trip PASSED       [ 18%]
+tests/test_dataset.py::TestNormalizeFile::test_normalizes_mixed_metadata PASSED [ 18%]
+tests/test_dataset.py::TestNormalizeFile::test_skips_invalid_rows PASSED [ 18%]
+tests/test_dataset.py::TestValidateFile::test_all_valid PASSED           [ 19%]
+tests/test_dataset.py::TestValidateFile::test_detects_string_metadata PASSED [ 19%]
+tests/test_evaluation.py::test_ablation_ignores_info_only_reports PASSED [ 19%]
+tests/test_evaluation.py::test_archive_scan_keeps_parse_failures_separate PASSED [ 20%]
+tests/test_examples.py::test_example_scenes_exist PASSED                 [ 20%]
+tests/test_examples.py::test_red_sphere_valid PASSED                     [ 20%]
+tests/test_examples.py::test_table_scene_valid PASSED                    [ 20%]
+tests/test_examples.py::test_doha_scene_valid PASSED                     [ 21%]
+tests/test_examples.py::test_all_example_scenes_valid PASSED             [ 21%]
+tests/test_generators.py::TestIndexedFaceSet::test_generates_valid_example PASSED [ 21%]
+tests/test_generators.py::TestIndexedFaceSet::test_coord_index_has_terminators PASSED [ 22%]
+tests/test_generators.py::TestIndexedFaceSet::test_coord_index_no_out_of_bounds PASSED [ 22%]
+tests/test_generators.py::TestIndexedFaceSet::test_short_complexity_smaller_than_long PASSED [ 22%]
+tests/test_generators.py::TestIndexedFaceSet::test_passes_xsd_validation PASSED [ 22%]
+tests/test_generators.py::TestIndexedFaceSet::test_metadata_populated PASSED [ 23%]
+tests/test_generators.py::TestExtrusion::test_generates_valid_example PASSED [ 23%]
+tests/test_generators.py::TestExtrusion::test_cross_section_is_closed PASSED [ 23%]
+tests/test_generators.py::TestExtrusion::test_passes_xsd_validation PASSED [ 23%]
+tests/test_generators.py::TestExtrusion::test_metadata_has_sequence_lengths PASSED [ 24%]
+tests/test_generators.py::TestInterpolator::test_generates_valid_example PASSED [ 24%]
+tests/test_generators.py::TestInterpolator::test_key_value_counts_match PASSED [ 24%]
+tests/test_generators.py::TestInterpolator::test_passes_xsd_validation PASSED [ 25%]
+tests/test_generators.py::TestInterpolator::test_has_routes PASSED       [ 25%]
+tests/test_generators.py::TestInterpolator::test_long_has_more_values_than_short PASSED [ 25%]
+tests/test_generators.py::TestGenerateExamples::test_generates_all_types PASSED [ 25%]
+tests/test_generators.py::TestGenerateExamples::test_mixed_complexity PASSED [ 26%]
+tests/test_generators.py::TestGenerateExamples::test_all_pass_validation PASSED [ 26%]
+tests/test_http_transport_guards.py::test_scene_for_none_falls_back_to_module_scene PASSED [ 26%]
+tests/test_http_transport_guards.py::test_scene_for_no_request_context_falls_back PASSED [ 27%]
+tests/test_http_transport_guards.py::test_scene_for_isolates_sessions PASSED [ 27%]
+tests/test_http_transport_guards.py::test_scene_for_same_session_is_stable PASSED [ 27%]
+tests/test_http_transport_guards.py::test_file_path_rejected_over_http PASSED [ 27%]
+tests/test_http_transport_guards.py::test_file_path_allowed_under_stdio PASSED [ 28%]
+tests/test_http_transport_guards.py::test_inline_xml_still_works_over_http PASSED [ 28%]
+tests/test_http_transport_guards.py::test_render_current_scene_uses_session_scene PASSED [ 28%]
+tests/test_http_transport_guards.py::test_render_image_refuses_save_path_over_http PASSED [ 28%]
+tests/test_http_transport_guards.py::test_render_current_scene_refuses_save_path_over_http PASSED [ 29%]
+tests/test_http_transport_guards.py::test_render_image_save_path_still_works_over_stdio PASSED [ 29%]
+tests/test_http_transport_guards.py::test_http_never_launches_renderer[render_image-http] PASSED [ 29%]
+tests/test_http_transport_guards.py::test_http_never_launches_renderer[render_image-streamable-http] PASSED [ 30%]
+tests/test_http_transport_guards.py::test_http_never_launches_renderer[render_current_scene-http] PASSED [ 30%]
+tests/test_http_transport_guards.py::test_http_never_launches_renderer[render_current_scene-streamable-http] PASSED [ 30%]
+tests/test_packaging.py::test_mcp_excludes_v2 PASSED                     [ 30%]
+tests/test_packaging.py::test_schema_files_are_package_data PASSED       [ 31%]
+tests/test_packaging.py::test_x3d_supported_versions PASSED              [ 31%]
+tests/test_packaging.py::test_ci_minimums_match_pyproject PASSED         [ 31%]
+tests/test_prompts.py::test_all_prompts_registered PASSED                [ 32%]
+tests/test_prompts.py::test_build_scene_registered PASSED                [ 32%]
+tests/test_prompts.py::test_audit_scene_registered PASSED                [ 32%]
+tests/test_prompts.py::test_animate_scene_registered PASSED              [ 32%]
+tests/test_prompts.py::test_convert_to_x3dom_registered PASSED           [ 33%]
+tests/test_prompts.py::test_preview_guidance_distinguishes_local_and_http_sessions PASSED [ 33%]
+tests/test_render.py::test_basic_page PASSED                             [ 33%]
+tests/test_render.py::test_from_full_x3d_document PASSED                 [ 33%]
+tests/test_render.py::test_custom_dimensions PASSED                      [ 34%]
+tests/test_render.py::test_show_stats PASSED                             [ 34%]
+tests/test_render.py::test_show_log PASSED                               [ 34%]
+tests/test_render.py::test_html_escaping_in_title PASSED                 [ 35%]
+tests/test_render.py::test_starter_generates_complete_page PASSED        [ 35%]
+tests/test_render.py::test_ensure_full_x3d_wraps_fragment PASSED         [ 35%]
+tests/test_render.py::test_xite_page_loads_scene PASSED                  [ 35%]
+tests/test_render.py::test_render_xite_smoke SKIPPED (could not impo...) [ 36%]
+tests/test_render.py::test_render_xite_path_smoke SKIPPED (could not...) [ 36%]
+tests/test_render.py::test_xite_cdn_is_pinned PASSED                     [ 36%]
+tests/test_roundtrip.py::test_mcp_json[create_scene-kwargs0] PASSED      [ 37%]
+tests/test_roundtrip.py::test_mcp_json[create_geometry-kwargs1] PASSED   [ 37%]
+tests/test_roundtrip.py::test_mcp_json[compose_scene-kwargs2] PASSED     [ 37%]
+tests/test_roundtrip.py::test_mcp_json[get_scene-kwargs3] PASSED         [ 37%]
+tests/test_roundtrip.py::test_mcp_json[convert_x3d-kwargs4] PASSED       [ 38%]
+tests/test_roundtrip.py::test_empty_xml_has_scene PASSED                 [ 38%]
+tests/test_roundtrip.py::test_conversion_preserves_attributes_comments_and_vectors PASSED [ 38%]
+tests/test_roundtrip.py::test_multiple_children_same_field PASSED        [ 38%]
+tests/test_roundtrip.py::test_legacy_children_and_prototype_values PASSED [ 39%]
+tests/test_roundtrip.py::test_schema_compatibility_is_explicit_and_rejects_invalid_nodes PASSED [ 39%]
+tests/test_roundtrip.py::test_json_preserves_escaped_mfstrings PASSED    [ 39%]
+tests/test_roundtrip.py::test_navigation_type_compatibility_does_not_change_strict_schema PASSED [ 40%]
+tests/test_scene.py::test_create_node PASSED                             [ 40%]
+tests/test_scene.py::test_create_node_unknown_type PASSED                [ 40%]
+tests/test_scene.py::test_set_field PASSED                               [ 40%]
+tests/test_scene.py::test_set_field_invalid PASSED                       [ 41%]
+tests/test_scene.py::test_add_child PASSED                               [ 41%]
+tests/test_scene.py::test_add_child_appearance_material PASSED           [ 41%]
+tests/test_scene.py::test_def_node PASSED                                [ 42%]
+tests/test_scene.py::test_def_node_duplicate PASSED                      [ 42%]
+tests/test_scene.py::test_use_node PASSED                                [ 42%]
+tests/test_scene.py::test_use_node_unknown PASSED                        [ 42%]
+tests/test_scene.py::test_add_route PASSED                               [ 43%]
+tests/test_scene.py::test_add_route_no_def PASSED                        [ 43%]
+tests/test_scene.py::test_remove_node PASSED                             [ 43%]
+tests/test_scene.py::test_remove_node_with_parent PASSED                 [ 44%]
+tests/test_scene.py::test_add_meta PASSED                                [ 44%]
+tests/test_scene.py::test_set_profile PASSED                             [ 44%]
+tests/test_scene.py::test_set_profile_invalid PASSED                     [ 44%]
+tests/test_scene.py::test_to_xml PASSED                                  [ 45%]
+tests/test_scene.py::test_to_json PASSED                                 [ 45%]
+tests/test_scene.py::test_to_vrml PASSED                                 [ 45%]
+tests/test_scene.py::test_reset PASSED                                   [ 45%]
+tests/test_scene.py::test_complete_scene PASSED                          [ 46%]
+tests/test_scene.py::test_containerfield_override_nondefault_placement PASSED [ 46%]
+tests/test_scene.py::test_containerfield_override_rejects_bad_field PASSED [ 46%]
+tests/test_scene.py::test_removed_child_not_serialized_after_earlier_serialize PASSED [ 47%]
+tests/test_scene.py::test_reparented_child_leaves_old_parent PASSED      [ 47%]
+tests/test_scene.py::test_removed_sfnode_child_not_serialized PASSED     [ 47%]
+tests/test_scene.py::test_references_follow_def_and_disappear_with_subtree PASSED [ 47%]
+tests/test_scene.py::test_create_def_and_delete_source PASSED            [ 48%]
+tests/test_scene.py::test_no_cycles_or_lost_children PASSED              [ 48%]
+tests/test_scene.py::test_invalid_container_is_atomic PASSED             [ 48%]
+tests/test_scene.py::test_reparent_forgets_previous_container PASSED     [ 49%]
+tests/test_scene.py::test_secondary_inheritance_and_use_cycle PASSED     [ 49%]
+tests/test_scene_ops.py::test_modify_single_attribute PASSED             [ 49%]
+tests/test_scene_ops.py::test_modify_multiple_fields PASSED              [ 49%]
+tests/test_scene_ops.py::test_modify_preserves_other_attributes PASSED   [ 50%]
+tests/test_scene_ops.py::test_modify_nonexistent_def PASSED              [ 50%]
+tests/test_scene_ops.py::test_modify_no_def PASSED                       [ 50%]
+tests/test_scene_ops.py::test_modify_no_changes PASSED                   [ 50%]
+tests/test_scene_ops.py::test_modified_scene_validates PASSED            [ 51%]
+tests/test_scene_ops.py::test_modify_adds_new_attribute PASSED           [ 51%]
+tests/test_scene_ops.py::test_remove_by_def PASSED                       [ 51%]
+tests/test_scene_ops.py::test_remove_by_type_and_index PASSED            [ 52%]
+tests/test_scene_ops.py::test_remove_preserves_siblings PASSED           [ 52%]
+tests/test_scene_ops.py::test_remove_nonexistent_def PASSED              [ 52%]
+tests/test_scene_ops.py::test_remove_nonexistent_type PASSED             [ 52%]
+tests/test_scene_ops.py::test_remove_type_index_out_of_range PASSED      [ 53%]
+tests/test_scene_ops.py::test_remove_no_identifiers PASSED               [ 53%]
+tests/test_scene_ops.py::test_removed_scene_validates PASSED             [ 53%]
+tests/test_scene_ops.py::test_remove_leaf_node PASSED                    [ 54%]
+tests/test_scene_ops.py::test_move_to_new_parent PASSED                  [ 54%]
+tests/test_scene_ops.py::test_move_to_scene_root PASSED                  [ 54%]
+tests/test_scene_ops.py::test_move_nonexistent_source PASSED             [ 54%]
+tests/test_scene_ops.py::test_move_nonexistent_target PASSED             [ 55%]
+tests/test_scene_ops.py::test_move_to_self PASSED                        [ 55%]
+tests/test_scene_ops.py::test_move_to_descendant PASSED                  [ 55%]
+tests/test_scene_ops.py::test_move_already_at_parent PASSED              [ 55%]
+tests/test_scene_ops.py::test_moved_scene_validates PASSED               [ 56%]
+tests/test_scene_ops.py::test_move_no_def PASSED                         [ 56%]
+tests/test_scene_ops.py::test_modify_writes_list_as_space_separated PASSED [ 56%]
+tests/test_scene_ops.py::test_modify_writes_booleans_lowercase PASSED    [ 57%]
+tests/test_scene_ops.py::test_modify_writes_nested_lists_as_comma_separated_tuples PASSED [ 57%]
+tests/test_scene_ops.py::test_modify_writes_string_list_as_mfstring PASSED [ 57%]
+tests/test_scene_ops.py::test_modify_result_passes_xsd_validation PASSED [ 57%]
+tests/test_scene_ops.py::test_modify_def_with_apostrophe PASSED          [ 58%]
+tests/test_scene_ops.py::test_modify_missing_def_with_apostrophe_reports_not_found PASSED [ 58%]
+tests/test_scene_ops.py::test_modify_rejects_unknown_and_non_attribute_fields PASSED [ 58%]
+tests/test_scene_ops.py::test_modify_rejects_null_and_object_values PASSED [ 59%]
+tests/test_scene_semantics_fixtures.py::test_helloworld_shape_count PASSED [ 59%]
+tests/test_scene_semantics_fixtures.py::test_helloworld_texture_urls PASSED [ 59%]
+tests/test_scene_semantics_fixtures.py::test_helloworld_material_reuse_via_use PASSED [ 59%]
+tests/test_scene_semantics_fixtures.py::test_helloworld_def_joins_ontology_inheritance PASSED [ 60%]
+tests/test_scene_semantics_fixtures.py::test_animation_chain_route_traversal PASSED [ 60%]
+tests/test_scene_semantics_fixtures.py::test_animation_chain_reaches_a_material PASSED [ 60%]
+tests/test_scene_semantics_fixtures.py::test_routes_are_scoped_under_parents PASSED [ 61%]
+tests/test_scene_semantics_fixtures.py::test_hanim_scene_detected_by_ask PASSED [ 61%]
+tests/test_scene_semantics_fixtures.py::test_hanim_joint_skeleton_size PASSED [ 61%]
+tests/test_scene_semantics_fixtures.py::test_non_hanim_scene_ask_is_false PASSED [ 61%]
+tests/test_semantic.py::test_shape_no_geometry PASSED                    [ 62%]
+tests/test_semantic.py::test_shape_no_appearance PASSED                  [ 62%]
+tests/test_semantic.py::test_complete_shape_no_warning PASSED            [ 62%]
+tests/test_semantic.py::test_empty_transform PASSED                      [ 62%]
+tests/test_semantic.py::test_transform_with_children_ok PASSED           [ 63%]
+tests/test_semantic.py::test_use_references_undefined_def PASSED         [ 63%]
+tests/test_semantic.py::test_unused_def_info PASSED                      [ 63%]
+tests/test_semantic.py::test_consistent_def_use PASSED                   [ 64%]
+tests/test_semantic.py::test_duplicate_def_names PASSED                  [ 64%]
+tests/test_semantic.py::test_unique_defs_ok PASSED                       [ 64%]
+tests/test_semantic.py::test_route_nonexistent_from_node PASSED          [ 64%]
+tests/test_semantic.py::test_route_nonexistent_to_node PASSED            [ 65%]
+tests/test_semantic.py::test_route_invalid_field PASSED                  [ 65%]
+tests/test_semantic.py::test_valid_route_no_error PASSED                 [ 65%]
+tests/test_semantic.py::test_no_viewpoint_info PASSED                    [ 66%]
+tests/test_semantic.py::test_with_viewpoint_ok PASSED                    [ 66%]
+tests/test_semantic.py::test_clean_scene_structure PASSED                [ 66%]
+tests/test_semantic.py::test_multiple_issues_all_reported PASSED         [ 66%]
+tests/test_semantic.py::test_invalid_xml_source PASSED                   [ 67%]
+tests/test_semantic.py::test_route_to_script_declared_field_is_valid PASSED [ 67%]
+tests/test_semantic.py::test_route_to_protoinstance_interface_field_is_valid PASSED [ 67%]
+tests/test_semantic.py::test_route_to_truly_missing_script_field_still_flagged PASSED [ 67%]
+tests/test_semantic.py::test_def_with_period_warned PASSED               [ 68%]
+tests/test_semantic.py::test_def_with_hyphen_warned PASSED               [ 68%]
+tests/test_semantic.py::test_use_and_name_attrs_also_checked PASSED      [ 68%]
+tests/test_semantic.py::test_leading_digit_is_error PASSED               [ 69%]
+tests/test_semantic.py::test_clean_names_not_flagged PASSED              [ 69%]
+tests/test_semantic.py::test_coordindex_out_of_range_error PASSED        [ 69%]
+tests/test_semantic.py::test_coordindex_in_range_clean PASSED            [ 69%]
+tests/test_semantic.py::test_coordindex_trailing_separator_optional PASSED [ 70%]
+tests/test_semantic.py::test_coordindex_negative_index_error PASSED      [ 70%]
+tests/test_semantic.py::test_coordindex_empty_warned PASSED              [ 70%]
+tests/test_semantic.py::test_coordindex_no_coordinate_node_error PASSED  [ 71%]
+tests/test_semantic.py::test_coordindex_use_coordinate_resolved PASSED   [ 71%]
+tests/test_semantic.py::test_coordindex_missing_separator_warned PASSED  [ 71%]
+tests/test_semantic.py::test_coordindex_degenerate_face_error PASSED     [ 71%]
+tests/test_semantic.py::test_coordindex_use_ifs_skipped PASSED           [ 72%]
+tests/test_semantic.py::test_coordindex_dynamic_fields_are_indeterminate PASSED [ 72%]
+tests/test_semantic.py::test_coordindex_still_checks_known_faces_with_dynamic_points PASSED [ 72%]
+tests/test_semantic.py::test_coordindex_repeats_are_per_face_and_bounded PASSED [ 72%]
+tests/test_semantic.py::test_coordindex_degenerate_diagnostics_are_bounded PASSED [ 73%]
+tests/test_semantic.py::test_coordindex_respects_proto_scopes PASSED     [ 73%]
+tests/test_semantic.py::test_coordindex_namespaced_face_and_invalid_negative PASSED [ 73%]
+tests/test_semantic.py::test_coordindex_runtime_routes_do_not_imply_empty_mesh PASSED [ 74%]
+tests/test_semantics_ontology.py::test_ontology_loads PASSED             [ 74%]
+tests/test_semantics_ontology.py::test_singleton PASSED                  [ 74%]
+tests/test_semantics_ontology.py::test_sphere_is_geometry_node PASSED    [ 74%]
+tests/test_semantics_ontology.py::test_select_returns_rows PASSED        [ 75%]
+tests/test_semantics_ontology.py::test_node_parents_sphere PASSED        [ 75%]
+tests/test_semantics_ontology.py::test_node_parents_material PASSED      [ 75%]
+tests/test_semantics_ontology.py::test_describe_term_class PASSED        [ 76%]
+tests/test_semantics_ontology.py::test_describe_term_property PASSED     [ 76%]
+tests/test_semantics_ontology.py::test_describe_term_unknown PASSED      [ 76%]
+tests/test_semantics_ontology.py::test_mcp_tools_registered PASSED       [ 76%]
+tests/test_semantics_ontology.py::test_query_ontology_tool_output PASSED [ 77%]
+tests/test_semantics_ontology.py::test_query_ontology_bad_sparql PASSED  [ 77%]
+tests/test_semantics_ontology.py::test_query_rejects_remote_access[SELECT * WHERE {{ SERVICE <http://127.0.0.1:{port}/sparql> {{ ?s ?p ?o }} }}] PASSED [ 77%]
+tests/test_semantics_ontology.py::test_query_rejects_remote_access[SELECT * WHERE {{ ?a ?b ?c . SERVICE SILENT <http://127.0.0.1:{port}/x> {{ ?s ?p ?o }} }}] PASSED [ 77%]
+tests/test_semantics_ontology.py::test_query_rejects_remote_access[SELECT * FROM <http://127.0.0.1:{port}/g.ttl> WHERE {{ ?s ?p ?o }}] PASSED [ 78%]
+tests/test_semantics_ontology.py::test_query_rejects_remote_access[SELECT * FROM NAMED <http://127.0.0.1:{port}/g.ttl> WHERE {{ GRAPH ?g {{ ?s ?p ?o }} }}] PASSED [ 78%]
+tests/test_semantics_ontology.py::test_query_ontology_tool_reports_rejection PASSED [ 78%]
+tests/test_semantics_ontology.py::test_plain_queries_still_work PASSED   [ 79%]
+tests/test_semantics_ontology.py::test_unrecognized_node_text_returns_no_parents PASSED [ 79%]
+tests/test_semantics_ontology.py::test_resource_serves_bundled_ontology PASSED [ 79%]
+tests/test_source.py::test_inline_content PASSED                         [ 79%]
+tests/test_source.py::test_path PASSED                                   [ 80%]
+tests/test_source.py::test_neither_raises PASSED                         [ 80%]
+tests/test_source.py::test_both_raises PASSED                            [ 80%]
+tests/test_source.py::test_missing_file_raises PASSED                    [ 81%]
+tests/test_source.py::test_validate_x3d_accepts_path PASSED              [ 81%]
+tests/test_source.py::test_path_rejected_over_http_transport PASSED      [ 81%]
+tests/test_source.py::test_inline_content_allowed_over_http_transport PASSED [ 81%]
+tests/test_tools.py::test_workflow_create_scene PASSED                   [ 82%]
+tests/test_tools.py::test_workflow_create_geometry PASSED                [ 82%]
+tests/test_tools.py::test_workflow_compose_scene PASSED                  [ 82%]
+tests/test_tools.py::test_granular_scene_building PASSED                 [ 83%]
+tests/test_tools.py::test_granular_def_use PASSED                        [ 83%]
+tests/test_tools.py::test_query_list_nodes PASSED                        [ 83%]
+tests/test_tools.py::test_query_describe_node PASSED                     [ 83%]
+tests/test_tools.py::test_query_list_components PASSED                   [ 84%]
+tests/test_tools.py::test_query_list_profiles PASSED                     [ 84%]
+tests/test_tools.py::test_convert_xml_to_json PASSED                     [ 84%]
+tests/test_tools.py::test_convert_xml_to_vrml PASSED                     [ 84%]
+tests/test_tooltips.py::TestTooltipParsing::test_loads_tooltips PASSED   [ 85%]
+tests/test_tooltips.py::TestTooltipParsing::test_has_nodes PASSED        [ 85%]
+tests/test_tooltips.py::TestTooltipParsing::test_box_node_exists PASSED  [ 85%]
+tests/test_tooltips.py::TestTooltipParsing::test_box_has_size_field PASSED [ 86%]
+tests/test_tooltips.py::TestTooltipParsing::test_material_node_exists PASSED [ 86%]
+tests/test_tooltips.py::TestTooltipParsing::test_transform_node_exists PASSED [ 86%]
+tests/test_tooltips.py::TestTooltipParsing::test_appearance_has_material_field PASSED [ 86%]
+tests/test_tooltips.py::TestTooltipParsing::test_unknown_node_returns_none PASSED [ 87%]
+tests/test_tooltips.py::TestTooltipParsing::test_unknown_field_returns_none PASSED [ 87%]
+tests/test_tooltips.py::TestTooltipParsing::test_get_node_names PASSED   [ 87%]
+tests/test_tooltips.py::TestTooltipParsing::test_singleton PASSED        [ 88%]
+tests/test_tooltips.py::TestSplitTooltip::test_extracts_description PASSED [ 88%]
+tests/test_tooltips.py::TestSplitTooltip::test_extracts_hints PASSED     [ 88%]
+tests/test_tooltips.py::TestSplitTooltip::test_extracts_warnings PASSED  [ 88%]
+tests/test_tooltips.py::TestSplitTooltip::test_extracts_urls PASSED      [ 89%]
+tests/test_tooltips.py::TestSplitTooltip::test_empty_tooltip PASSED      [ 89%]
+tests/test_tooltips.py::TestEnrichedNode::test_enriched_box PASSED       [ 89%]
+tests/test_tooltips.py::TestEnrichedNode::test_enriched_box_fields_have_tooltips PASSED [ 89%]
+tests/test_tooltips.py::TestEnrichedNode::test_enriched_material PASSED  [ 90%]
+tests/test_tooltips.py::TestEnrichedNode::test_enriched_unknown_returns_none PASSED [ 90%]
+tests/test_tooltips.py::TestEnrichedNode::test_enriched_preserves_uom_data PASSED [ 90%]
+tests/test_tooltips.py::TestCoverageReport::test_report_structure PASSED [ 91%]
+tests/test_tooltips.py::TestCoverageReport::test_uom_has_267_nodes PASSED [ 91%]
+tests/test_tooltips.py::TestCoverageReport::test_common_nodes_exist PASSED [ 91%]
+tests/test_tooltips.py::TestCoverageReport::test_report_lists_are_sorted PASSED [ 91%]
+tests/test_validation.py::test_valid_minimal_scene PASSED                [ 92%]
+tests/test_validation.py::test_valid_scene_with_xsi PASSED               [ 92%]
+tests/test_validation.py::test_invalid_unknown_node PASSED               [ 92%]
+tests/test_validation.py::test_invalid_malformed_xml PASSED              [ 93%]
+tests/test_validation.py::test_invalid_missing_profile PASSED            [ 93%]
+tests/test_validation.py::test_valid_json PASSED                         [ 93%]
+tests/test_validation.py::test_valid_canonical_helloworld PASSED         [ 93%]
+tests/test_validation.py::test_invalid_json_parse PASSED                 [ 94%]
+tests/test_validation.py::test_invalid_json_missing_x3d PASSED           [ 94%]
+tests/test_validation.py::test_invalid_json_missing_fields PASSED        [ 94%]
+tests/test_validation.py::test_invalid_json_misspelled_head PASSED       [ 94%]
+tests/test_validation.py::test_invalid_json_misspelled_meta PASSED       [ 95%]
+tests/test_validation.py::test_invalid_json_unknown_node_in_scene PASSED [ 95%]
+tests/test_validation.py::test_invalid_json_wrong_version_type PASSED    [ 95%]
+tests/test_validation.py::test_json_error_format_includes_path PASSED    [ 96%]
+tests/test_validation.py::test_strip_xsi_recognizes_standard_namespace_only_on_root PASSED [ 96%]
+tests/test_x3duom.py::test_loads_x3duom PASSED                           [ 96%]
+tests/test_x3duom.py::test_concrete_nodes_count PASSED                   [ 96%]
+tests/test_x3duom.py::test_box_node PASSED                               [ 97%]
+tests/test_x3duom.py::test_material_node PASSED                          [ 97%]
+tests/test_x3duom.py::test_transform_node PASSED                         [ 97%]
+tests/test_x3duom.py::test_get_node_fields PASSED                        [ 98%]
+tests/test_x3duom.py::test_get_node_fields_unknown PASSED                [ 98%]
+tests/test_x3duom.py::test_components PASSED                             [ 98%]
+tests/test_x3duom.py::test_profiles PASSED                               [ 98%]
+tests/test_x3duom.py::test_field_types PASSED                            [ 99%]
+tests/test_x3duom.py::test_abstract_types PASSED                         [ 99%]
+tests/test_x3duom.py::test_container_field PASSED                        [ 99%]
+tests/test_x3duom.py::test_singleton PASSED                              [100%]
+
+======================== 357 passed, 2 skipped in 6.38s ========================
