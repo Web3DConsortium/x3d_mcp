@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 from lxml import etree
 
+from x3d_mcp.x3d_utils.encoding import decode_field, fields_for
 from x3d_mcp.x3d_utils.x3duom import get_x3duom
 
 
@@ -763,6 +764,67 @@ def _check_coordindex_health(scene: etree._Element) -> list[Diagnostic]:
     return diagnostics
 
 
+_URL_HINTS = "https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#urls"
+_HTTP_URL = re.compile(r"https?://[^/?#\s]", re.I)
+_SCHEME = re.compile(r"[a-z][a-z0-9+.\-]*:", re.I)
+
+
+def _url_hints(values):
+    """Examine each MFString entry separately, without resolving any address."""
+    first_protocol = {}
+    malformed = local_file = relative_later = https_later = False
+    # Archive scenes often group a relative and online link for each encoding.
+    # Only flag HTTP(S) in first position, not later pairs of .x3d/.wrl links.
+    online_first = bool(values and _HTTP_URL.match(values[0].strip()))
+    for value in values:
+        url = value.strip()
+        scheme, _, target = url.partition(":")
+        if _HTTP_URL.match(url):
+            previous = first_protocol.setdefault(target, scheme.lower())
+            if previous == "http" and scheme.lower() == "https":
+                https_later = True
+        elif url.lower().startswith(("http:", "https:")):
+            malformed = True
+        elif url.lower().startswith("file:"):
+            local_file = True
+        elif (online_first and url and not url.startswith(("/", "#", "?"))
+              and not _SCHEME.match(url)):
+            relative_later = True
+
+    if malformed:
+        yield ("warning", "url-malformed-http",
+               "An HTTP(S) address needs // followed by a host name.")
+    if local_file:
+        yield ("warning", "url-local-file",
+               "A file: address depends on a local filesystem. Consider a relative path.")
+    if relative_later:
+        yield ("info", "url-relative-first",
+               "Prefer relative paths before online fallbacks unless the online copy takes priority.")
+    if https_later:
+        yield ("info", "url-https-first",
+               "Consider trying the listed HTTPS address before its HTTP equivalent.")
+
+
+def _check_url_portability(scene: etree._Element) -> list[Diagnostic]:
+    """Apply Web3D URL hints and Schematron checks to declared MFString URL fields."""
+    diagnostics = []
+    for el in scene.iter():
+        if el.get("USE"):
+            continue
+        for field in el.attrib:
+            if not field.endswith(("url", "Url")):
+                continue
+            tag = _local_tag(el)
+            if fields_for(tag).get(field) != "MFString":
+                continue
+            for level, check, hint in _url_hints(decode_field(el.get(field), "MFString")):
+                name = el.get("DEF", "")
+                label = f"{tag} (DEF={name!r})" if name else tag
+                diagnostics.append(Diagnostic(
+                    level, check, f"{label}.{field} — {hint} See {_URL_HINTS}", tag, name))
+    return diagnostics
+
+
 def _check_missing_viewpoint(scene: etree._Element) -> list[Diagnostic]:
     if list(scene.iter("Viewpoint")):
         return []
@@ -785,6 +847,7 @@ _ALL_CHECKS = [
     _check_naming_conventions,
     _check_interpolator_keys,
     _check_coordindex_health,
+    _check_url_portability,
     _check_missing_viewpoint,
 ]
 

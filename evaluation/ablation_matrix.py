@@ -119,6 +119,8 @@ XML_FAULTS = [
      "    <TimeSensor DEF='T'/>\n"
      "    <ROUTE fromNode='T' fromField='fraction_changed' "
      "toNode='Nowhere' toField='set_fraction'/>"),
+    ("malformed HTTPS address in a URL fallback list",
+     """    <Inline url='"https:/example.invalid/a.x3d" "https://example.invalid/b.x3d"'/>"""),
     ("coordIndex out of range (index 3, 3 points)",
      "    <Shape><IndexedFaceSet coordIndex='0 1 3 -1'>"
      "<Coordinate point='0 0 0 1 0 0 0 1 0'/></IndexedFaceSet></Shape>"),

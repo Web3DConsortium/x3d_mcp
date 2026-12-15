@@ -3,12 +3,14 @@
 Exposes validation pipeline as MCP tools.
 """
 
+import asyncio
 import json
-from mcp.server.fastmcp import FastMCP
+
+from mcp.server.fastmcp import Context, FastMCP
 
 from x3d_mcp.validation.validate import validate_xml, validate_json
 from x3d_mcp.validation.semantic import validate_semantic as _validate_semantic
-from mcp.server.fastmcp import Context
+from x3d_mcp.validation.schematron import validate_schematron as _validate_schematron
 from x3d_mcp.validation.autofix import autofix_containerfields
 from x3d_mcp.tools.granular import _scene_for
 from x3d_mcp.x3d_utils.source import load_x3d_source
@@ -66,8 +68,8 @@ def register(mcp: FastMCP):
         Detects authoring issues XSD cannot catch and that silently break rendering:
         wrong/defaulted containerField (with the correct field suggested),
         USE-before-DEF ordering, ROUTE field/type/access-type problems, Shapes
-        without geometry, empty grouping nodes, duplicate DEFs, and missing
-        Viewpoints. Returns a markdown report.
+        without geometry, empty grouping nodes, duplicate DEFs, missing
+        Viewpoints, and URL portability issues. Returns a markdown report.
 
         Args:
             content: The X3D XML content string to check (inline).
@@ -79,6 +81,22 @@ def register(mcp: FastMCP):
         except ValueError as exc:
             return f"# Semantic Check: Input Error\n\n{exc}"
         return _validate_semantic(text)
+
+    @mcp.tool()
+    async def validate_schematron(content: str = "", path: str = "") -> str:
+        """Run additional Web3D Schematron QA on inline XML or a file via local stdio.
+
+        Opt in with the xslt extra and X3D_SCHEMATRON_XSLT on the server.
+        Each run can use several GiB of memory and take a minute. Returns JSON
+        counts and up to 50 findings, ordered by severity. Review alongside
+        validate_x3d and validate_semantic. Setup failures return an error.
+        """
+        try:
+            text = await asyncio.to_thread(load_x3d_source, content, path)
+            report = await asyncio.to_thread(_validate_schematron, text)
+        except ValueError as exc:
+            report = {"error": str(exc)}
+        return json.dumps(report, indent=2)
 
     @mcp.tool()
     def autofix_x3d(content: str = "", path: str = "") -> str:

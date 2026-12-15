@@ -1,5 +1,7 @@
 # X3D Validation Strategy for MCP
 
+These design notes describe the options considered during development. For current behavior, see the [validation pipeline](../README.md#validation-pipeline) and [optional Schematron setup](schematron.md).
+
 ## Goal
 
 The X3D MCP must generate **valid X3D** output. This document captures the validation approach.
