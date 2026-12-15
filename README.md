@@ -10,7 +10,19 @@ An MCP client translates a request such as “make a red sphere” into structur
 
 [Extensible 3D (X3D) Graphics](https://www.web3d.org/x3d/what-x3d) is an open, royalty-free international standard for publishing, viewing, printing and archiving interactive 3D models. It also supports Humanoid Animation (HAnim) for articulated skeletons and skin.
 
-The [Web3D 2026 Conference](https://web3d.siggraph.org/2026) in Doha, Qatar, accepted the paper *[x3d_mcp: A Model Context Protocol Server for AI-Assisted X3D Authoring](https://github.com/Web3DConsortium/x3d_mcp/blob/main/docs/Model_Context_Protocol__MCP__for_Machine_Aided_X3D_Authoring.pdf)* by Nikhil Narra, Rick Lentz, Nicholas Polys and Don Brutzman. Read the final draft for the technical motivation and design.
+Our paper *[x3d_mcp: A Model Context Protocol Server for AI-Assisted X3D
+Authoring](docs/Model_Context_Protocol__MCP__for_Machine_Aided_X3D_Authoring.3822516.3834882)* by Nikhil Narra, Rick Lentz, Nicholas Polys, and Don Brutzman
+describes project motivation and details, presented at the [Web3D 2026 Conference](https://web3d.siggraph.org/2026) (13-15 October 2026, Doha Qatar).
+
+- This paper is available in the [ACM Digital Library](https://dl.acm.org/doi/10.1145/3822516.3834882)
+- This paper was presented with
+[Web3D 2026 Conference Award for Scientific Excellence](docs/BestPaperAwardWeb3d2026.pdf)
+as noted in the [Web3D 22026 Awards Presentation](docs/Web3D2026AwardsCeremony).
+- Also available: [presentation slideset](Presentation_x3d_mcp_Web3D2026.pdf)
+- TODO, when released: presentation video
+- [Demonstration video](docs/X3D_MCP_DemoWeb3D2026.mp4)
+
+Comments are always welcome!
 
 This project supports the [AI with X3D Special Interest Group](https://www.web3d.org/working-groups/ai-x3d) of the [Web3D Consortium](https://www.web3d.org). It brings together work from [ricklentz/x3d_mcp](https://github.com/ricklentz/x3d_mcp) and [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). For protocol background, see the [MCP introduction](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) and [Linux Foundation Projects](https://lfprojects.org).
 
