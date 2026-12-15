@@ -20,7 +20,7 @@ describes project motivation and details, presented at the [Web3D 2026 Conferenc
 as noted in the [Web3D 22026 Awards Presentation](docs/Web3D2026AwardsCeremony.pdf).
 - Also available: [presentation slideset](Presentation_x3d_mcp_Web3D2026.pdf)
 - TODO, when released: presentation video
-- [Demonstration video](docs/X3D_MCP_DemoWeb3D2026.mp4)
+- [Demonstration video](docs/X3D_MCP_DemoWeb3D2026.mp4) - TODO put on Web3D Consortium YouTube
 
 Comments are always welcome!
 
