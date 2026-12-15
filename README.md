@@ -17,7 +17,7 @@ describes project motivation and details, presented at the [Web3D 2026 Conferenc
 - This paper is available in the [ACM Digital Library](https://dl.acm.org/doi/10.1145/3822516.3834882)
 - This paper was presented with
 [Web3D 2026 Conference Award for Scientific Excellence](docs/BestPaperAwardWeb3d2026.pdf)
-as noted in the [Web3D 22026 Awards Presentation](docs/Web3D2026AwardsCeremony).
+as noted in the [Web3D 22026 Awards Presentation](docs/Web3D2026AwardsCeremony.pdf).
 - Also available: [presentation slideset](Presentation_x3d_mcp_Web3D2026.pdf)
 - TODO, when released: presentation video
 - [Demonstration video](docs/X3D_MCP_DemoWeb3D2026.mp4)
