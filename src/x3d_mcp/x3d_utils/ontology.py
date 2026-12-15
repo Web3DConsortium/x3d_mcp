@@ -1,7 +1,8 @@
 """Loader for the X3D Ontology for Semantic Web (Turtle encoding).
 
-Parses the bundled X3dOntology4.0.ttl into an rdflib Graph and provides
-SPARQL query access. The ontology complements the X3DUOM: the X3DUOM
+Parses a bundled ontology into an rdflib Graph and provides local
+SPARQL queries over that ontology and optional inline scene triples.
+The ontology complements the X3DUOM: the X3DUOM
 records each node's own metadata (fields, types, containerField), while
 the ontology's property lattice (hasChild/hasParent with domains and
 ranges) supports relationship queries such as "which node types may
@@ -11,9 +12,10 @@ Ontology answers are advisory; XSD and semantic validation remain the
 ground truth for document validity.
 """
 
+from functools import cache
 from pathlib import Path
-
 import re
+from typing import Literal
 
 import rdflib
 from rdflib.plugins.sparql import prepareQuery
@@ -21,17 +23,21 @@ from rdflib.plugins.sparql.parserutils import CompValue
 
 
 SCHEMAS_DIR = Path(__file__).resolve().parent.parent / "validation" / "schemas"
-ONTOLOGY_PATH = SCHEMAS_DIR / "X3dOntology4.0.ttl"
+OntologyVersion = Literal["4.0", "4.1"]
+ONTOLOGY_PATHS = {
+    "4.0": SCHEMAS_DIR / "X3dOntology4.0.ttl",
+    "4.1": SCHEMAS_DIR / "X3dOntology4.1.ttl",
+}
+ONTOLOGY_PATH = ONTOLOGY_PATHS["4.0"]
 
 X3D_NS = "https://www.web3d.org/specifications/X3dOntology4.0#"
-
-PREFIXES = f"""\
-PREFIX x3d: <{X3D_NS}>
-PREFIX owl: <http://www.w3.org/2002/07/owl#>
-PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
-PREFIX dcterms: <http://purl.org/dc/terms/>
-"""
+_STANDARD_PREFIXES = {
+    "rdf": rdflib.RDF, "rdfs": rdflib.RDFS, "owl": rdflib.OWL,
+    "xsd": rdflib.XSD, "dcterms": rdflib.DCTERMS,
+}
+# Prefix block for clients running queries against the 4.0 graph directly.
+PREFIXES = "".join(f"PREFIX {k}: <{v}>\n"
+                   for k, v in {"x3d": X3D_NS, **_STANDARD_PREFIXES}.items())
 
 
 def _reject_remote_access(algebra: CompValue) -> None:
@@ -42,15 +48,17 @@ def _reject_remote_access(algebra: CompValue) -> None:
     URLs, which would turn query_ontology into an SSRF primitive. The
     ontology is entirely local, so neither feature is needed.
     """
+    if algebra.name not in {"SelectQuery", "AskQuery"}:
+        raise ValueError("Only SELECT and ASK queries are supported.")
     if algebra.get("datasetClause"):
         raise ValueError("FROM / FROM NAMED clauses are not allowed; "
-                         "queries run against the bundled X3D Ontology only.")
+                         "queries run against local triples only.")
 
     def walk(node) -> None:
         if isinstance(node, CompValue):
             if node.name == "ServiceGraphPattern":
                 raise ValueError("SERVICE (federated) queries are not allowed; "
-                                 "queries run against the bundled X3D Ontology only.")
+                                 "queries run against local triples only.")
             for value in node.values():
                 walk(value)
         elif isinstance(node, (list, tuple)):
@@ -66,21 +74,42 @@ class X3DOntology:
     def __init__(self, path: Path = ONTOLOGY_PATH):
         self._graph = rdflib.Graph()
         self._graph.parse(str(path), format="turtle")
-        self._ns = rdflib.Namespace(X3D_NS)
+        self._ns = rdflib.Namespace(dict(self._graph.namespaces())[""])
 
     @property
     def graph(self) -> rdflib.Graph:
         return self._graph
 
-    def query(self, sparql: str) -> list[dict]:
-        """Run a SPARQL SELECT/ASK query, prepending standard prefixes.
+    def query(self, sparql: str, *, scene_ttl: str | None = None) -> list[dict]:
+        """Run SELECT or ASK over the ontology and optional per-call scene."""
+        # RDFLib binds just one prefix per namespace. Preserve x3d for
+        # ontology queries and use the Web3D export convention for scenes.
+        prefixes = dict(_STANDARD_PREFIXES)
+        prefixes["x3d" if scene_ttl is None else "x3do"] = self._ns
+        graph = self._graph
+        if scene_ttl is not None:
+            # Parse text only. A fixed base prevents relative IRIs from revealing
+            # the working directory. Never add scene triples to the cached graph.
+            graph = rdflib.Graph()
+            try:
+                graph.parse(data=scene_ttl, format="turtle", publicID="https://scene.invalid/")
+            except Exception as exc:
+                raise ValueError("Invalid scene_ttl. Supply inline Turtle text.") from exc
+            if not graph:
+                raise ValueError("scene_ttl must contain at least one triple.")
+            namespaces = dict(graph.namespaces())
+            if "x3do" in namespaces and str(namespaces["x3do"]) != str(self._ns):
+                raise ValueError(f"Scene x3do prefix does not match <{self._ns}>. "
+                                 "Choose the matching ontology_version.")
+            if "" in namespaces:
+                prefixes["scene"] = namespaces[""]
 
-        Returns a list of {variable: value} dicts for SELECT, or a single
-        {"ask": bool} dict for ASK.
-        """
-        prepared = prepareQuery(PREFIXES + sparql)
+        # Bind prefixes as data so a scene namespace cannot inject query text.
+        prepared = prepareQuery(sparql, initNs=prefixes)
         _reject_remote_access(prepared.algebra)
-        result = self._graph.query(prepared)
+        if scene_ttl is not None:
+            graph += self._graph
+        result = graph.query(prepared)
         if result.type == "ASK":
             return [{"ask": bool(result.askAnswer)}]
         rows = []
@@ -146,21 +175,21 @@ ORDER BY ?parent
         """Render an rdflib term compactly (strip the x3d namespace)."""
         if isinstance(value, rdflib.URIRef):
             text = str(value)
-            if text.startswith(X3D_NS):
-                return text[len(X3D_NS):]
+            if text.startswith(self._ns):
+                return text[len(self._ns):]
             return text
         if value is None:
             return ""
         return str(value)
 
 
-# Module-level singleton
-_instance = None
+@cache
+def _load_ontology(path: Path) -> X3DOntology:
+    return X3DOntology(path)
 
 
-def get_ontology() -> X3DOntology:
-    """Return the cached X3DOntology singleton."""
-    global _instance
-    if _instance is None:
-        _instance = X3DOntology()
-    return _instance
+def get_ontology(version: OntologyVersion = "4.0") -> X3DOntology:
+    """Cache each bundled ontology separately. Never interpret a version as a path."""
+    if version not in ONTOLOGY_PATHS:
+        raise ValueError("ontology_version must be 4.0 or 4.1")
+    return _load_ontology(ONTOLOGY_PATHS[version])

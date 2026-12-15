@@ -11,6 +11,8 @@ This measures how the two spec artifacts agree, and quantifies the
 "ontology answers are advisory" caveat in both directions.
 """
 
+import argparse
+from collections import Counter
 import sys
 from pathlib import Path
 
@@ -18,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 
 from x3d_mcp.validation.validate import validate_xml
-from x3d_mcp.x3d_utils.ontology import get_ontology
+from x3d_mcp.x3d_utils.ontology import ONTOLOGY_PATHS, OntologyVersion, get_ontology
 from x3d_mcp.x3d_utils.x3duom import get_x3duom
 
 
@@ -59,8 +61,10 @@ def minimal_doc(parent: str, child: str, container_field: str | None,
 </X3D>"""
 
 
-def main(child_types: list[str]):
-    onto = get_ontology()
+def main(child_types: list[str], ontology_version: OntologyVersion = "4.0"):
+    onto = get_ontology(ontology_version)
+    print(f"Ontology {ontology_version} ({len(onto.graph)} triples) vs XSD 4.1")
+    totals = Counter()
     uom = get_x3duom()
     nodes = uom.get_concrete_nodes()
 
@@ -82,11 +86,13 @@ def main(child_types: list[str]):
             doc = minimal_doc(parent, child, cf_attr, parent_cf)
             v = validate_xml(doc)
             ok = v["valid"]
-            if not ok and "Line 5" not in v["errors"][0] \
-                    and f"<{child}" not in v["errors"][0]:
-                # the child element line moved; detect by message target
-                pass
-            if not ok and f"'{child}'" not in v["errors"][0]:
+            # The child is on line 5. An invalid wrapper, unrelated required
+            # attribute or missing descendant cannot establish a placement error.
+            if not ok and not any(
+                error.startswith(f"Line 5: Element '{child}'") and
+                ("not expected" in error or "attribute 'containerField'" in error)
+                for error in v["errors"]
+            ):
                 inconclusive.append((parent, field, v["errors"][0][:80]))
                 continue
             agree += ok
@@ -95,13 +101,14 @@ def main(child_types: list[str]):
                 results.append((parent, field, v["errors"][0][:90]))
 
         print(f"\n=== child: {child} (default containerField: {default_cf}) ===")
-        print(f"ontology-predicted concrete parents: {len(predicted)}")
+        print(f"ontology-predicted parent/field pairs: {len(predicted)}")
         print(f"  XSD agrees (validates):   {agree}")
         print(f"  XSD disagrees (rejects):  {disagree}")
         print(f"  harness-inconclusive:     {len(inconclusive)}")
         seen = set()
         for parent, field, err in results:
-            if parent in seen: continue
+            if parent in seen:
+                continue
             seen.add(parent)
             print(f"    REJECTED {parent} via {field}")
 
@@ -116,11 +123,27 @@ def main(child_types: list[str]):
             doc = minimal_doc(parent, child, None, parent_cf)
             if validate_xml(doc)["valid"]:
                 false_accepts.append(parent)
-        print(f"  negative controls tested: {len(controls)}; "
-              f"XSD wrongly-ish accepts: {false_accepts or 'none'}")
+        print(f"  negative controls tested: {len(controls)}, "
+              f"accepted: {false_accepts or 'none'}")
+        totals.update(predicted=len(predicted), accepted=agree, rejected=disagree,
+                      inconclusive=len(inconclusive), controls=len(controls),
+                      controls_accepted=len(false_accepts))
+    print(f"\nOntology {ontology_version}, {len(child_types)} child types")
+    print("  " + ", ".join(f"{name}={value}" for name, value in totals.items()))
 
 
 if __name__ == "__main__":
-    types = sys.argv[1:] or ["Sphere", "Material", "Appearance",
-                             "PointLight", "TimeSensor", "Coordinate"]
-    main(types)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--ontology-version", choices=[*ONTOLOGY_PATHS, "both"], default="4.0")
+    parser.add_argument("--all", action="store_true", help="Check every concrete X3DUOM node")
+    parser.add_argument("types", nargs="*", help="Specific child node types to check")
+    args = parser.parse_args()
+    if args.all and args.types:
+        parser.error("Choose --all or name specific child node types")
+    types = args.types or ["Sphere", "Material", "Appearance",
+                           "PointLight", "TimeSensor", "Coordinate"]
+    if args.all:
+        types = sorted(get_x3duom().get_concrete_nodes())
+    versions = ONTOLOGY_PATHS if args.ontology_version == "both" else [args.ontology_version]
+    for version in versions:
+        main(types, version)
