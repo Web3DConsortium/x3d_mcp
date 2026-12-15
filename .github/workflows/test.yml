@@ -1,0 +1,64 @@
+name: Test X3D MCP
+on:
+  pull_request:
+  push:
+    branches: [main, 'maintenance/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - python: '3.12'
+            dependencies: minimum
+          - python: '3.14'
+            dependencies: latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install minimum runtime dependencies
+        if: matrix.dependencies == 'minimum'
+        run: python -m pip install -c ci/minimum.txt '.[dev]'
+      - name: Install latest compatible releases and Chromium
+        if: matrix.dependencies == 'latest'
+        run: |
+          python -m pip install '.[dev,render]'
+          python -m playwright install --with-deps --only-shell chromium
+      - run: python -m pytest -q
+      - name: Verify a clean wheel installation via stdio
+        run: |
+          python -m pip wheel --no-deps --wheel-dir dist .
+          python -m venv "$RUNNER_TEMP/wheel"
+          source "$RUNNER_TEMP/wheel/bin/activate"
+          if [[ "${{ matrix.dependencies }}" == minimum ]]; then
+            python -m pip install -c ci/minimum.txt dist/*.whl
+          else
+            python -m pip install dist/*.whl
+          fi
+          python -I ci/check_install.py
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker compose up --build --exit-code-from app
+      - name: Check the production HTTP image
+        run: |
+          docker build -t x3d-mcp:test .
+          cid=$(docker run --detach -p 127.0.0.1:8000:8000 x3d-mcp:test)
+          trap 'docker logs "$cid"; docker rm -f "$cid"' EXIT
+          curl -fsS --retry 8 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/pulse | grep -q '"ok"'
