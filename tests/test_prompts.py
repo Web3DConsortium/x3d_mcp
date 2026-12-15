@@ -59,3 +59,12 @@ def test_convert_to_x3dom_registered():
     body = _prompt_body(mcp, "convert_to_x3dom")
     assert "validate_x3d" in body
     assert "x3dom_page" in body
+
+
+def test_preview_guidance_distinguishes_local_and_http_sessions():
+    mcp = _build_mcp()
+    for name in ("build_scene", "audit_scene"):
+        body = _prompt_body(mcp, name)
+        assert "stdio" in body and "render_image" in body
+        assert "HTTP" in body and "x3dom_page" in body
+    assert "reset_scene" not in _prompt_body(mcp, "audit_scene")

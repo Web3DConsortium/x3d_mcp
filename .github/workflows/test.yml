@@ -62,3 +62,4 @@ jobs:
           cid=$(docker run --detach -p 127.0.0.1:8000:8000 x3d-mcp:test)
           trap 'docker logs "$cid"; docker rm -f "$cid"' EXIT
           curl -fsS --retry 8 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/pulse | grep -q '"ok"'
+          docker exec -i "$cid" python -I - < ci/check_http.py

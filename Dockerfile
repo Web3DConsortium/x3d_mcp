@@ -7,7 +7,7 @@
 #
 # Local quickstart:
 #   docker build -t x3d-mcp .
-#   docker run -p 8000:8000 x3d-mcp
+#   docker run --rm -p 127.0.0.1:8000:8000 x3d-mcp
 #   # then point an MCP client at http://localhost:8000/mcp
 #
 # The CI / pytest image lives in Dockerfile.test.
