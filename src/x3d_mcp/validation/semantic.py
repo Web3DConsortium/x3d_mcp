@@ -250,10 +250,20 @@ def _script_fields(el: etree._Element) -> dict:
     return out
 
 
+def _proto_scope(el: etree._Element):
+    """The nearest enclosing ProtoBody of `el`, or None at scene scope."""
+    return next((a for a in el.iterancestors() if _local_tag(a) == "ProtoBody"), None)
+
+
 def _proto_interfaces(scene: etree._Element) -> dict:
-    """{protoName: {field: info}} from ProtoDeclare/ExternProtoDeclare. A
-    ProtoInstance exposes exactly its declared interface, which X3DUOM cannot know."""
-    out: dict[str, dict] = {}
+    """{(scope, protoName): {field: info} | None} from ProtoDeclare/ExternProtoDeclare.
+    A ProtoInstance exposes exactly its declared interface, which X3DUOM cannot know.
+
+    ISO 19775-1 4.4.4: a prototype declared inside a ProtoBody is local to that body,
+    so declarations are keyed by scope (nearest enclosing ProtoBody, None = scene).
+    None as a value marks a known but unresolvable prototype: an ExternProtoDeclare
+    that declares no <field>s (its real interface lives in the external file)."""
+    out: dict[tuple, dict | None] = {}
     for el in scene.iter():
         tag, name = _local_tag(el), el.get("name")
         if not name:
@@ -266,22 +276,43 @@ def _proto_interfaces(scene: etree._Element) -> dict:
                         if _local_tag(f) == "field" and f.get("name"):
                             fields[f.get("name")] = {"name": f.get("name"),
                                 "type": f.get("type", ""), "accessType": f.get("accessType", "")}
-            out[name] = fields
+            out[(_proto_scope(el), name)] = fields
         elif tag == "ExternProtoDeclare":
-            out[name] = {f.get("name"): {"name": f.get("name"), "type": f.get("type", ""),
-                                         "accessType": f.get("accessType", "")}
-                         for f in el if _local_tag(f) == "field" and f.get("name")}
+            ext = {f.get("name"): {"name": f.get("name"), "type": f.get("type", ""),
+                                   "accessType": f.get("accessType", "")}
+                   for f in el if _local_tag(f) == "field" and f.get("name")}
+            out[(_proto_scope(el), name)] = ext or None
     return out
 
 
-def _endpoint_fields(el: etree._Element, tag: str, nodes: dict, protos: dict) -> dict:
+def _lookup_proto(el: etree._Element, name: str, protos: dict) -> dict | None:
+    """The interface visible to ProtoInstance `el` named `name`: innermost enclosing
+    ProtoBody first, then outward to scene scope. None when unknown or unresolvable."""
+    scopes = [a for a in el.iterancestors() if _local_tag(a) == "ProtoBody"] + [None]
+    for scope in scopes:
+        if (scope, name) in protos:
+            return protos[(scope, name)]
+    return None
+
+
+def _endpoint_fields(el: etree._Element, tag: str, nodes: dict, protos: dict) -> dict | None:
     """Resolve a ROUTE endpoint's fields, honoring the DYNAMIC interfaces X3DUOM
-    misses: a Script's declared <field>s and a ProtoInstance's interface."""
+    misses: a Script's declared <field>s and a ProtoInstance's interface.
+
+    Returns None when the endpoint's interface cannot be known; the caller then
+    skips the field/access/type checks for that endpoint rather than guess."""
+    if tag == "ProtoInstance":
+        # ISO 19776-1: a <ProtoInstance>'s node type is its name attribute, not
+        # the XML tag, and (ISO 19775-1 4.4.4.3) it exposes the fields its
+        # prototype interface declares.
+        iface = _lookup_proto(el, el.get("name", ""), protos)
+        return dict(iface) if iface is not None else None
     fields = {f["name"]: f for f in nodes.get(tag, {}).get("fields", [])}
     if tag == "Script":
         fields.update(_script_fields(el))     # declared fields augment the built-ins
-    elif tag in protos:
-        fields = {**protos[tag], **fields}     # a proto instance == its interface
+    elif protos.get((None, tag)):
+        # Element named after the prototype (ClassicVRML-style instance).
+        fields = {**protos[(None, tag)], **fields}
     return fields
 
 
@@ -328,47 +359,56 @@ def _check_route_validity(scene: etree._Element) -> list[Diagnostic]:
 
         from_fields = _endpoint_fields(from_el, from_type, nodes, proto_ifaces)
         to_fields = _endpoint_fields(to_el, to_type, nodes, proto_ifaces)
+        # An endpoint whose prototype interface is unresolvable (None) is skipped,
+        # never guessed; the other, known endpoint is still checked. Only the
+        # field-type comparison needs both sides.
+        from_field_info = to_field_info = None
+        if from_fields is not None:
+            from_field_info = _resolve_route_field(from_fields, from_field, "out")
+            if from_field_info is None:
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-invalid-from-field",
+                    message=f"ROUTE fromField='{from_field}' does not exist on {from_type} "
+                            f"(DEF='{from_node}').",
+                ))
+                continue
 
-        from_field_info = _resolve_route_field(from_fields, from_field, "out")
-        if from_field_info is None:
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-invalid-from-field",
-                message=f"ROUTE fromField='{from_field}' does not exist on {from_type} "
-                        f"(DEF='{from_node}').",
-            ))
+        if to_fields is not None:
+            to_field_info = _resolve_route_field(to_fields, to_field, "in")
+            if to_field_info is None:
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-invalid-to-field",
+                    message=f"ROUTE toField='{to_field}' does not exist on {to_type} "
+                            f"(DEF='{to_node}').",
+                ))
+                continue
+
+        if from_field_info is not None:
+            from_access = from_field_info.get("accessType", "")
+            if from_access not in ("outputOnly", "inputOutput"):
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-wrong-access-type",
+                    message=f"ROUTE fromField='{from_field}' on {from_type} has "
+                            f"accessType='{from_access}' -- must be 'outputOnly' or "
+                            f"'inputOutput' to be a ROUTE source.",
+                ))
+
+        if to_field_info is not None:
+            to_access = to_field_info.get("accessType", "")
+            if to_access not in ("inputOnly", "inputOutput"):
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-wrong-access-type",
+                    message=f"ROUTE toField='{to_field}' on {to_type} has "
+                            f"accessType='{to_access}' -- must be 'inputOnly' or "
+                            f"'inputOutput' to be a ROUTE destination.",
+                ))
+
+        if from_field_info is None or to_field_info is None:
             continue
-
-        to_field_info = _resolve_route_field(to_fields, to_field, "in")
-        if to_field_info is None:
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-invalid-to-field",
-                message=f"ROUTE toField='{to_field}' does not exist on {to_type} "
-                        f"(DEF='{to_node}').",
-            ))
-            continue
-
-        from_access = from_field_info.get("accessType", "")
-        if from_access not in ("outputOnly", "inputOutput"):
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-wrong-access-type",
-                message=f"ROUTE fromField='{from_field}' on {from_type} has "
-                        f"accessType='{from_access}' -- must be 'outputOnly' or "
-                        f"'inputOutput' to be a ROUTE source.",
-            ))
-
-        to_access = to_field_info.get("accessType", "")
-        if to_access not in ("inputOnly", "inputOutput"):
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-wrong-access-type",
-                message=f"ROUTE toField='{to_field}' on {to_type} has "
-                        f"accessType='{to_access}' -- must be 'inputOnly' or "
-                        f"'inputOutput' to be a ROUTE destination.",
-            ))
-
         from_type_name = from_field_info.get("type", "")
         to_type_name = to_field_info.get("type", "")
         if from_type_name and to_type_name and from_type_name != to_type_name:
