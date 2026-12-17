@@ -185,3 +185,56 @@ def test_strip_xsi_recognizes_standard_namespace_only_on_root():
                      'xsi:noNamespaceSchemaLocation="scene.xsd" profile="Full"/>')
     _strip_xsi(node)
     assert dict(node.attrib) == {"profile": "Full"}
+
+
+# ---- libxml2 internal error on long list values ----
+# The X3D 4.1 SFColor pattern rejects in-range values written with a mantissa
+# above 1, such as 7.89723e-005. When one follows about 15 colors in an MFColor
+# list, libxml2 raises "Internal error in XML Schema validation" instead of
+# reporting the mismatch (NIST Interpolators/ColorInterpolator/keys1000.x3d).
+
+def _color_interpolator(colors: list[str]) -> str:
+    keys = " ".join(str(i / max(len(colors) - 1, 1)) for i in range(len(colors)))
+    return ('<X3D profile="Interchange" version="4.1"><Scene>'
+            f'<ColorInterpolator key="{keys}" keyValue="{" ".join(colors)}"/>'
+            '</Scene></X3D>')
+
+
+def test_long_mfcolor_mismatch_is_reported_not_raised():
+    colors = ["0.998027 0.998027 0.00197335"] * 40 + ["0.9 0.9 7.89723e-005"]
+    result = validate_xml(_color_interpolator(colors))
+    assert result["valid"] is False
+    assert any("keyValue" in e and "7.89723e-005" in e for e in result["errors"])
+    assert "pieces" in result["notes"][0]
+
+
+def test_long_valid_mfcolor_takes_the_normal_path():
+    colors = [f"{i / 1000:.6f} 0.5 {1 - i / 1000:.6f}" for i in range(1000)]
+    result = validate_xml(_color_interpolator(colors))
+    assert result == {"valid": True, "errors": []}
+
+
+def test_piecewise_check_still_reports_other_errors():
+    colors = ["0.5 0.5 0.5"] * 40 + ["0.9 0.9 7.8e-5"]
+    xml = _color_interpolator(colors).replace("</Scene>", '<TimeSensor loop="maybe"/></Scene>')
+    result = validate_xml(xml)
+    assert result["valid"] is False
+    assert "notes" in result                                   # took the piecewise path
+    assert any("loop" in e for e in result["errors"])          # not an SFBool
+    assert any("keyValue" in e for e in result["errors"])
+
+
+def test_schema_that_cannot_run_is_a_failure(monkeypatch):
+    from lxml import etree
+    from x3d_mcp.validation import validate as v
+
+    class Broken:
+        error_log = []
+        def validate(self, doc):
+            raise etree.XMLSchemaValidateError("Internal error in XML Schema validation.")
+
+    monkeypatch.setattr(v, "_get_schema", lambda: Broken())
+    colors = ["0.5 0.5 0.5"] * 40
+    result = v.validate_xml(_color_interpolator(colors))
+    assert result["valid"] is False
+    assert "could not run" in result["errors"][0]
