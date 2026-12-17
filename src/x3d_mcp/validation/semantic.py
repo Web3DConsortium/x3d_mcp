@@ -570,6 +570,27 @@ _NAMING_HINTS_URL = (
 )
 
 
+def _name_typing(tag: str) -> str:
+    """How X3D types the 'name' attribute of element `tag`: "nmtoken", "string"
+    or "unknown".
+
+    Unlike DEF (xs:ID) and USE (xs:IDREF), 'name' is typed per element in
+    X3DUOM 4.1 and the 4.1 XSD. HAnim nodes, ProtoInstance, the vertex
+    attribute nodes and statements such as ProtoDeclare, field and component
+    use xs:NMTOKEN (directly or as baseType). The CAD nodes and Metadata nodes
+    use plain SFString, where spaces are legal (X3D Scene Authoring Hints,
+    "name typing")."""
+    uom = get_x3duom()
+    info = uom.get_concrete_nodes().get(tag)
+    fields = info["fields"] if info else uom.get_statement_fields(tag)
+    for f in fields:
+        if f["name"] == "name":
+            if "xs:NMTOKEN" in (f.get("type"), f.get("baseType")):
+                return "nmtoken"
+            return "string"
+    return "unknown"
+
+
 def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
     """Flag DEF/USE/name values that break cross-encoding compatibility.
 
@@ -581,16 +602,20 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
     this check is the only guard covering both paths.
     """
     diagnostics: list[Diagnostic] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
     for el in scene.iter():
         tag = _local_tag(el)
         if not tag:
             continue
         for attr in ("DEF", "USE", "name"):
             value = el.get(attr)
-            if not value or (attr, value) in seen:
+            # DEF/USE are always ID/IDREF; 'name' typing depends on the element.
+            # The typing is part of the key, so a value first seen on a free-text
+            # CADPart name is still checked when it reappears on an HAnimJoint.
+            typing = _name_typing(tag) if attr == "name" else "nmtoken"
+            if not value or (attr, value, typing) in seen:
                 continue
-            seen.add((attr, value))
+            seen.add((attr, value, typing))
             problems = []
             if "." in value:
                 problems.append("'.' interferes with ClassicVRML ROUTE syntax")
@@ -606,9 +631,14 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
                     node_tag=tag,
                     def_name=value if attr in ("DEF", "USE") else "",
                 ))
+            if typing == "string":
+                continue        # SFString name: spaces and leading digits are legal
+            # Element not in X3DUOM, or with no declared 'name' field: the typing
+            # can't be confirmed, so the ID rules are reported as warnings only.
+            id_level = "error" if typing == "nmtoken" else "warning"
             if value != value.strip() or any(c.isspace() for c in value):
                 diagnostics.append(Diagnostic(
-                    level="error",
+                    level=id_level,
                     check="naming-convention",
                     message=f"{attr}='{value}' on {tag} contains whitespace, "
                             f"which is illegal in ID/NMTOKEN values.",
@@ -617,7 +647,7 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
                 ))
             elif value[0].isdigit():
                 diagnostics.append(Diagnostic(
-                    level="error",
+                    level=id_level,
                     check="naming-convention",
                     message=f"{attr}='{value}' on {tag} starts with a digit, "
                             f"which is illegal for XML names.",

@@ -256,6 +256,8 @@ class X3DUOM:
                 "default": field.get("default"),
                 "description": field.get("description", ""),
             }
+            if field.get("baseType"):
+                f["baseType"] = field.get("baseType")
             if field.get("inheritedFrom"):
                 f["inheritedFrom"] = field.get("inheritedFrom")
             if field.get("acceptableNodeTypes"):
