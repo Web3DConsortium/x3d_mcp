@@ -6,6 +6,7 @@ using jsonschema (Draft 2020-12).
 """
 
 import json
+import re
 from functools import lru_cache
 from pathlib import Path
 from lxml import etree
@@ -59,12 +60,82 @@ def validate_xml(xml_string: str) -> dict:
 
     # Step 3: Validate against XSD
     schema = _get_schema()
-    valid = schema.validate(doc)
-    if not valid:
-        for entry in schema.error_log:
-            errors.append(f"Line {entry.line}: {entry.message}")
+    try:
+        valid, errors = _xsd_check(schema, doc)
+    except etree.XMLSchemaValidateError as exc:
+        return _validate_long_lists_in_pieces(schema, doc, exc)
 
     return {"valid": valid, "errors": errors}
+
+
+def _xsd_check(schema: etree.XMLSchema, doc: etree._Element) -> tuple[bool, list[str]]:
+    valid = schema.validate(doc)
+    errors = [] if valid else [f"Line {e.line}: {e.message}" for e in schema.error_log]
+    return valid, errors
+
+
+# Values per piece when a long numeric list is checked in pieces. A multiple of
+# 2, 3 and 4 keeps SFVec2f, SFVec3f/SFColor and SFRotation/SFColorRGBA tuples
+# whole, and stays below the list length at which libxml2 fails.
+_LIST_PIECE = 12
+_LONG_LIST = 3 * _LIST_PIECE
+_NUMBER_TOKEN = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?,?")
+
+
+def _validate_long_lists_in_pieces(schema, doc, exc) -> dict:
+    """Retry XSD validation after libxml2 raises an internal error.
+
+    libxml2's regex engine can raise "Internal error in XML Schema validation"
+    instead of reporting a pattern mismatch deep inside a long list value. The
+    X3D 4.1 SFColor pattern rejects in-range values in scientific notation with
+    a mantissa above 1, such as 7.89723e-005; when one follows about 15 colors
+    in an MFColor list, libxml2 fails (NIST ColorInterpolator/keys1000.x3d).
+
+    Each long numeric value is therefore checked in pieces of whole tuples, in
+    a small probe document per piece, keeping only errors about that attribute.
+    The rest of the document is checked with each long value cut to its first
+    piece. If libxml2 still fails, the result says so instead of raising.
+    """
+    could_not_run = {"valid": False, "errors": [
+        f"Schema validation could not run: libxml2 raised '{exc}'. "
+        "The document was not checked against the XSD."]}
+    long_values = []
+    for el in doc.iter():
+        if not isinstance(el.tag, str):
+            continue
+        for name, value in el.attrib.items():
+            tokens = value.split()
+            if len(tokens) > _LONG_LIST and all(_NUMBER_TOKEN.fullmatch(t) for t in tokens):
+                long_values.append((el, name, value, tokens))
+    if not long_values:
+        return could_not_run
+
+    errors: list[str] = []
+    try:
+        for el, name, _, tokens in long_values:
+            for start in range(0, len(tokens), _LIST_PIECE):
+                probe = etree.SubElement(etree.SubElement(
+                    etree.Element("X3D", profile="Full", version="4.1"), "Scene"), el.tag)
+                probe.set(name, " ".join(tokens[start:start + _LIST_PIECE]))
+                schema.validate(probe.getroottree())
+                for entry in schema.error_log:
+                    if f"attribute '{name}'" in entry.message:
+                        errors.append(f"Line {el.sourceline}: {entry.message}")
+        for el, name, _, tokens in long_values:
+            el.set(name, " ".join(tokens[:_LIST_PIECE]))
+        _, rest = _xsd_check(schema, doc)
+        errors.extend(e for e in rest if e not in errors)
+    except etree.XMLSchemaValidateError:
+        return could_not_run
+    finally:
+        for el, name, value, _ in long_values:
+            el.set(name, value)
+
+    names = sorted({f"{el.tag}.{name}" for el, name, _, _ in long_values})
+    return {"valid": not errors, "errors": errors, "notes": [
+        f"libxml2 failed on the full value of {', '.join(names)}, so those values "
+        f"were checked in pieces of {_LIST_PIECE} numbers. Comma placement across "
+        "piece boundaries was not checked."]}
 
 
 def validate_scene(scene_manager) -> dict:
