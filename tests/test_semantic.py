@@ -359,6 +359,51 @@ def test_leading_digit_is_error():
     assert "starts with a digit" in report
 
 
+def _naming_errors(report: str) -> list[str]:
+    errors = report.split("## Errors", 1)[1].split("## ", 1)[0] if "## Errors" in report else ""
+    return [line for line in errors.splitlines() if "naming-convention" in line]
+
+
+def test_cad_and_metadata_names_may_contain_spaces():
+    # CAD and Metadata nodes type 'name' as plain SFString (X3DUOM 4.1, X3D
+    # Scene Authoring Hints "name typing"), so spaces are legal there.
+    # Reduced from NIST STEP/CTC03/NistCtc03Asme1Ap242Spri.x3d.
+    report = validate_semantic(_wrap(
+        '<CADAssembly name="NIST PMI CTC 03"><CADPart name="NIST PMI CTC 03 ASME1">'
+        '<CADFace name="1 face"/></CADPart></CADAssembly>'
+        '<WorldInfo><MetadataString name="part number" value=\'"A1"\'/></WorldInfo>',
+        profile="Full"))
+    assert _naming_errors(report) == []
+    assert "contains whitespace" not in report
+    assert "starts with a digit" not in report
+
+
+def test_nmtoken_names_still_reject_spaces():
+    report = validate_semantic(_wrap(
+        '<HAnimHumanoid name="my humanoid" containerField="children"/>'
+        '<ProtoDeclare name="Has Space"><ProtoBody><Group/></ProtoBody></ProtoDeclare>',
+        profile="Full"))
+    errors = _naming_errors(report)
+    assert any("HAnimHumanoid" in e for e in errors)
+    assert any("ProtoDeclare" in e for e in errors)
+
+
+def test_same_name_value_checked_per_element_typing():
+    # A value first seen on a free-text CADPart name must still be checked when
+    # it reappears on an NMTOKEN-typed HAnimHumanoid name.
+    report = validate_semantic(_wrap(
+        '<CADPart name="two words"/>'
+        '<HAnimHumanoid name="two words" containerField="children"/>',
+        profile="Full"))
+    errors = _naming_errors(report)
+    assert len(errors) == 1 and "HAnimHumanoid" in errors[0]
+
+
+def test_cad_names_still_get_period_and_hyphen_warnings():
+    report = validate_semantic(_wrap('<CADPart name="part-1.a"/>', profile="Full"))
+    assert "subtraction" in report and "ClassicVRML ROUTE" in report
+
+
 def test_clean_names_not_flagged():
     report = validate_semantic(_wrap(
         '<Transform DEF="CamelCaseName"><Shape>'
@@ -520,3 +565,11 @@ def test_coordindex_runtime_routes_do_not_imply_empty_mesh():
                 "<ROUTE fromNode='Script' fromField='points' toNode='C' toField='point'/>"
                 "<ROUTE fromNode='Script' fromField='indices' toNode='Mesh' toField='set_coordIndex'/>")
     assert "coordindex-" not in validate_semantic(xml)
+
+
+def test_name_on_element_without_declared_name_field_is_only_warned():
+    # Transform declares no 'name' field, so its typing can't be confirmed:
+    # whitespace is reported as a warning, not as a schema-fact error.
+    report = validate_semantic(_wrap('<Transform name="a b"><Shape/></Transform>'))
+    assert _naming_errors(report) == []
+    assert "contains whitespace" in report
