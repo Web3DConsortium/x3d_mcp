@@ -10,25 +10,31 @@ An MCP client translates a request such as “make a red sphere” into structur
 
 [Extensible 3D (X3D) Graphics](https://www.web3d.org/x3d/what-x3d) is an open, royalty-free international standard for publishing, viewing, printing and archiving interactive 3D models. It also supports Humanoid Animation (HAnim) for articulated skeletons and skin.
 
-Our paper *[x3d_mcp: A Model Context Protocol Server for AI-Assisted X3D
-Authoring](docs/Model_Context_Protocol__MCP__for_Machine_Aided_X3D_Authoring.3822516.3834882)* by Nikhil Narra, Rick Lentz, Nicholas Polys, and Don Brutzman
+Our paper 
+*[x3d_mcp: A Model Context Protocol Server for AI-Assisted X3D Authoring](docs/Model_Context_Protocol__MCP__for_Machine_Aided_X3D_Authoring.3822516.3834882.pdf)* 
+by Nikhil Narra, Rick Lentz, Nicholas Polys, and Don Brutzman
 describes project motivation and details, presented at the [Web3D 2026 Conference](https://web3d.siggraph.org/2026) (13-15 October 2026, Doha Qatar).
 
 - This paper is available in the [ACM Digital Library](https://dl.acm.org/doi/10.1145/3822516.3834882)
+- Also available: [presentation slideset](docs/Presentation_x3d_mcp_Web3D2026.pdf)
 - This paper was presented with
 [Web3D 2026 Conference Award for Scientific Excellence](docs/BestPaperAwardWeb3d2026.pdf)
 as noted in the [Web3D 22026 Awards Presentation](docs/Web3D2026AwardsCeremony.pdf).
-- Also available: [presentation slideset](Presentation_x3d_mcp_Web3D2026.pdf)
 - TODO, when released: presentation video
 - [Demonstration video](docs/X3D_MCP_DemoWeb3D2026.mp4) - TODO put on Web3D Consortium YouTube
 
 Comments are always welcome!
 
-This project supports the [AI with X3D Special Interest Group](https://www.web3d.org/working-groups/ai-x3d) of the [Web3D Consortium](https://www.web3d.org). It brings together work from [ricklentz/x3d_mcp](https://github.com/ricklentz/x3d_mcp) and [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). For protocol background, see the [MCP introduction](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) and [Linux Foundation Projects](https://lfprojects.org).
+This project supports the [AI with X3D Special Interest Group](https://www.web3d.org/working-groups/ai-x3d) of the [Web3D Consortium](https://www.web3d.org). 
+It integrates prior work from [ricklentz/x3d_mcp](https://github.com/ricklentz/x3d_mcp) and [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). 
+
+For mcp protocol background, see the 
+[MCP introduction](https://modelcontextprotocol.io/docs/2026-07-28/getting-started/intro) and 
+[Linux Foundation Projects](https://lfprojects.org).
 
 ## Quickstart
 
-Use Python 3.12 or later, Git and [uv](https://docs.astral.sh/uv/). From a terminal, clone the repository and run the server.
+Use Python 3.12 or later, Git and [uv](https://docs.astral.sh/uv). From a terminal, clone the repository and run the server.
 
 ```bash
 git clone https://github.com/Web3DConsortium/x3d_mcp.git
@@ -454,7 +460,7 @@ Use the [HTTP endpoint and health check](#streamable-http-transport) above. See 
 
 ## Testing and Evaluation
 
-Run the standard suite from the checkout with either uv or [Docker Compose](https://docs.docker.com/reference/cli/docker/compose/up/).
+Run the standard suite from the checkout with either uv or [Docker Compose](https://docs.docker.com/reference/cli/docker/compose/up).
 
 ```bash
 uv run --extra dev python -m pytest -q
@@ -523,9 +529,9 @@ See the [results for seven archives](docs/roadmap.md#archive-results). The scann
 - [X3D Specification (v4.0)](https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4-WD2/Part01/Architecture.html)
 - [X3D Tooltips (HTML)](https://www.web3d.org/x3d/tooltips/X3dTooltips.html)
 - [X3D Tooltips Profile (XML)](https://www.web3d.org/x3d/tooltips/x3d-4.0.profile.xml)
-- [X3D Examples Archive](https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling/)
+- [X3D Examples Archive](https://www.web3d.org/x3d/content/examples/X3dForAdvancedModeling)
 - [X3D Resources](https://www.web3d.org/x3d/content/examples/X3dResources.html)
-- [X3D Schemas and DTDs](https://www.web3d.org/specifications/)
+- [X3D Schemas and DTDs](https://www.web3d.org/specifications)
 - [X3D Unified Object Model](https://www.web3d.org/specifications/X3DUOM.html)
 - [X3D Schematron QA](https://www.web3d.org/x3d/tools/schematron/X3dSchematron.html)
 - [X3D JSON Encoding (19776-5)](https://www.web3d.org/documents/specifications/19776-5/V3.3/Part05/concepts.html)
@@ -547,7 +553,7 @@ These features draw on guidance from **Nikhil Narra** ([@niknarra](https://githu
 The reference implementation is [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp). Two related publications explore performance testing and spatial reasoning.
 
 - Nikhil Narra, Anuj Marisetty, Nicholas Polys, and Ben Sandbrook. **X3Test: A Headless Browser-Based Framework for Automated Performance Benchmarking of X3D/X3DOM Scenes.** *Proceedings of the 30th International Conference on 3D Web Technology (Web3D '25)*, Siena, Italy, September 9–10, 2025. ACM, ISBN 979-8-4007-2038-3. [doi:10.1145/3746237.3746315](https://doi.org/10.1145/3746237.3746315) — 3rd place, Web3D 2025 Tools Competition. See the [VT-Visionarium/X3Test](https://github.com/VT-Visionarium/X3Test) repository and the [VTechworks copy](https://vtechworks.lib.vt.edu/items/471dddd8-7665-4e6f-a8f5-7f9276213835).
-- Earlier work on visual and spatial knowledge in LLMs appeared under [doi:10.1145/3665318.3677159](https://doi.org/10.1145/3665318.3677159), with the [LLM-generated X3D Model Browser](https://metagrid1.sv.vt.edu/~bsandbro/x3dgen/all_models/) as an empirical artifact.
+- Earlier work on visual and spatial knowledge in LLMs appeared under [doi:10.1145/3665318.3677159](https://doi.org/10.1145/3665318.3677159), with the [LLM-generated X3D Model Browser](https://metagrid1.sv.vt.edu/~bsandbro/x3dgen/all_models) as an empirical artifact.
 
 Coordination continues via the X3D AI Working Group ([ai@web3d.org](https://web3d.org/mailman/listinfo/ai_web3d.org)) and the Web3D Consortium.
 
