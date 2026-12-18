@@ -315,6 +315,72 @@ def test_route_nested_proto_scope_is_respected():
     assert "route-invalid-to-field" not in report
 
 
+def test_route_missing_proto_is_reported_once_and_other_endpoint_checked():
+    xml = _wrap(
+        '<ProtoInstance DEF="I" name="Typo"/>'
+        '<TimeSensor DEF="T"/>'
+        '<ROUTE fromNode="I" fromField="any" toNode="T" toField="bad"/>'
+        '<ROUTE fromNode="T" fromField="cycleTime" toNode="I" toField="any"/>')
+    report = validate_semantic(xml)
+    assert report.count("route-undefined-prototype") == 1
+    assert "Typo" in report
+    assert "route-invalid-to-field" in report
+
+
+def test_route_proto_declaration_outside_scope_or_after_instance_is_unavailable():
+    body = (
+        '<ProtoInstance name="NavProto" DEF="I"/><TimeSensor DEF="T"/>'
+        '<ROUTE fromNode="I" fromField="isBound" toNode="T" toField="set_enabled"/>')
+    local = ('<ProtoDeclare name="Wrapper"><ProtoBody><Group>' + _NAV_PROTO
+             + '</Group></ProtoBody></ProtoDeclare>')
+    for scene in (local + body, body + _NAV_PROTO):
+        assert "route-undefined-prototype" in validate_semantic(_wrap(scene))
+
+
+def test_route_cannot_cross_prototype_def_boundaries():
+    xml = _wrap(
+        _NAV_PROTO + '<TimeSensor DEF="Outer"/>'
+        '<ProtoDeclare name="Wrapper"><ProtoBody>'
+        '<ProtoInstance name="NavProto" DEF="Inner"/>'
+        '<ROUTE fromNode="Inner" fromField="isBound" toNode="Outer" toField="enabled"/>'
+        '</ProtoBody></ProtoDeclare>'
+        '<ROUTE fromNode="Inner" fromField="isBound" toNode="Outer" toField="enabled"/>')
+    report = validate_semantic(xml)
+    assert "route-missing-to-node" in report
+    assert "route-missing-from-node" in report
+
+
+def test_route_instance_binds_before_later_nested_shadow_and_alias_works():
+    # Both ROUTEs follow the nested declaration. Only the second instance uses it.
+    xml = _wrap(
+        _NAV_PROTO + '<ProtoDeclare name="Wrapper"><ProtoBody><Group>'
+        '<ProtoInstance DEF="A" name="NavProto"/>'
+        + _NAV_PROTO.replace('name="type"', 'name="other"')
+        + '<ProtoInstance DEF="B" name="NavProto"/>'
+        '<Script DEF="S"><field name="inbox" type="MFString" accessType="inputOnly"/></Script>'
+        '<ROUTE fromNode="A" fromField="type_changed" toNode="S" toField="inbox"/>'
+        '<ROUTE fromNode="B" fromField="other_changed" toNode="S" toField="inbox"/>'
+        '</Group></ProtoBody></ProtoDeclare>')
+    assert "route-" not in validate_semantic(xml)
+
+
+def test_namespaced_route_checks_declared_proto_fields():
+    xml = _wrap(
+        _NAV_PROTO + '<ProtoInstance DEF="I" name="NavProto"/>'
+        '<TimeSensor DEF="T"/>'
+        '<ROUTE fromNode="I" fromField="typo" toNode="T" toField="enabled"/>')
+    xml = xml.replace('<X3D ', '<X3D xmlns="urn:example:x3d" ')
+    assert "route-invalid-from-field" in validate_semantic(xml)
+
+
+def test_route_requires_prior_endpoint_definitions():
+    xml = _wrap(
+        _NAV_PROTO + '<TimeSensor DEF="T"/>'
+        '<ROUTE fromNode="I" fromField="isBound" toNode="T" toField="enabled"/>'
+        '<ProtoInstance DEF="I" name="NavProto"/>')
+    assert "route-missing-from-node" in validate_semantic(xml)
+
+
 def test_route_to_truly_missing_script_field_still_flagged():
     xml = _wrap(
         '<TimeSensor DEF="T" cycleInterval="2"/>'

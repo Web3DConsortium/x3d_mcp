@@ -238,16 +238,11 @@ def _resolve_route_field(fields: dict, field_name: str, direction: str) -> dict 
     return None
 
 
-def _script_fields(el: etree._Element) -> dict:
-    """A Script's interface is user-declared via <field> children (name/type/
-    accessType), not in X3DUOM. Extract it so ROUTEs to/from Script fields validate."""
-    out: dict[str, dict] = {}
-    for child in el:
-        if _local_tag(child) == "field" and child.get("name"):
-            out[child.get("name")] = {"name": child.get("name"),
-                                      "type": child.get("type", ""),
-                                      "accessType": child.get("accessType", "")}
-    return out
+def _declared_fields(el: etree._Element) -> dict:
+    """Read field declarations shared by Script, ProtoInterface and ExternProtoDeclare."""
+    return {f.get("name"): {"name": f.get("name"), "type": f.get("type", ""),
+                            "accessType": f.get("accessType", "")}
+            for f in el if _local_tag(f) == "field" and f.get("name")}
 
 
 def _proto_scope(el: etree._Element):
@@ -255,80 +250,78 @@ def _proto_scope(el: etree._Element):
     return next((a for a in el.iterancestors() if _local_tag(a) == "ProtoBody"), None)
 
 
-def _proto_interfaces(scene: etree._Element) -> dict:
-    """{(scope, protoName): {field: info} | None} from ProtoDeclare/ExternProtoDeclare.
-    A ProtoInstance exposes exactly its declared interface, which X3DUOM cannot know.
+def _route_contexts(scene: etree._Element):
+    """Yield ROUTEs with prior DEFs from their own scope (ISO 19775-1 4.4.8.2).
 
-    ISO 19775-1 4.4.4: a prototype declared inside a ProtoBody is local to that body,
-    so declarations are keyed by scope (nearest enclosing ProtoBody, None = scene).
-    None as a value marks a known but unresolvable prototype: an ExternProtoDeclare
-    that declares no <field>s (its real interface lives in the external file)."""
-    out: dict[tuple, dict | None] = {}
-    for el in scene.iter():
-        tag, name = _local_tag(el), el.get("name")
-        if not name:
-            continue
-        if tag == "ProtoDeclare":
-            fields: dict[str, dict] = {}
-            for sub in el:
-                if _local_tag(sub) == "ProtoInterface":
-                    for f in sub:
-                        if _local_tag(f) == "field" and f.get("name"):
-                            fields[f.get("name")] = {"name": f.get("name"),
-                                "type": f.get("type", ""), "accessType": f.get("accessType", "")}
-            out[(_proto_scope(el), name)] = fields
-        elif tag == "ExternProtoDeclare":
-            ext = {f.get("name"): {"name": f.get("name"), "type": f.get("type", ""),
-                                   "accessType": f.get("accessType", "")}
-                   for f in el if _local_tag(f) == "field" and f.get("name")}
-            out[(_proto_scope(el), name)] = ext or None
-    return out
+    Prototype *types* can be inherited from outer scopes. Bind them when an
+    instance occurs, after the declaration closes, so a later local declaration
+    cannot change an earlier instance's interface (4.4.4.4).
+    """
+    declarations: dict[str, dict] = {}
+    definitions: dict = {}
+    for event, el in etree.iterwalk(scene, events=("start", "end")):
+        tag = _local_tag(el)
+        if event == "end":
+            if tag in ("ProtoDeclare", "ExternProtoDeclare") and el.get("name"):
+                declarations.setdefault(el.get("name"), {})[_proto_scope(el)] = el
+        elif tag == "ROUTE":
+            yield el, definitions.get(_proto_scope(el), {})
+        elif el.get("DEF"):
+            name = el.get("name") if tag == "ProtoInstance" else tag
+            candidates = declarations.get(name, {})
+            declaration = candidates.get(None)
+            if candidates:
+                for parent in el.iterancestors():
+                    if parent in candidates:
+                        declaration = candidates[parent]
+                        break
+            definitions.setdefault(_proto_scope(el), {})[el.get("DEF")] = (el, tag, declaration)
 
 
-def _lookup_proto(el: etree._Element, name: str, protos: dict) -> dict | None:
-    """The interface visible to ProtoInstance `el` named `name`: innermost enclosing
-    ProtoBody first, then outward to scene scope. None when unknown or unresolvable."""
-    scopes = [a for a in el.iterancestors() if _local_tag(a) == "ProtoBody"] + [None]
-    for scope in scopes:
-        if (scope, name) in protos:
-            return protos[(scope, name)]
-    return None
+def _endpoint_fields(el, tag, declaration, nodes, diagnostics) -> dict | None:
+    """Resolve an endpoint, distinguishing an unknown prototype from an opaque extern."""
+    if tag == "ProtoInstance" and declaration is None:
+        diagnostics.append(Diagnostic(
+            level="error", check="route-undefined-prototype",
+            message=f"ProtoInstance DEF='{el.get('DEF')}' names '{el.get('name', '')}' "
+                    "without a preceding prototype declaration in scope.",
+        ))
+        return None
 
+    interface = {}
+    if declaration is not None:
+        if _local_tag(declaration) == "ExternProtoDeclare":
+            interface = _declared_fields(declaration)
+            if not interface:
+                return None  # no local interface, never fetch the external file
+        else:
+            for child in declaration:
+                if _local_tag(child) == "ProtoInterface":
+                    interface = _declared_fields(child)
+                    break
+        if tag == "ProtoInstance":
+            return interface
 
-def _endpoint_fields(el: etree._Element, tag: str, nodes: dict, protos: dict) -> dict | None:
-    """Resolve a ROUTE endpoint's fields, honoring the DYNAMIC interfaces X3DUOM
-    misses: a Script's declared <field>s and a ProtoInstance's interface.
-
-    Returns None when the endpoint's interface cannot be known; the caller then
-    skips the field/access/type checks for that endpoint rather than guess."""
-    if tag == "ProtoInstance":
-        # ISO 19776-1: a <ProtoInstance>'s node type is its name attribute, not
-        # the XML tag, and (ISO 19775-1 4.4.4.3) it exposes the fields its
-        # prototype interface declares.
-        iface = _lookup_proto(el, el.get("name", ""), protos)
-        return dict(iface) if iface is not None else None
     fields = {f["name"]: f for f in nodes.get(tag, {}).get("fields", [])}
     if tag == "Script":
-        fields.update(_script_fields(el))     # declared fields augment the built-ins
-    elif protos.get((None, tag)):
-        # Element named after the prototype (ClassicVRML-style instance).
-        fields = {**protos[(None, tag)], **fields}
-    return fields
+        fields.update(_declared_fields(el))
+    # Retain support for instances written using their prototype name as a tag.
+    return {**interface, **fields} if interface else fields
 
 
 def _check_route_validity(scene: etree._Element) -> list[Diagnostic]:
+    if next(scene.iter("{*}ROUTE"), None) is None:
+        return []
     diagnostics: list[Diagnostic] = []
-    uom = get_x3duom()
-    nodes = uom.get_concrete_nodes()
-    proto_ifaces = _proto_interfaces(scene)
+    nodes = get_x3duom().get_concrete_nodes()
+    resolved: dict = {}
 
-    def_map: dict[str, tuple[etree._Element, str]] = {}
-    for el in scene.iter():
-        def_name = el.get("DEF")
-        if def_name:
-            def_map[def_name] = (el, _local_tag(el))
+    def fields_for_endpoint(el, tag, declaration):
+        if el not in resolved:
+            resolved[el] = _endpoint_fields(el, tag, declaration, nodes, diagnostics)
+        return resolved[el]
 
-    for route in scene.iter("ROUTE"):
+    for route, def_map in _route_contexts(scene):
         from_node = route.get("fromNode", "")
         from_field = route.get("fromField", "")
         to_node = route.get("toNode", "")
@@ -354,11 +347,9 @@ def _check_route_validity(scene: etree._Element) -> list[Diagnostic]:
             ))
             continue
 
-        from_el, from_type = def_map[from_node]
-        to_el, to_type = def_map[to_node]
-
-        from_fields = _endpoint_fields(from_el, from_type, nodes, proto_ifaces)
-        to_fields = _endpoint_fields(to_el, to_type, nodes, proto_ifaces)
+        from_type, to_type = def_map[from_node][1], def_map[to_node][1]
+        from_fields = fields_for_endpoint(*def_map[from_node])
+        to_fields = fields_for_endpoint(*def_map[to_node])
         # An endpoint whose prototype interface is unresolvable (None) is skipped,
         # never guessed; the other, known endpoint is still checked. Only the
         # field-type comparison needs both sides.
@@ -710,19 +701,13 @@ _IFS_SPEC_URL = (
 _COORDINATE_TAGS = {"Coordinate", "CoordinateDouble", "GeoCoordinate"}
 
 
-def _mesh_scope(el):
-    """DEF names inside a prototype body are local to that body."""
-    return next((parent for parent in el.iterancestors()
-                 if _local_tag(parent) == "ProtoBody"), None)
-
-
 def _dynamic_field(el, field, routes):
     """An IS binding can replace a literal. ROUTEs can populate empty arrays."""
     for binding in el.findall("{*}IS/{*}connect"):
         if binding.get("nodeField") in (field, "set_" + field):
             return True
     return (not (el.get(field) or "").strip() and el.get("DEF") is not None
-            and (_mesh_scope(el), el.get("DEF"), field) in routes)
+            and (_proto_scope(el), el.get("DEF"), field) in routes)
 
 
 def _point_count(mesh, definitions, routes):
@@ -736,7 +721,7 @@ def _point_count(mesh, definitions, routes):
             return None
         return 0
     if coord.get("USE"):
-        coord = definitions.get((_mesh_scope(coord), coord.get("USE")))
+        coord = definitions.get((_proto_scope(coord), coord.get("USE")))
         if coord is None:
             return None  # the DEF/USE checker handles unresolved names
     if _dynamic_field(coord, "point", routes):
@@ -786,9 +771,9 @@ def _check_coordindex_health(scene: etree._Element) -> list[Diagnostic]:
     for el in scene.iter():
         tag = _local_tag(el)
         if tag in _COORDINATE_TAGS and el.get("DEF"):
-            definitions[_mesh_scope(el), el.get("DEF")] = el
+            definitions[_proto_scope(el), el.get("DEF")] = el
         elif tag == "ROUTE":
-            routes.add((_mesh_scope(el), el.get("toNode"),
+            routes.add((_proto_scope(el), el.get("toNode"),
                         el.get("toField", "").removeprefix("set_")))
 
     for el in scene.iter("{*}IndexedFaceSet"):
