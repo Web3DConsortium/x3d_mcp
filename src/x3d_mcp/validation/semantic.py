@@ -649,11 +649,13 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
             continue
         for attr in ("DEF", "USE", "name"):
             value = el.get(attr)
+            if not value:
+                continue
             # DEF/USE are always ID/IDREF; 'name' typing depends on the element.
             # The typing is part of the key, so a value first seen on a free-text
             # CADPart name is still checked when it reappears on an HAnimJoint.
             typing = _name_typing(tag) if attr == "name" else "nmtoken"
-            if not value or (attr, value, typing) in seen:
+            if (attr, value, typing) in seen:
                 continue
             seen.add((attr, value, typing))
             problems = []
@@ -686,11 +688,13 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
                     def_name=value if attr in ("DEF", "USE") else "",
                 ))
             elif value[0].isdigit():
+                # XML 1.0 §2.3 allows a leading digit in NMTOKEN, unlike ID/IDREF.
+                reason = ("which can break generated identifiers" if attr == "name"
+                          else "which is illegal for XML IDs and references")
                 diagnostics.append(Diagnostic(
-                    level=id_level,
+                    level="warning" if attr == "name" else "error",
                     check="naming-convention",
-                    message=f"{attr}='{value}' on {tag} starts with a digit, "
-                            f"which is illegal for XML names.",
+                    message=f"{attr}='{value}' on {tag} starts with a digit, {reason}.",
                     node_tag=tag,
                     def_name=value if attr in ("DEF", "USE") else "",
                 ))

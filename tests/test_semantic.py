@@ -378,6 +378,26 @@ def test_cad_and_metadata_names_may_contain_spaces():
     assert "starts with a digit" not in report
 
 
+def test_digit_leading_nmtoken_is_a_portability_warning():
+    # XML 1.0 section 2.3 permits a digit at the start of an Nmtoken.
+    from x3d_mcp.validation.validate import validate_xml
+
+    xml = _wrap('<HAnimHumanoid name="1person"/>'
+                '<ProtoDeclare name="2parts"><ProtoBody><Group/></ProtoBody></ProtoDeclare>',
+                profile="Full")
+    assert validate_xml(xml)["valid"]
+    report = validate_semantic(xml)
+    assert not _naming_errors(report)
+    assert report.count("starts with a digit") == 2
+
+
+def test_digit_leading_ids_and_references_remain_errors():
+    report = validate_semantic(_wrap('<Group DEF="1A"/><Group USE="1A"/>'))
+    errors = _naming_errors(report)
+    assert len(errors) == 2
+    assert all("starts with a digit" in line for line in errors)
+
+
 def test_nmtoken_names_still_reject_spaces():
     report = validate_semantic(_wrap(
         '<HAnimHumanoid name="my humanoid" containerField="children"/>'
