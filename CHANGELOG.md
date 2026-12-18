@@ -2,6 +2,7 @@
 
 ## 0.1.0 (unreleased)
 
+- Added semantic hints for MultiTexture and TextureCoordinateGenerator values that X3D 4.1 renamed with underscores. Each hint names the spelling for the scene's declared version.
 ### Authoring
 
 - Added offline search of the Web3D Example Archives, per-scene MCP resources and a versioned research dataset with metadata, encoding links, validation checks and grouped splits.

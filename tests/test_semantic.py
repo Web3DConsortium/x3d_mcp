@@ -659,3 +659,41 @@ def test_name_on_element_without_declared_name_field_is_only_warned():
     report = validate_semantic(_wrap('<Transform name="a b"><Shape/></Transform>'))
     assert _naming_errors(report) == []
     assert "contains whitespace" in report
+
+
+# ---- Enumeration values renamed in X3D 4.1 ----
+
+_TEXTURED = ("<Viewpoint description='v'/><Shape><Appearance><MultiTexture {mt}>"
+             "<ImageTexture url='\"a.png\"'/></MultiTexture></Appearance>"
+             "<IndexedFaceSet coordIndex='0 1 2 -1'><Coordinate point='0 0 0 1 0 0 0 1 0'/>"
+             "<TextureCoordinateGenerator mode='{mode}'/></IndexedFaceSet></Shape>")
+
+
+def _versioned(body: str, version: str) -> str:
+    return _wrap(body).replace('version="4.1"', f'version="{version}"')
+
+
+def test_old_spellings_in_41_scene_get_warnings_with_new_spelling():
+    report = validate_semantic(_wrap(_TEXTURED.format(
+        mt="mode='\"MODULATE2X\" \"SELECTARG1\"' function='\"ALPHAREPLICATE\"'", mode="SPHERE-REFLECT")))
+    assert report.count("[renamed-enum-value]") == 4
+    for old, new in [("MODULATE2X", "MODULATE_2X"), ("SELECTARG1", "SELECT_ARG1"),
+                     ("ALPHAREPLICATE", "ALPHA_REPLICATE"), ("SPHERE-REFLECT", "SPHERE_REFLECT")]:
+        assert f"'{old}' is the X3D 3.0-4.0 spelling. X3D 4.1 renames it '{new}'." in report
+    assert "## Warnings" in report
+
+
+def test_old_spellings_in_40_scene_are_info_with_migration_hint():
+    report = validate_semantic(_versioned(_TEXTURED.format(mt="mode='\"MODULATE\"'", mode="COORD-EYE"), "4.0"))
+    assert "'COORD-EYE' is correct for X3D 4.0, but X3D 4.1 renames it 'COORD_EYE'" in report
+    assert "## Warnings" not in report or "renamed-enum-value" not in report.split("## Info")[0]
+
+
+def test_new_spelling_in_33_scene_warns():
+    report = validate_semantic(_versioned(_TEXTURED.format(mt="mode='\"ADD_SIGNED\"'", mode="SPHERE"), "3.3"))
+    assert "'ADD_SIGNED' is the X3D 4.1 spelling. X3D 3.3 uses 'ADDSIGNED'." in report
+
+
+def test_current_spellings_need_no_hint():
+    report = validate_semantic(_wrap(_TEXTURED.format(mt="mode='\"MODULATE_2X\"'", mode="CAMERA_SPACE_NORMAL")))
+    assert "renamed-enum-value" not in report

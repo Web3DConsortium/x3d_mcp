@@ -895,6 +895,85 @@ def _check_missing_viewpoint(scene: etree._Element) -> list[Diagnostic]:
     )]
 
 
+# X3D 4.1 added underscores to these enumeration values. Its XSD notes "previously no
+# underscores in X3D 3.0-4.0". Each table maps the X3D 3.0-4.0 spelling to the 4.1 one.
+_RENAMED_VALUES = {
+    ("TextureCoordinateGenerator", "mode", "SFString"): {
+        "CAMERASPACENORMAL": "CAMERA_SPACE_NORMAL",
+        "CAMERASPACEPOSITION": "CAMERA_SPACE_POSITION",
+        "CAMERASPACEREFLECTIONVECTOR": "CAMERA_SPACE_REFLECTION_VECTOR",
+        "SPHERE-LOCAL": "SPHERE_LOCAL",
+        "COORD-EYE": "COORD_EYE",
+        "NOISE-EYE": "NOISE_EYE",
+        "SPHERE-REFLECT": "SPHERE_REFLECT",
+        "SPHERE-REFLECT-LOCAL": "SPHERE_REFLECT_LOCAL",
+    },
+    ("MultiTexture", "mode", "MFString"): {
+        "ADDSIGNED": "ADD_SIGNED",
+        "ADDSIGNED2X": "ADD_SIGNED_2X",
+        "ADDSMOOTH": "ADD_SMOOTH",
+        "BLENDCURRENTALPHA": "BLEND_CURRENT_ALPHA",
+        "BLENDDIFFUSEALPHA": "BLEND_DIFFUSE_ALPHA",
+        "BLENDFACTORALPHA": "BLEND_FACTOR_ALPHA",
+        "BLENDTEXTUREALPHA": "BLEND_TEXTURE_ALPHA",
+        "DOTPRODUCT3": "DOT_PRODUCT_3",
+        "MODULATE2X": "MODULATE_2X",
+        "MODULATE4X": "MODULATE_4X",
+        "MODULATEALPHA_ADDCOLOR": "MODULATE_ALPHA_ADD_COLOR",
+        "MODULATEINVALPHA_ADDCOLOR": "MODULATE_INV_ALPHA_ADD_COLOR",
+        "MODULATEINVCOLOR_ADDALPHA": "MODULATE_INV_COLOR_ADD_ALPHA",
+        "SELECTARG1": "SELECT_ARG1",
+        "SELECTARG2": "SELECT_ARG2",
+    },
+    ("MultiTexture", "function", "MFString"): {"ALPHAREPLICATE": "ALPHA_REPLICATE"},
+}
+
+
+def _scene_version(scene: etree._Element) -> tuple[int, int] | None:
+    """Return the version declared on the enclosing X3D element, if any."""
+    parent = scene.getparent()
+    if parent is None or _local_tag(parent) != "X3D":
+        return None
+    match = re.fullmatch(r"\s*(\d+)\.(\d+)\s*", parent.get("version", ""))
+    return (int(match[1]), int(match[2])) if match else None
+
+
+def _check_renamed_values(scene: etree._Element) -> list[Diagnostic]:
+    """Hint at enumeration values that X3D 4.1 renamed, in either direction."""
+    version = _scene_version(scene)
+    legacy = version is not None and version < (4, 1)
+    named = f"X3D {version[0]}.{version[1]}" if version else ""
+    diagnostics: list[Diagnostic] = []
+    for (tag, field, kind), renamed in _RENAMED_VALUES.items():
+        previous = {new: old for old, new in renamed.items()}
+        for el in scene.iter(tag):
+            raw = el.get(field)
+            if raw is None:
+                continue
+            values = decode_field(raw, kind) if kind == "MFString" else [raw.strip()]
+            for value in values:
+                where = f"{tag} {field} '{value}'"
+                if value in renamed and legacy:
+                    level, message = "info", (
+                        f"{where} is correct for {named}, but X3D 4.1 renames it "
+                        f"'{renamed[value]}'. validate_x3d uses the X3D 4.1 schema, so it reports "
+                        f"the old spelling. Use '{renamed[value]}' when you move the scene to 4.1.")
+                elif value in renamed:
+                    level, message = "warning", (
+                        f"{where} is the X3D 3.0-4.0 spelling. X3D 4.1 renames it "
+                        f"'{renamed[value]}'.")
+                elif value in previous and legacy:
+                    level, message = "warning", (
+                        f"{where} is the X3D 4.1 spelling. {named} uses '{previous[value]}'. "
+                        f"Use that spelling or declare version 4.1.")
+                else:
+                    continue
+                diagnostics.append(Diagnostic(
+                    level=level, check="renamed-enum-value", message=message,
+                    node_tag=tag, def_name=el.get("DEF", "")))
+    return diagnostics
+
+
 _ALL_CHECKS = [
     _check_duplicate_defs,
     _check_def_use_consistency,
@@ -907,6 +986,7 @@ _ALL_CHECKS = [
     _check_interpolator_keys,
     _check_coordindex_health,
     _check_url_portability,
+    _check_renamed_values,
     _check_missing_viewpoint,
 ]
 

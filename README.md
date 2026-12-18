@@ -194,7 +194,7 @@ The checks depend on the path into the server. The four levels below match the [
 
 Call both XML validators on a document, or `validate_current_scene` to run both on a granular scene. Supplying XML directly bypasses the X3D constructors. The semantic report separates errors, warnings and information. Check the preview too, since a valid scene can be poorly lit or out of frame.
 
-Semantic checks also cover Shape completeness, empty groups, DEF/USE order, `containerField` placement, Script and prototype interfaces, interpolator keys, naming, malformed HTTP URLs, URL fallback order and viewpoints. They build on [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp) by Nikhil Narra and Nicholas Polys of Virginia Tech and the Web3D Consortium.
+Semantic checks also cover Shape completeness, empty groups, DEF/USE order, `containerField` placement, Script and prototype interfaces, interpolator keys, naming, malformed HTTP URLs, URL fallback order, enumeration values renamed in X3D 4.1 and viewpoints. They build on [niknarra/x3d-mcp](https://github.com/niknarra/x3d-mcp) by Nikhil Narra and Nicholas Polys of Virginia Tech and the Web3D Consortium.
 
 ### JSON Conversion
 
