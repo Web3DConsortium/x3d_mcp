@@ -34,7 +34,7 @@ For mcp protocol background, see the
 
 ## Quickstart
 
-TODO:  provide incantations for someone to quickly get up and running with Claude or another LLM.
+TODO:  provide incantations for someone to quickly get up and running with Claude or another LLM.  See [#issue 47](https://github.com/Web3DConsortium/x3d_mcp/issues/47)
 
 ## Detailed start
 Use Python 3.12 or later, Git and [uv](https://docs.astral.sh/uv). From a terminal, clone the repository and run the server.
