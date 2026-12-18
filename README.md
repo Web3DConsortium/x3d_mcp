@@ -2,7 +2,7 @@
 
 Build, check, animate and preview [X3D scenes](https://www.web3d.org/x3d/what-x3d) from a [Model Context Protocol (MCP)](https://en.wikipedia.org/wiki/Model_Context_Protocol) client. The server exposes **38 tools**, **four guided prompts**, **two ontologies** and a **searchable Example Archives index**. It runs locally over stdio or serves clients over Streamable HTTP.
 
-[Quickstart](#quickstart) · [Client configuration](#client-configuration) · [Validation](#validation-pipeline) · [Tools](#mcp-tools) · [Tests](#testing-and-evaluation) · [Self-hosting](DEPLOYMENT.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
+[Quickstart](#quickstart) · [Detailed start](#detailed-start) · [Client configuration](#client-configuration) · [Validation](#validation-pipeline) · [Tools](#mcp-tools) · [Tests](#testing-and-evaluation) · [Self-hosting](DEPLOYMENT.md) · [Roadmap](docs/roadmap.md) · [Changelog](CHANGELOG.md)
 
 ## Overview
 
@@ -34,6 +34,9 @@ For mcp protocol background, see the
 
 ## Quickstart
 
+TODO:  provide incantations for someone to quickly get up and running with Claude or another LLM.
+
+## Detailed start
 Use Python 3.12 or later, Git and [uv](https://docs.astral.sh/uv). From a terminal, clone the repository and run the server.
 
 ```bash
