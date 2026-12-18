@@ -228,6 +228,93 @@ def test_route_to_protoinstance_interface_field_is_valid():
     assert "route-invalid-to-field" not in report   # 'set_time' is in the interface
 
 
+_NAV_PROTO = (
+    '<ProtoDeclare name="NavProto"><ProtoInterface>'
+    '<field accessType="outputOnly" name="isBound" type="SFBool"/>'
+    '<field accessType="inputOutput" name="type" type="MFString" value=\'"EXAMINE"\'/>'
+    '</ProtoInterface><ProtoBody><NavigationInfo/></ProtoBody></ProtoDeclare>'
+)
+
+
+def test_route_from_xml_protoinstance_field_is_valid():
+    # The XML encoding writes an instance as <ProtoInstance name="...">, so the
+    # interface must be found by the name attribute, not the element tag.
+    # Reduced from NIST BindableNodes/NavigationInfo/default_binding_proto.x3d.
+    xml = _wrap(
+        _NAV_PROTO
+        + '<ProtoInstance DEF="NAV1" name="NavProto"/>'
+        '<Script DEF="S"><field name="printType1" type="SFBool" accessType="inputOnly"/></Script>'
+        '<ROUTE fromNode="NAV1" fromField="isBound" toNode="S" toField="printType1"/>')
+    report = validate_semantic(xml)
+    assert "route-invalid-from-field" not in report
+    assert "route-type-mismatch" not in report
+
+
+def test_route_to_xml_protoinstance_inputoutput_alias_is_valid():
+    xml = _wrap(
+        _NAV_PROTO
+        + '<ProtoInstance DEF="NAV1" name="NavProto"/>'
+        '<Script DEF="S"><field name="out" type="MFString" accessType="outputOnly"/></Script>'
+        '<ROUTE fromNode="S" fromField="out" toNode="NAV1" toField="set_type"/>')
+    report = validate_semantic(xml)
+    assert "route-invalid-to-field" not in report
+
+
+def test_route_to_missing_xml_protoinstance_field_still_flagged():
+    xml = _wrap(
+        _NAV_PROTO
+        + '<ProtoInstance DEF="NAV1" name="NavProto"/>'
+        '<Script DEF="S"><field name="printType1" type="SFBool" accessType="inputOnly"/></Script>'
+        '<ROUTE fromNode="NAV1" fromField="isBoundTypo" toNode="S" toField="printType1"/>')
+    report = validate_semantic(xml)
+    assert "route-invalid-from-field" in report
+
+
+def test_route_xml_protoinstance_type_and_access_still_checked():
+    xml = _wrap(
+        _NAV_PROTO
+        + '<ProtoInstance DEF="NAV1" name="NavProto"/>'
+        '<Script DEF="S"><field name="t" type="SFTime" accessType="inputOnly"/></Script>'
+        '<ROUTE fromNode="NAV1" fromField="isBound" toNode="S" toField="t"/>'
+        '<TimeSensor DEF="T"/>'
+        '<ROUTE fromNode="T" fromField="isActive" toNode="NAV1" toField="isBound"/>')
+    report = validate_semantic(xml)
+    assert "route-type-mismatch" in report       # SFBool -> SFTime
+    assert "route-wrong-access-type" in report   # outputOnly isBound as destination
+
+
+def test_route_unresolvable_extern_proto_skips_only_that_side():
+    # An ExternProtoDeclare with no declared fields cannot be resolved here, so
+    # its side is not guessed at -- but the known side is still checked.
+    xml = _wrap(
+        '<ExternProtoDeclare name="Far" url=\'"far.x3d#Far"\'/>'
+        '<ProtoInstance DEF="F" name="Far"/>'
+        '<TimeSensor DEF="T"/>'
+        '<ROUTE fromNode="T" fromField="cycleTime" toNode="F" toField="anything"/>'
+        '<ROUTE fromNode="T" fromField="noSuchField" toNode="F" toField="anything"/>')
+    report = validate_semantic(xml)
+    assert "route-invalid-to-field" not in report
+    assert "fromField='noSuchField'" in report
+
+
+def test_route_nested_proto_scope_is_respected():
+    # A prototype declared inside a ProtoBody is local to it (ISO 19775-1 4.4.4);
+    # a same-named nested declaration must not replace the scene-level one.
+    xml = _wrap(
+        '<ProtoDeclare name="A"><ProtoInterface>'
+        '<field name="go" type="SFTime" accessType="inputOnly"/></ProtoInterface>'
+        '<ProtoBody><Group>'
+        '<ProtoDeclare name="A"><ProtoInterface>'
+        '<field name="other" type="SFBool" accessType="inputOnly"/></ProtoInterface>'
+        '<ProtoBody><Group/></ProtoBody></ProtoDeclare>'
+        '</Group></ProtoBody></ProtoDeclare>'
+        '<ProtoInstance DEF="I" name="A"/>'
+        '<TimeSensor DEF="T"/>'
+        '<ROUTE fromNode="T" fromField="cycleTime" toNode="I" toField="go"/>')
+    report = validate_semantic(xml)
+    assert "route-invalid-to-field" not in report
+
+
 def test_route_to_truly_missing_script_field_still_flagged():
     xml = _wrap(
         '<TimeSensor DEF="T" cycleInterval="2"/>'
