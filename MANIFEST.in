@@ -1,5 +1,5 @@
 include LICENSE README.md PYPI.md CHANGELOG.md DEPLOYMENT.md server.json
-include ci/*.py ci/minimum.txt
+include ci/*.py ci/minimum.txt ci/web3d_sources.json
 include docs/archive-build.md docs/example-archives.md
 recursive-include dataset *.py
 recursive-include evaluation *.py

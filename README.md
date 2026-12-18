@@ -221,11 +221,13 @@ The wheel installs the server under `x3d_mcp`. The dataset, evaluation and test 
 | [`tools/`](src/x3d_mcp/tools) | Workflow and granular authoring, XML editing, animation, validation, queries, rendering and prompts |
 | [`x3d_utils/`](src/x3d_mcp/x3d_utils) | Scene graph, typed encoding, input handling, X3DUOM, tooltips and ontology loading |
 | [`validation/`](src/x3d_mcp/validation) | XML and JSON validation, semantic diagnostics and `containerField` repair |
-| [`validation/schemas/`](src/x3d_mcp/validation/schemas) | Bundled schemas, DTDs, object models, tooltip profile and Turtle ontology |
+| [`validation/schemas/`](src/x3d_mcp/validation/schemas) | Bundled schemas, DTDs, object models, tooltip profile, JSON schema and Turtle ontologies |
 | [`data/`](src/x3d_mcp/data) | Compressed archive metadata, source fingerprints and exclusions |
-| [`tests/`](tests) and [`ci/`](ci) | Regression tests, dependency constraints and installed-wheel checks |
+| [`tests/`](tests) and [`ci/`](ci) | Regression tests, dependency constraints, installed-wheel checks and Web3D source pins |
 | [`evaluation/`](evaluation) | Validation coverage, ontology comparisons and mesh scans |
 | [`dataset/`](dataset) | Command-line utilities for preparing training data |
+
+The bundled schemas, DTDs, X3DUOM, tooltip profile, JSON schema and ontologies are copies of the files published at [web3d.org](https://www.web3d.org/specifications/), which are authoritative. The XML Signature schema that the X3D schemas import comes from the W3C. [`ci/web3d_sources.json`](ci/web3d_sources.json) records each file's source and SHA-256, and the test suite checks the bundled bytes against it. Builds and tests never download these files. A [weekly workflow](.github/workflows/web3d-sources.yml) compares the copies with web3d.org and opens a pull request with test results when anything changes. See [updating bundled Web3D files](CONTRIBUTING.md#updating-bundled-web3d-files).
 
 ## MCP Tools
 

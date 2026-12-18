@@ -24,6 +24,22 @@ For local development, see [testing and evaluation](README.md#testing-and-evalua
 
 For semantic checks, include both valid and invalid scenes. Document the coverage gap in the [ablation matrix](evaluation/ablation_matrix.py) and review affected [archive examples](docs/roadmap.md#archive-results) before promoting a warning to an error.
 
+## Updating bundled Web3D files
+
+The files in [`src/x3d_mcp/validation/schemas/`](src/x3d_mcp/validation/schemas) are copies of files published at web3d.org, plus the W3C XML Signature schema. The published files are authoritative, so do not edit the copies. [`ci/web3d_sources.json`](ci/web3d_sources.json) records each file's URL, SHA-256 and upstream Last-Modified date. The default suite fails if a bundled file differs from its recorded digest or a new file has no entry. List a file without an upstream copy under `local_only` with a reason.
+
+Compare the copies with the published files, then replace the changed ones and their manifest entries:
+
+```bash
+python -I ci/check_web3d_sources.py
+python -I ci/check_web3d_sources.py --update
+uv run --extra dev python -m pytest -q
+```
+
+`--summary PATH` also writes a Markdown summary for the pull request. An entry's optional `pins` list names SHA-256 string constants to rewrite with the file, for example `[{"file": "src/x3d_mcp/validation/tidy.py", "name": "STYLESHEET_SHA256"}]`. Fix tests that change because of new specification content. Report suspected upstream errors to the Web3D Consortium rather than patching the copies.
+
+The [Web3D sources workflow](.github/workflows/web3d-sources.yml) runs these steps every Monday and opens or updates a pull request from `update/web3d-sources` with the summary and test results. It needs **Allow GitHub Actions to create and approve pull requests** under Settings > Actions > General. A pull request opened with `GITHUB_TOKEN` does not trigger the Test workflow, so run that workflow on the branch or push a commit before merging.
+
 ## Commit messages
 
 - Sentence-case subject, no conventional-commit prefix (`feat:`, `fix:` etc.). Match the existing log style.

@@ -14,6 +14,7 @@
 
 - Resolve ROUTEs in prototype scope and distinguish free-text names from XML tokens. Refreshed the Example Archives validation results for 2026.12.18.
 - Report color-list diagnostics when libxml2 cannot complete schema validation. Partial checks never return a passing result.
+- Pinned the bundled schemas, DTDs, X3DUOM, tooltip profile, JSON schema and ontologies to SHA-256 digests of the web3d.org copies. A weekly workflow proposes updates with test results.
 
 ### Installation and deployment
 
