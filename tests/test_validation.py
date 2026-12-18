@@ -238,3 +238,51 @@ def test_schema_that_cannot_run_is_a_failure(monkeypatch):
     result = v.validate_xml(_color_interpolator(colors))
     assert result["valid"] is False
     assert "could not run" in result["errors"][0]
+
+
+def test_retry_checks_nested_color_and_preserves_matrix_tuples():
+    # Color is legal under PointSet, but cannot be probed as a child of Scene.
+    # The 9-number matrices are legal and must not be split into 12-number pieces.
+    matrices = "1 0 0 0 1 0 0 0 1 " * 5
+    colors = "0.5 0.5 0.5 " * 40 + "0.9 0.9 7.8e-5"
+    xml = (
+        '<X3D profile="Full" version="4.1"><Scene>'
+        f'<Shape><PointSet><Color color="{colors}"/></PointSet></Shape>'
+        '<Shape><IndexedFaceSet>'
+        f'<Matrix3VertexAttribute name="matrix" value="{matrices}"/>'
+        '</IndexedFaceSet></Shape></Scene></X3D>'
+    )
+    assert validate_xml(xml.replace("7.8e-5", "0.000078"))["valid"] is True
+    result = validate_xml(xml)
+    assert result["valid"] is False
+    assert any("color" in e and "7.8e-5" in e for e in result["errors"])
+    assert not any("Matrix3VertexAttribute" in e for e in result["errors"])
+
+
+def test_successful_pieces_cannot_certify_the_original_document(monkeypatch):
+    from x3d_mcp.validation import validate as v
+
+    class FailsOnWholeDocument:
+        error_log = []
+        calls = 0
+
+        def validate(self, doc):
+            self.calls += 1
+            node = doc.find(".//ColorInterpolator")
+            if node is not None and len(node.get("keyValue", "").split()) > 36:
+                raise v.etree.XMLSchemaValidateError("Internal error in XML Schema validation.")
+            return True
+
+    schema = FailsOnWholeDocument()
+    monkeypatch.setattr(v, "_get_schema", lambda: schema)
+    xml = _color_interpolator(["0.5 0.5 0.5"] * 40)
+    result = v.validate_xml(xml)
+    assert result["valid"] is False
+    assert "could not run" in result["errors"][0]
+
+    schema.calls = 0
+    monkeypatch.setattr(v, "_MAX_PROBES", 2)
+    result = v.validate_xml(xml)
+    assert result["valid"] is False
+    assert schema.calls == 4  # original, two pieces and the shortened document
+    assert any("Stopped after 2 pieces" in note for note in result["notes"])

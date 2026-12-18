@@ -45,10 +45,9 @@ def _strip_xsi(root: etree._Element) -> None:
 def validate_xml(xml_string: str) -> dict:
     """Validate X3D XML content against the XSD schema.
 
-    Returns {"valid": bool, "errors": list[str]}.
+    Return valid and errors, with optional notes for diagnostic retries.
+    Only a complete validation of the original document can return valid=True.
     """
-    errors = []
-
     # Step 1: Parse XML (well-formedness)
     try:
         doc = etree.fromstring(xml_string.encode("utf-8"))
@@ -74,10 +73,17 @@ def _xsd_check(schema: etree.XMLSchema, doc: etree._Element) -> tuple[bool, list
     return valid, errors
 
 
-# Values per piece when a long numeric list is checked in pieces. A multiple of
-# 2, 3 and 4 keeps SFVec2f, SFVec3f/SFColor and SFRotation/SFColorRGBA tuples
-# whole, and stays below the list length at which libxml2 fails.
-_LIST_PIECE = 12
+# Only MFColor / MFColorRGBA fields in the bundled XSD. Arbitrary numeric
+# attributes can contain e.g. 9- or 16-value matrices or an image header.
+_COLOR_FIELDS = {
+    "Color": ("color",),
+    "ColorRGBA": ("color",),
+    "ColorInterpolator": ("keyValue",),
+    "Background": ("groundColor", "skyColor"),
+    "TextureBackground": ("groundColor", "skyColor"),
+}
+_LIST_PIECE = 12  # Whole RGB triples and RGBA quadruples.
+_MAX_PROBES = 1024  # Bound the extra XSD calls across the entire document.
 _LONG_LIST = 3 * _LIST_PIECE
 _NUMBER_TOKEN = re.compile(r"[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?,?")
 
@@ -91,19 +97,17 @@ def _validate_long_lists_in_pieces(schema, doc, exc) -> dict:
     a mantissa above 1, such as 7.89723e-005; when one follows about 15 colors
     in an MFColor list, libxml2 fails (NIST ColorInterpolator/keys1000.x3d).
 
-    Each long numeric value is therefore checked in pieces of whole tuples, in
-    a small probe document per piece, keeping only errors about that attribute.
-    The rest of the document is checked with each long value cut to its first
-    piece. If libxml2 still fails, the result says so instead of raising.
+    Check long color fields in pieces, then check the original structure with
+    those fields shortened. This can recover useful diagnostics, but only a
+    successful check of the original document can certify it as valid.
     """
     could_not_run = {"valid": False, "errors": [
         f"Schema validation could not run: libxml2 raised '{exc}'. "
         "The document was not checked against the XSD."]}
     long_values = []
     for el in doc.iter():
-        if not isinstance(el.tag, str):
-            continue
-        for name, value in el.attrib.items():
+        for name in _COLOR_FIELDS.get(el.tag, ()):
+            value = el.get(name, "")
             tokens = value.split()
             if len(tokens) > _LONG_LIST and all(_NUMBER_TOKEN.fullmatch(t) for t in tokens):
                 long_values.append((el, name, value, tokens))
@@ -111,13 +115,22 @@ def _validate_long_lists_in_pieces(schema, doc, exc) -> dict:
         return could_not_run
 
     errors: list[str] = []
+    remaining = _MAX_PROBES
+    limited = False
     try:
         for el, name, _, tokens in long_values:
+            if limited:
+                break
+            # These are global XSD elements. Probing Color directly under Scene
+            # would skip its attributes because the parent is illegal there.
+            probe = etree.Element(el.tag)
             for start in range(0, len(tokens), _LIST_PIECE):
-                probe = etree.SubElement(etree.SubElement(
-                    etree.Element("X3D", profile="Full", version="4.1"), "Scene"), el.tag)
+                if not remaining:
+                    limited = True
+                    break
+                remaining -= 1
                 probe.set(name, " ".join(tokens[start:start + _LIST_PIECE]))
-                schema.validate(probe.getroottree())
+                schema.validate(probe)
                 for entry in schema.error_log:
                     if f"attribute '{name}'" in entry.message:
                         errors.append(f"Line {el.sourceline}: {entry.message}")
@@ -126,22 +139,25 @@ def _validate_long_lists_in_pieces(schema, doc, exc) -> dict:
         _, rest = _xsd_check(schema, doc)
         errors.extend(e for e in rest if e not in errors)
     except etree.XMLSchemaValidateError:
-        return could_not_run
+        return {"valid": False, "errors": could_not_run["errors"] + errors}
     finally:
         for el, name, value, _ in long_values:
             el.set(name, value)
 
     names = sorted({f"{el.tag}.{name}" for el, name, _, _ in long_values})
-    return {"valid": not errors, "errors": errors, "notes": [
-        f"libxml2 failed on the full value of {', '.join(names)}, so those values "
-        f"were checked in pieces of {_LIST_PIECE} numbers. Comma placement across "
-        "piece boundaries was not checked."]}
+    notes = [
+        f"libxml2 failed on the full document. Retried {', '.join(names)} "
+        f"in pieces of {_LIST_PIECE} numbers for diagnostics only. Comma "
+        "placement across piece boundaries was not checked."]
+    if limited:
+        notes.append(f"Stopped after {_MAX_PROBES} pieces. Remaining pieces were not checked.")
+    return {"valid": False, "errors": errors or could_not_run["errors"], "notes": notes}
 
 
 def validate_scene(scene_manager) -> dict:
     """Validate the current scene by serializing to XML and running XSD checks.
 
-    Returns {"valid": bool, "errors": list[str]}.
+    See validate_xml for the result format.
     """
     xml_string = scene_manager.to_xml()
     return validate_xml(xml_string)
