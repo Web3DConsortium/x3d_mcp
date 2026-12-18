@@ -238,66 +238,90 @@ def _resolve_route_field(fields: dict, field_name: str, direction: str) -> dict 
     return None
 
 
-def _script_fields(el: etree._Element) -> dict:
-    """A Script's interface is user-declared via <field> children (name/type/
-    accessType), not in X3DUOM. Extract it so ROUTEs to/from Script fields validate."""
-    out: dict[str, dict] = {}
-    for child in el:
-        if _local_tag(child) == "field" and child.get("name"):
-            out[child.get("name")] = {"name": child.get("name"),
-                                      "type": child.get("type", ""),
-                                      "accessType": child.get("accessType", "")}
-    return out
+def _declared_fields(el: etree._Element) -> dict:
+    """Read field declarations shared by Script, ProtoInterface and ExternProtoDeclare."""
+    return {f.get("name"): {"name": f.get("name"), "type": f.get("type", ""),
+                            "accessType": f.get("accessType", "")}
+            for f in el if _local_tag(f) == "field" and f.get("name")}
 
 
-def _proto_interfaces(scene: etree._Element) -> dict:
-    """{protoName: {field: info}} from ProtoDeclare/ExternProtoDeclare. A
-    ProtoInstance exposes exactly its declared interface, which X3DUOM cannot know."""
-    out: dict[str, dict] = {}
-    for el in scene.iter():
-        tag, name = _local_tag(el), el.get("name")
-        if not name:
-            continue
-        if tag == "ProtoDeclare":
-            fields: dict[str, dict] = {}
-            for sub in el:
-                if _local_tag(sub) == "ProtoInterface":
-                    for f in sub:
-                        if _local_tag(f) == "field" and f.get("name"):
-                            fields[f.get("name")] = {"name": f.get("name"),
-                                "type": f.get("type", ""), "accessType": f.get("accessType", "")}
-            out[name] = fields
-        elif tag == "ExternProtoDeclare":
-            out[name] = {f.get("name"): {"name": f.get("name"), "type": f.get("type", ""),
-                                         "accessType": f.get("accessType", "")}
-                         for f in el if _local_tag(f) == "field" and f.get("name")}
-    return out
+def _proto_scope(el: etree._Element):
+    """The nearest enclosing ProtoBody of `el`, or None at scene scope."""
+    return next((a for a in el.iterancestors() if _local_tag(a) == "ProtoBody"), None)
 
 
-def _endpoint_fields(el: etree._Element, tag: str, nodes: dict, protos: dict) -> dict:
-    """Resolve a ROUTE endpoint's fields, honoring the DYNAMIC interfaces X3DUOM
-    misses: a Script's declared <field>s and a ProtoInstance's interface."""
+def _route_contexts(scene: etree._Element):
+    """Yield ROUTEs with prior DEFs from their own scope (ISO 19775-1 4.4.8.2).
+
+    Prototype *types* can be inherited from outer scopes. Bind them when an
+    instance occurs, after the declaration closes, so a later local declaration
+    cannot change an earlier instance's interface (4.4.4.4).
+    """
+    declarations: dict[str, dict] = {}
+    definitions: dict = {}
+    for event, el in etree.iterwalk(scene, events=("start", "end")):
+        tag = _local_tag(el)
+        if event == "end":
+            if tag in ("ProtoDeclare", "ExternProtoDeclare") and el.get("name"):
+                declarations.setdefault(el.get("name"), {})[_proto_scope(el)] = el
+        elif tag == "ROUTE":
+            yield el, definitions.get(_proto_scope(el), {})
+        elif el.get("DEF"):
+            name = el.get("name") if tag == "ProtoInstance" else tag
+            candidates = declarations.get(name, {})
+            declaration = candidates.get(None)
+            if candidates:
+                for parent in el.iterancestors():
+                    if parent in candidates:
+                        declaration = candidates[parent]
+                        break
+            definitions.setdefault(_proto_scope(el), {})[el.get("DEF")] = (el, tag, declaration)
+
+
+def _endpoint_fields(el, tag, declaration, nodes, diagnostics) -> dict | None:
+    """Resolve an endpoint, distinguishing an unknown prototype from an opaque extern."""
+    if tag == "ProtoInstance" and declaration is None:
+        diagnostics.append(Diagnostic(
+            level="error", check="route-undefined-prototype",
+            message=f"ProtoInstance DEF='{el.get('DEF')}' names '{el.get('name', '')}' "
+                    "without a preceding prototype declaration in scope.",
+        ))
+        return None
+
+    interface = {}
+    if declaration is not None:
+        if _local_tag(declaration) == "ExternProtoDeclare":
+            interface = _declared_fields(declaration)
+            if not interface:
+                return None  # no local interface, never fetch the external file
+        else:
+            for child in declaration:
+                if _local_tag(child) == "ProtoInterface":
+                    interface = _declared_fields(child)
+                    break
+        if tag == "ProtoInstance":
+            return interface
+
     fields = {f["name"]: f for f in nodes.get(tag, {}).get("fields", [])}
     if tag == "Script":
-        fields.update(_script_fields(el))     # declared fields augment the built-ins
-    elif tag in protos:
-        fields = {**protos[tag], **fields}     # a proto instance == its interface
-    return fields
+        fields.update(_declared_fields(el))
+    # Retain support for instances written using their prototype name as a tag.
+    return {**interface, **fields} if interface else fields
 
 
 def _check_route_validity(scene: etree._Element) -> list[Diagnostic]:
+    if next(scene.iter("{*}ROUTE"), None) is None:
+        return []
     diagnostics: list[Diagnostic] = []
-    uom = get_x3duom()
-    nodes = uom.get_concrete_nodes()
-    proto_ifaces = _proto_interfaces(scene)
+    nodes = get_x3duom().get_concrete_nodes()
+    resolved: dict = {}
 
-    def_map: dict[str, tuple[etree._Element, str]] = {}
-    for el in scene.iter():
-        def_name = el.get("DEF")
-        if def_name:
-            def_map[def_name] = (el, _local_tag(el))
+    def fields_for_endpoint(el, tag, declaration):
+        if el not in resolved:
+            resolved[el] = _endpoint_fields(el, tag, declaration, nodes, diagnostics)
+        return resolved[el]
 
-    for route in scene.iter("ROUTE"):
+    for route, def_map in _route_contexts(scene):
         from_node = route.get("fromNode", "")
         from_field = route.get("fromField", "")
         to_node = route.get("toNode", "")
@@ -323,52 +347,59 @@ def _check_route_validity(scene: etree._Element) -> list[Diagnostic]:
             ))
             continue
 
-        from_el, from_type = def_map[from_node]
-        to_el, to_type = def_map[to_node]
+        from_type, to_type = def_map[from_node][1], def_map[to_node][1]
+        from_fields = fields_for_endpoint(*def_map[from_node])
+        to_fields = fields_for_endpoint(*def_map[to_node])
+        # An endpoint whose prototype interface is unresolvable (None) is skipped,
+        # never guessed; the other, known endpoint is still checked. Only the
+        # field-type comparison needs both sides.
+        from_field_info = to_field_info = None
+        if from_fields is not None:
+            from_field_info = _resolve_route_field(from_fields, from_field, "out")
+            if from_field_info is None:
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-invalid-from-field",
+                    message=f"ROUTE fromField='{from_field}' does not exist on {from_type} "
+                            f"(DEF='{from_node}').",
+                ))
+                continue
 
-        from_fields = _endpoint_fields(from_el, from_type, nodes, proto_ifaces)
-        to_fields = _endpoint_fields(to_el, to_type, nodes, proto_ifaces)
+        if to_fields is not None:
+            to_field_info = _resolve_route_field(to_fields, to_field, "in")
+            if to_field_info is None:
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-invalid-to-field",
+                    message=f"ROUTE toField='{to_field}' does not exist on {to_type} "
+                            f"(DEF='{to_node}').",
+                ))
+                continue
 
-        from_field_info = _resolve_route_field(from_fields, from_field, "out")
-        if from_field_info is None:
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-invalid-from-field",
-                message=f"ROUTE fromField='{from_field}' does not exist on {from_type} "
-                        f"(DEF='{from_node}').",
-            ))
+        if from_field_info is not None:
+            from_access = from_field_info.get("accessType", "")
+            if from_access not in ("outputOnly", "inputOutput"):
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-wrong-access-type",
+                    message=f"ROUTE fromField='{from_field}' on {from_type} has "
+                            f"accessType='{from_access}' -- must be 'outputOnly' or "
+                            f"'inputOutput' to be a ROUTE source.",
+                ))
+
+        if to_field_info is not None:
+            to_access = to_field_info.get("accessType", "")
+            if to_access not in ("inputOnly", "inputOutput"):
+                diagnostics.append(Diagnostic(
+                    level="error",
+                    check="route-wrong-access-type",
+                    message=f"ROUTE toField='{to_field}' on {to_type} has "
+                            f"accessType='{to_access}' -- must be 'inputOnly' or "
+                            f"'inputOutput' to be a ROUTE destination.",
+                ))
+
+        if from_field_info is None or to_field_info is None:
             continue
-
-        to_field_info = _resolve_route_field(to_fields, to_field, "in")
-        if to_field_info is None:
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-invalid-to-field",
-                message=f"ROUTE toField='{to_field}' does not exist on {to_type} "
-                        f"(DEF='{to_node}').",
-            ))
-            continue
-
-        from_access = from_field_info.get("accessType", "")
-        if from_access not in ("outputOnly", "inputOutput"):
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-wrong-access-type",
-                message=f"ROUTE fromField='{from_field}' on {from_type} has "
-                        f"accessType='{from_access}' -- must be 'outputOnly' or "
-                        f"'inputOutput' to be a ROUTE source.",
-            ))
-
-        to_access = to_field_info.get("accessType", "")
-        if to_access not in ("inputOnly", "inputOutput"):
-            diagnostics.append(Diagnostic(
-                level="error",
-                check="route-wrong-access-type",
-                message=f"ROUTE toField='{to_field}' on {to_type} has "
-                        f"accessType='{to_access}' -- must be 'inputOnly' or "
-                        f"'inputOutput' to be a ROUTE destination.",
-            ))
-
         from_type_name = from_field_info.get("type", "")
         to_type_name = to_field_info.get("type", "")
         if from_type_name and to_type_name and from_type_name != to_type_name:
@@ -570,6 +601,27 @@ _NAMING_HINTS_URL = (
 )
 
 
+def _name_typing(tag: str) -> str:
+    """How X3D types the 'name' attribute of element `tag`: "nmtoken", "string"
+    or "unknown".
+
+    Unlike DEF (xs:ID) and USE (xs:IDREF), 'name' is typed per element in
+    X3DUOM 4.1 and the 4.1 XSD. HAnim nodes, ProtoInstance, the vertex
+    attribute nodes and statements such as ProtoDeclare, field and component
+    use xs:NMTOKEN (directly or as baseType). The CAD nodes and Metadata nodes
+    use plain SFString, where spaces are legal (X3D Scene Authoring Hints,
+    "name typing")."""
+    uom = get_x3duom()
+    info = uom.get_concrete_nodes().get(tag)
+    fields = info["fields"] if info else uom.get_statement_fields(tag)
+    for f in fields:
+        if f["name"] == "name":
+            if "xs:NMTOKEN" in (f.get("type"), f.get("baseType")):
+                return "nmtoken"
+            return "string"
+    return "unknown"
+
+
 def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
     """Flag DEF/USE/name values that break cross-encoding compatibility.
 
@@ -581,16 +633,22 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
     this check is the only guard covering both paths.
     """
     diagnostics: list[Diagnostic] = []
-    seen: set[tuple[str, str]] = set()
+    seen: set[tuple[str, str, str]] = set()
     for el in scene.iter():
         tag = _local_tag(el)
         if not tag:
             continue
         for attr in ("DEF", "USE", "name"):
             value = el.get(attr)
-            if not value or (attr, value) in seen:
+            if not value:
                 continue
-            seen.add((attr, value))
+            # DEF/USE are always ID/IDREF; 'name' typing depends on the element.
+            # The typing is part of the key, so a value first seen on a free-text
+            # CADPart name is still checked when it reappears on an HAnimJoint.
+            typing = _name_typing(tag) if attr == "name" else "nmtoken"
+            if (attr, value, typing) in seen:
+                continue
+            seen.add((attr, value, typing))
             problems = []
             if "." in value:
                 problems.append("'.' interferes with ClassicVRML ROUTE syntax")
@@ -606,9 +664,14 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
                     node_tag=tag,
                     def_name=value if attr in ("DEF", "USE") else "",
                 ))
+            if typing == "string":
+                continue        # SFString name: spaces and leading digits are legal
+            # Element not in X3DUOM, or with no declared 'name' field: the typing
+            # can't be confirmed, so the ID rules are reported as warnings only.
+            id_level = "error" if typing == "nmtoken" else "warning"
             if value != value.strip() or any(c.isspace() for c in value):
                 diagnostics.append(Diagnostic(
-                    level="error",
+                    level=id_level,
                     check="naming-convention",
                     message=f"{attr}='{value}' on {tag} contains whitespace, "
                             f"which is illegal in ID/NMTOKEN values.",
@@ -616,11 +679,13 @@ def _check_naming_conventions(scene: etree._Element) -> list[Diagnostic]:
                     def_name=value if attr in ("DEF", "USE") else "",
                 ))
             elif value[0].isdigit():
+                # XML 1.0 §2.3 allows a leading digit in NMTOKEN, unlike ID/IDREF.
+                reason = ("which can break generated identifiers" if attr == "name"
+                          else "which is illegal for XML IDs and references")
                 diagnostics.append(Diagnostic(
-                    level="error",
+                    level="warning" if attr == "name" else "error",
                     check="naming-convention",
-                    message=f"{attr}='{value}' on {tag} starts with a digit, "
-                            f"which is illegal for XML names.",
+                    message=f"{attr}='{value}' on {tag} starts with a digit, {reason}.",
                     node_tag=tag,
                     def_name=value if attr in ("DEF", "USE") else "",
                 ))
@@ -636,19 +701,13 @@ _IFS_SPEC_URL = (
 _COORDINATE_TAGS = {"Coordinate", "CoordinateDouble", "GeoCoordinate"}
 
 
-def _mesh_scope(el):
-    """DEF names inside a prototype body are local to that body."""
-    return next((parent for parent in el.iterancestors()
-                 if _local_tag(parent) == "ProtoBody"), None)
-
-
 def _dynamic_field(el, field, routes):
     """An IS binding can replace a literal. ROUTEs can populate empty arrays."""
     for binding in el.findall("{*}IS/{*}connect"):
         if binding.get("nodeField") in (field, "set_" + field):
             return True
     return (not (el.get(field) or "").strip() and el.get("DEF") is not None
-            and (_mesh_scope(el), el.get("DEF"), field) in routes)
+            and (_proto_scope(el), el.get("DEF"), field) in routes)
 
 
 def _point_count(mesh, definitions, routes):
@@ -662,7 +721,7 @@ def _point_count(mesh, definitions, routes):
             return None
         return 0
     if coord.get("USE"):
-        coord = definitions.get((_mesh_scope(coord), coord.get("USE")))
+        coord = definitions.get((_proto_scope(coord), coord.get("USE")))
         if coord is None:
             return None  # the DEF/USE checker handles unresolved names
     if _dynamic_field(coord, "point", routes):
@@ -712,9 +771,9 @@ def _check_coordindex_health(scene: etree._Element) -> list[Diagnostic]:
     for el in scene.iter():
         tag = _local_tag(el)
         if tag in _COORDINATE_TAGS and el.get("DEF"):
-            definitions[_mesh_scope(el), el.get("DEF")] = el
+            definitions[_proto_scope(el), el.get("DEF")] = el
         elif tag == "ROUTE":
-            routes.add((_mesh_scope(el), el.get("toNode"),
+            routes.add((_proto_scope(el), el.get("toNode"),
                         el.get("toField", "").removeprefix("set_")))
 
     for el in scene.iter("{*}IndexedFaceSet"):

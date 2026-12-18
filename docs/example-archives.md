@@ -55,7 +55,7 @@ For example, this query finds catalogued animation chains with a Turtle export a
 }
 ```
 
-In snapshot `2026.12.15`, 83 examples match. A structural label indicates a candidate pattern. Verify intended behavior in the model itself. The schema result concerns the XML file only. Availability of another encoding records its presence in the ZIP. Python build and self-test fields remain `not_run` because the indexing process does not execute archive programs.
+In snapshot `2026.12.18`, 83 examples match. A structural label indicates a candidate pattern. Verify intended behavior in the model itself. The schema result concerns the XML file only. Availability of another encoding records its presence in the ZIP. Python build and self-test fields remain `not_run` because the indexing process does not execute archive programs.
 
 ## Export the research dataset
 
@@ -77,7 +77,7 @@ In each scene's `validation` object, `semantic` records the highest severity fro
 
 The [build guide](archive-build.md) explains collection provenance, feature extraction and split assignment. Keep each `group_id` in one split and reserve the test set for evaluation. The exporter checks that no group ID, XML hash or scene hash crosses a split. Similar models can still exist in different groups. Review these for the specific benchmark before drawing conclusions.
 
-### Coverage in snapshot 2026.12.15
+### Coverage in snapshot 2026.12.18
 
 | Records | Train | Validation | Test | Total | Missing license declaration |
 |---|---:|---:|---:|---:|---:|

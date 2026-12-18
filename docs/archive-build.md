@@ -1,6 +1,6 @@
 # Web3D Example Archives dataset card
 
-Version **2026.12.15** contains one metadata record per parseable X3D scene file in seven collections. Use it to retrieve examples, find recurring structures, investigate QA findings and select material for experiments. The [search and export guide](example-archives.md) explains how to use the MCP resources or write local JSONL partitions.
+Version **2026.12.18** contains one metadata record per parseable X3D scene file in seven collections. Use it to retrieve examples, find recurring structures, investigate QA findings and select material for experiments. The [search and export guide](example-archives.md) explains how to use the MCP resources or write local JSONL partitions.
 
 ## Coverage
 
@@ -37,14 +37,35 @@ The bundled **X3D 4.1 XSD** provides one comparison target even for older scenes
 | XSD pass | 3,960 |
 | XSD fail | 77 |
 | Validator error | 1 |
-| Semantic error | 313 |
-| Semantic warning, no errors | 997 |
-| Semantic information only | 2,228 |
-| No semantic findings | 500 |
+| Semantic error | 172 |
+| Semantic warning, no errors | 1,045 |
+| Semantic information only | 2,318 |
+| No semantic findings | 503 |
 
-**290 catalogued examples passed the schema and still had a semantic error.** Use these records to investigate differences between validators. Check prototypes, runtime bindings and intentionally unusual conformance cases before reporting model defects. A starting pool of 2,700 examples passed the schema, had no native warnings or errors, and carried a license declaration. These still require rights and visual review.
+**153 catalogued examples passed the schema and still had a semantic error.** Use these records to investigate differences between validators. Check prototypes, runtime bindings and intentionally unusual conformance cases before reporting model defects. A starting pool of 2,792 examples passed the schema, had no native warnings or errors, and carried a license declaration. These still require rights and visual review.
 
 Pattern labels are structural hints. For example, `animation-chain` looks for a TimeSensor fraction routed into an interpolator with an outgoing value route. `def-use` looks for a name present in both attributes. Components come from matching element names to the bundled X3DUOM. These labels do not prove behavior, resolve all scoping rules or cover external models.
+
+## Validation comparison for 2026.12.18
+
+We reran the 2026.12.15 inputs with the previous validator (`561b009`) and the combined fixes for [prototype ROUTEs](https://github.com/Web3DConsortium/x3d_mcp/pull/42), [name typing](https://github.com/Web3DConsortium/x3d_mcp/pull/43) and [schema diagnostics](https://github.com/Web3DConsortium/x3d_mcp/pull/44). Every XML hash, collection fingerprint and split assignment stayed the same. The earlier run reproduced all 16,630 stored schema and semantic results.
+
+| Collection | Scenes | Files with semantic errors before | Files with semantic errors after |
+|---|---:|---:|---:|
+| Basic | 744 | 85 | 61 |
+| Conformance NIST | 763 | 4 | 0 |
+| Humanoid Animation | 932 | 34 | 26 |
+| Savage | 13,335 | 166 | 78 |
+| VRML 2 Sourcebook | 418 | 9 | 5 |
+| X3D for Advanced Modeling | 164 | 21 | 15 |
+| X3D for Web Authors | 274 | 18 | 9 |
+| **Total** | **16,630** | **337** | **194** |
+
+The number of semantic error messages fell from 5,153 to 2,445. No file gained its first error. Of the 143 files that cleared the error threshold, 50 still had warnings, 90 had only informational findings and three had no findings. Among catalogued examples, the count with an XSD pass and a semantic error fell from 290 to 153.
+
+The validator now checks a ProtoInstance against its visible interface. This exposed six type mismatches and one connection to an initializeOnly field in five already flagged scenes. Two development examples also exercise inaccessible or forward DEF references. These findings need model-specific review. See the [Schematron comparison](../docs/schematron.md#what-the-checks-found) for the separate 274-file check.
+
+For NIST `ColorInterpolator/keys1000.x3d`, libxml2 still cannot complete a full schema check. The snapshot retains `schema=not_run`. The live `validate_x3d` tool now returns `valid=false` with three diagnostics for the bundled schema's color pattern and a note about partial checks. A partial retry cannot certify the scene. The [upstream pattern discussion](https://github.com/Web3DConsortium/x3d_mcp/issues/41#issuecomment-7814757610) concerns in-range numbers written in scientific notation.
 
 ## Split policy
 
@@ -58,7 +79,7 @@ For ordinary use, run the [offline exporter](example-archives.md) on the package
 
 ```sh
 uv run python -m dataset.build_archives path/to/archives/X3dExamples*.zip \
-  --version 2026.12.15 --output-dir build/archive-snapshot
+  --version 2026.12.18 --output-dir build/archive-snapshot
 uv run python -m dataset.export_archives --data-dir build/archive-snapshot \
   --output-dir build/example-archives
 ```

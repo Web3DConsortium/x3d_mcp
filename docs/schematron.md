@@ -39,18 +39,20 @@ The pinned rules fire seven times on this example and return three warnings and 
 
 ## What the checks found
 
-On 15 December 2026, both validators examined the same 274 XML files from [X3D for Web Authors](https://x3dGraphics.com/X3dExamplesX3dForWebAuthors.zip). A file counted once for each validator that reported at least one warning or error. Informational messages were excluded.
+We ran Web3D revision 40058 again on 18 December 2026 using the same 274 XML files from [X3D for Web Authors](https://www.web3d.org/x3d/content/examples/X3dExamplesX3dForWebAuthors.zip). The table compares the native validator before and after the [ROUTE and naming changes](archive-build.md#validation-comparison-for-20261218) against the same Schematron output. A file counted once per validator if it had at least one warning or error.
 
-| Files with a warning or error | Count |
-|---|---:|
-| Both validators | 35 |
-| Schematron only | 62 |
-| Native semantic checks only | 17 |
-| Neither | 160 |
+| Files with a warning or error | Before | After |
+|---|---:|---:|
+| Both validators | 35 | 27 |
+| Schematron only | 62 | 70 |
+| Native semantic checks only | 17 | 16 |
+| Neither | 160 | 161 |
+
+Schematron flagged 97 files in each comparison. The number of files with a native warning or error fell from 52 to 43. Counting only errors, the native checks flagged 9 files, down from 18.
 
 Schematron found a repeated `modified` metadata entry in `CircleLinesExample60.x3d`. It also produced 66 apparent false positives in 23 files by reporting fractional array sizes for absent `Extrusion` attributes (`orientation`, `scale` and `crossSection`). These cases warrant review before treating Schematron results as release criteria.
 
-On macOS arm64, SaxonC-HE 12.10.1 took 54 seconds to compile the pinned stylesheet and peaked at roughly 5 GiB of resident memory. The evaluation reused that compilation for all 274 transformations, which together took another 10 seconds. A separate single-scene run through the server’s isolated worker took 56 seconds.
+In the original 15 December run on macOS arm64, SaxonC-HE 12.10.1 took 54 seconds to compile the pinned stylesheet and peaked at roughly 5 GiB of resident memory. The evaluation reused that compilation for all 274 transformations, which together took another 10 seconds. A separate single-scene run through the server’s isolated worker took 56 seconds.
 
 ## Native URL diagnostics
 

@@ -118,3 +118,14 @@ def test_singleton():
     uom1 = get_x3duom()
     uom2 = get_x3duom()
     assert uom1 is uom2
+
+
+def test_field_base_type_recorded():
+    # 'name' is SFString on CAD nodes but SFString with baseType xs:NMTOKEN on
+    # HAnim nodes and statements; the naming check depends on the difference.
+    uom = get_x3duom()
+    def name_field(fields):
+        return next(f for f in fields if f["name"] == "name")
+    assert "baseType" not in name_field(uom.get_node_fields("CADPart"))
+    assert name_field(uom.get_node_fields("HAnimJoint"))["baseType"] == "xs:NMTOKEN"
+    assert name_field(uom.get_statement_fields("ProtoDeclare"))["baseType"] == "xs:NMTOKEN"

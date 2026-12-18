@@ -10,6 +10,11 @@
 - Added checks for malformed URL fallbacks, out-of-range mesh indices, degenerate faces and repeated vertices. Runtime bindings are taken into account when testing mesh bounds.
 - Fixed JSON generation, XML conversion, repeated animations, scene reparenting and cleanup of DEF, USE and ROUTE references. Invalid edits and cycles now produce errors.
 
+### Validation
+
+- Resolve ROUTEs in prototype scope and distinguish free-text names from XML tokens. Refreshed the Example Archives validation results for 2026.12.18.
+- Report color-list diagnostics when libxml2 cannot complete schema validation. Partial checks never return a passing result.
+
 ### Installation and deployment
 
 - Added the `x3d-mcp` command, `python -m x3d_mcp`, an installable wheel with standards data and a self-hosted HTTP container. The checkout launcher remains available.
