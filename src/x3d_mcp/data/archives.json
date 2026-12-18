@@ -108,7 +108,7 @@
     "turtle": 4028,
     "xml": 16630
   },
-  "jsonl_sha256": "e751ceec180d0b5df67a50ab2d0c887d0a41c61fdd441e8722f0df3371523de5",
+  "jsonl_sha256": "59326b03d94f3ada97796492823cdd037692287a6691e3ff5dff74bb42745d4e",
   "license_note": "Review each file's declarations and associated assets before reuse. Missing declarations are null. This index contains metadata and links only.",
   "record_count": 16630,
   "schema_results": {
@@ -119,15 +119,15 @@
   "schema_target": "X3D 4.1 XSD",
   "schema_version": 1,
   "semantic_results": {
-    "clean": 502,
-    "error": 337,
-    "info": 14751,
-    "warning": 1040
+    "clean": 505,
+    "error": 194,
+    "info": 14841,
+    "warning": 1090
   },
   "splits": {
     "test": 786,
     "train": 13704,
     "validation": 2140
   },
-  "version": "2026.12.15"
+  "version": "2026.12.18"
 }
