@@ -12,8 +12,16 @@
 
 <https://www.web3d.org/specifications/X3dOntology4.0> a owl:Ontology ;
   dcterms:title       "X3D Ontology"@en ;
-  dcterms:description "The X3D Ontology for Semantic Web provides terms of reference for semantic query of X3D models." ;
-  dcterms:reference   "https://www.web3d.org/x3d/content/semantics/semantics.html" .
+  dcterms:description "The X3D Ontology for Semantic Web provides terms of reference for semantic query of Extensible 3D (X3D) Graphics models." ;
+  dcterms:reference   "https://www.web3d.org/x3d/content/semantics/semantics.html" ;
+  dcterms:reference   "https://www.web3D.org" ;
+  dcterms:creator     "Don Brutzman" ;
+  dcterms:creator     "Jakub Flotyński" ;
+  dcterms:created     "29 September 2026" ; # originally "17 June 2019" ;
+  dcterms:modified    "29 September 2026" ;
+  dcterms:identifier  "https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology4.1.ttl" ;
+  dcterms:license     "https://www.web3d.org/x3d/content/semantics/license.html" ;
+  dcterms:version     "4.0" .
   # TODO include further provenance information
             
 # Maintained at
@@ -318,25 +326,25 @@
   dcterms:description "Default global parameters for collision outputs of rigid body physics system. Contact node can override parent CollisionCollection node. Multiple optional values, but appliedParameters enumerations cannot be extended. This list is bounded, no additional values are allowed.";
   dcterms:reference "https://www.web3d.org/specifications/X3Dv4/ISO-IEC19775-1v4-IS/Part01/components/rigidBodyPhysics.html#t-AppliedParametersValidValues" ;
   rdfs:domain :MFString ;
-  rdfs:range [ owl:oneOf ( '"BOUNCE"' '"USER_FRICTION"' '"FRICTION_COEFFICIENT-2"' '"ERROR_REDUCTION"' '"CONSTANT_FORCE"' '"SPEED-1"' '"SPEED-2"' '"SLIP-1"' '"SLIP-2"' ) ] .
+  rdfs:range [ owl:oneOf ( '"BOUNCE"' '"USER_FRICTION"' '"FRICTION_COEFFICIENT_2"' '"ERROR_REDUCTION"' '"CONSTANT_FORCE"' '"SPEED_1"' '"SPEED_2"' '"SLIP_1"' '"SLIP_2"' ) ] .
 
 :appliedParameters__BOUNCE rdfs:label 'BOUNCE'^^xsd:string ;
   dcterms:description "The bounce field value is used." .
 :appliedParameters__USER_FRICTION rdfs:label 'USER_FRICTION'^^xsd:string ;
   dcterms:description "The system will normally calculate the friction direction vector that is perpendicular to the contact normal. This setting indicates that the user-supplied value in this contact should be used." .
-:appliedParameters__FRICTION_COEFFICIENT2 rdfs:label 'FRICTION_COEFFICIENT-2'^^xsd:string ;
+:appliedParameters__FRICTION_COEFFICIENT_2 rdfs:label 'FRICTION_COEFFICIENT_2'^^xsd:string ;
   dcterms:description "Apply frictionCoefficients values" .
 :appliedParameters__ERROR_REDUCTION rdfs:label 'ERROR_REDUCTION'^^xsd:string ;
   dcterms:description "Apply softnessErrorCorrection value" .
 :appliedParameters__CONSTANT_FORCE rdfs:label 'CONSTANT_FORCE'^^xsd:string ;
   dcterms:description "Apply softnessConstantForceMix value" .
-:appliedParameters__SPEED1 rdfs:label 'SPEED-1'^^xsd:string ;
+:appliedParameters__SPEED_1 rdfs:label 'SPEED_1'^^xsd:string ;
   dcterms:description "Apply first component of surfaceSpeed array" .
-:appliedParameters__SPEED2 rdfs:label 'SPEED-2'^^xsd:string ;
+:appliedParameters__SPEED_2 rdfs:label 'SPEED_2'^^xsd:string ;
   dcterms:description "Apply second component of surfaceSpeed array" .
-:appliedParameters__SLIP1 rdfs:label 'SLIP-1'^^xsd:string ;
+:appliedParameters__SLIP_1 rdfs:label 'SLIP_1'^^xsd:string ;
   dcterms:description "Apply first component of slipFactors array" .
-:appliedParameters__SLIP2 rdfs:label 'SLIP-2'^^xsd:string ;
+:appliedParameters__SLIP_2 rdfs:label 'SLIP_2'^^xsd:string ;
   dcterms:description "Apply second component of slipFactors array" .
 
 :bboxSizeType rdf:type rdfs:Datatype ;
@@ -641,7 +649,7 @@
 :fieldType__SFMatrix4d rdfs:label 'SFMatrix4d'^^xsd:string ;
   dcterms:description "Single Field (singleton) 4×4 matrix of double-precision floating point numbers" .
 :fieldType__MFMatrix4d rdfs:label 'MFMatrix4d'^^xsd:string ;
-  dcterms:description "Multiple Field (list) 4×4 matric3w of double-precision floating point numbers" .
+  dcterms:description "Multiple Field (list) 4×4 matrix of double-precision floating point numbers" .
 :fieldType__SFMatrix4f rdfs:label 'SFMatrix4f'^^xsd:string ;
   dcterms:description "Single Field (singleton) 4×4 matrix of single-precision floating point numbers" .
 :fieldType__MFMatrix4f rdfs:label 'MFMatrix4f'^^xsd:string ;
@@ -1996,11 +2004,11 @@
   rdfs:range [ owl:oneOf ( 'BOUNDS' 'GEOMETRY' ) ] .
 
 :intersectionType__BOUNDS rdfs:label 'BOUNDS'^^xsd:string ;
-  dcterms:description "TODO undefined in X3D specification";
-  dcterms:reference "https://www.web3d.org/member-only/mantis/view.php?id=1294" .
+  dcterms:description "When testing intersections, BOUNDS indicates that the pickingGeometry is intersected with the bounding box of the pickable object";
+  dcterms:reference "https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/picking.html#X3DPickSensorNode" .
 :intersectionType__GEOMETRY rdfs:label 'GEOMETRY'^^xsd:string ;
-  dcterms:description "TODO undefined in X3D specification";
-  dcterms:reference "https://www.web3d.org/member-only/mantis/view.php?id=1294" .
+  dcterms:description "When testing intersections, GEOMETRY indicates that the pickingGeometry is intersected with the geometry of the pickable object";
+  dcterms:reference "https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/picking.html#X3DPickSensorNode" .
 
 :justifyChoices rdf:type rdfs:Datatype ;
   rdfs:label "justifyChoices" ;
@@ -2298,7 +2306,7 @@
 
 :multiTextureModeValues rdf:type rdfs:Datatype ;
   rdfs:label "multiTextureModeValues" ;
-  dcterms:description "multiTextureModeValues are supported enumeration values for the MultiTexture mode attribute, one per each texture. Multiple optional values, but cannot be extended.";
+  dcterms:description "multiTextureModeValues are supported enumeration values for the MultiTexture mode attribute, one per each texture. Multiple optional values, but cannot be extended. (Note: underscores inserted in X3D 4.1 for consistency)";
   dcterms:reference "https://www.web3d.org/specifications/X3Dv4/ISO-IEC19775-1v4-IS/Part01/components/texturing.html#t-MultitextureModes" ;
   rdfs:domain :MFString ;
   rdfs:range [ owl:oneOf ( '"ADD"' '"ADDSIGNED"' '"ADDSIGNED2X"' '"ADDSMOOTH"' '"BLENDCURRENTALPHA"' '"BLENDDIFFUSEALPHA"' '"BLENDFACTORALPHA"' '"BLENDTEXTUREALPHA"' '"DOTPRODUCT3"' '"MODULATE"' '"MODULATE2X"' '"MODULATE4X"' '"MODULATEALPHA_ADDCOLOR"' '"MODULATEINVALPHA_ADDCOLOR"' '"MODULATEINVCOLOR_ADDALPHA"' '"OFF"' '"REPLACE"' '"SELECTARG1"' '"SELECTARG2"' '"SUBTRACT"' ) ] .
@@ -2605,25 +2613,25 @@
 :textureCoordinateGeneratorMode__SPHERE rdfs:label 'SPHERE'^^xsd:string ;
   dcterms:description "Creates texture coordinates for a spherical environment" .
 :textureCoordinateGeneratorMode__CAMERASPACENORMAL rdfs:label 'CAMERASPACENORMAL'^^xsd:string ;
-  dcterms:description "Use vertex normal, transformed to camera space, as input texture coordinates" .
+  dcterms:description "Use vertex normal, transformed to camera space, as input texture coordinates. (underscores inserted in X3D 4.1)" .
 :textureCoordinateGeneratorMode__CAMERASPACEPOSITION rdfs:label 'CAMERASPACEPOSITION'^^xsd:string ;
-  dcterms:description "Use vertex position, transformed to camera space, as input texture coordinates" .
+  dcterms:description "Use vertex position, transformed to camera space, as input texture coordinates. (underscores inserted in X3D 4.1)" .
 :textureCoordinateGeneratorMode__CAMERASPACEREFLECTIONVECTOR rdfs:label 'CAMERASPACEREFLECTIONVECTOR'^^xsd:string ;
-  dcterms:description "Use reflection vector, transformed to camera space, as input texture coordinates" .
+  dcterms:description "Use reflection vector, transformed to camera space, as input texture coordinates. (underscores inserted in X3D 4.1)" .
 :textureCoordinateGeneratorMode__SPHERELOCAL rdfs:label 'SPHERE-LOCAL'^^xsd:string ;
-  dcterms:description "Sphere mapping but in local coordinates" .
+  dcterms:description "Sphere mapping but in local coordinates. (underscores used in X3D 4.1)" .
 :textureCoordinateGeneratorMode__COORD rdfs:label 'COORD'^^xsd:string ;
   dcterms:description "Use vertex coordinates" .
 :textureCoordinateGeneratorMode__COORDEYE rdfs:label 'COORD-EYE'^^xsd:string ;
-  dcterms:description "Use vertex coordinates transformed to camera space" .
+  dcterms:description "Use vertex coordinates transformed to camera space. (underscores used in X3D 4.1)" .
 :textureCoordinateGeneratorMode__NOISE rdfs:label 'NOISE'^^xsd:string ;
   dcterms:description "Apply Perlin solid noise function on vertex coordinates" .
 :textureCoordinateGeneratorMode__NOISEEYE rdfs:label 'NOISE-EYE'^^xsd:string ;
-  dcterms:description "Apply Perlin solid noise function on vertex coordinates transformed to camera space" .
+  dcterms:description "Apply Perlin solid noise function on vertex coordinates transformed to camera space. (Underscores used in X3D 4.1)" .
 :textureCoordinateGeneratorMode__SPHEREREFLECT rdfs:label 'SPHERE-REFLECT'^^xsd:string ;
-  dcterms:description "similar to CAMERASPACEREFLECTIONVECTOR with optional index of refraction" .
+  dcterms:description "similar to CAMERASPACEREFLECTIONVECTOR with optional index of refraction. (Underscores used in X3D 4.1)" .
 :textureCoordinateGeneratorMode__SPHEREREFLECTLOCAL rdfs:label 'SPHERE-REFLECT-LOCAL'^^xsd:string ;
-  dcterms:description "Similar to SPHERE-REFLECT transformed to camera space" .
+  dcterms:description "Similar to SPHERE-REFLECT transformed to camera space. (Underscores used in X3D 4.1)" .
 
 :textureMagnificationModeChoices rdf:type rdfs:Datatype ;
   rdfs:label "textureMagnificationModeChoices" ;
@@ -2901,7 +2909,7 @@
 :X3DComposedGeometryNode a owl:Class ;
   rdfs:subClassOf :X3DGeometryNode ;
   rdfs:label "Composed geometry nodes produce renderable geometry, can contain Color Coordinate Normal TextureCoordinate, and are contained by a Shape node." .
-:attrib a owl:DatatypeProperty ;
+:hasAttrib a owl:ObjectProperty ;
   rdfs:label "X3DComposedGeometryNode field attrib is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
@@ -2913,7 +2921,7 @@
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
   rdfs:range :SFBool ;
   :ccwDefault xsd:true .
-:color a owl:DatatypeProperty ;
+:hasColor a owl:ObjectProperty ;
   rdfs:label "X3DComposedGeometryNode field color is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
@@ -2925,19 +2933,19 @@
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
   rdfs:range :SFBool ;
   :colorPerVertexDefault xsd:true .
-:coord a owl:DatatypeProperty ;
+:hasCoord a owl:ObjectProperty ;
   rdfs:label "X3DComposedGeometryNode field coord is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
   rdfs:range :X3DCoordinateNode ;
   rdfs:subPropertyOf :hasChild .
-:fogCoord a owl:DatatypeProperty ;
+:hasFogCoord a owl:ObjectProperty ;
   rdfs:label "X3DComposedGeometryNode field fogCoord is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
   rdfs:range :FogCoordinate ;
   rdfs:subPropertyOf :hasChild .
-:normal a owl:DatatypeProperty ;
+:hasNormal a owl:ObjectProperty ;
   rdfs:label "X3DComposedGeometryNode field normal is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
@@ -2955,7 +2963,7 @@
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
   rdfs:range :SFBool ;
   :solidDefault xsd:true .
-:texCoord a owl:DatatypeProperty ;
+:hasTexCoord a owl:ObjectProperty ;
   rdfs:label "X3DComposedGeometryNode field texCoord is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DComposedGeometryNode , :IndexedFaceSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :QuadSet , :TriangleFanSet , :TriangleSet , :TriangleStripSet ;
@@ -3131,7 +3139,7 @@
   rdfs:subClassOf :X3DChildNode ;
   rdfs:subClassOf :X3DBoundedObject ;
   rdfs:label "Grouping nodes can contain other nodes as children, thus making up the backbone of a scene graph." .
-:addChildren a owl:DatatypeProperty ;
+:hasAddChildren a owl:ObjectProperty ;
   rdfs:label "X3DGroupingNode field addChildren is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOnly ;
   rdfs:domain :X3DGroupingNode ;
@@ -3140,28 +3148,28 @@
 :bboxCenter a owl:DatatypeProperty ;
   rdfs:label "X3DGroupingNode field bboxCenter is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInitializeOnly ;
-  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
+  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimJoint , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
   rdfs:range :SFVec3f ;
   :bboxCenterDefault ( 0 0 0 ) .
 :bboxDisplay a owl:DatatypeProperty ;
   rdfs:label "X3DGroupingNode field bboxDisplay is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
-  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
+  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimJoint , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
   rdfs:range :SFBool ;
   :bboxDisplayDefault xsd:false .
 :bboxSize a owl:DatatypeProperty ;
   rdfs:label "X3DGroupingNode field bboxSize is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInitializeOnly ;
-  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
+  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimJoint , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
   rdfs:range :SFVec3f ;
   :bboxSizeDefault ( -1 -1 -1 ) .
-:children a owl:DatatypeProperty ;
+:hasChildren a owl:ObjectProperty ;
   rdfs:label "X3DGroupingNode field children is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
-  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimSegment , :HAnimSite , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
+  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimJoint , :HAnimSegment , :HAnimSite , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
   rdfs:range :X3DChildNode ;
   rdfs:subPropertyOf :hasChild .
-:removeChildren a owl:DatatypeProperty ;
+:hasRemoveChildren a owl:ObjectProperty ;
   rdfs:label "X3DGroupingNode field removeChildren is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOnly ;
   rdfs:domain :X3DGroupingNode ;
@@ -3170,7 +3178,7 @@
 :visible a owl:DatatypeProperty ;
   rdfs:label "X3DGroupingNode field visible is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
-  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
+  rdfs:domain :X3DGroupingNode , :X3DViewportNode , :Anchor , :Billboard , :CADAssembly , :CADLayer , :CADPart , :Collision , :EspduTransform , :GeoLocation , :GeoTransform , :Group , :HAnimJoint , :HAnimSegment , :HAnimSite , :LayoutGroup , :LOD , :PickableGroup , :ScreenGroup , :Switch , :Transform , :Viewport ;
   rdfs:range :SFBool ;
   :visibleDefault xsd:true .
 # :DEF inheritedFrom=X3DNode with accessType=inputOutput, type=SFString, baseType=xsd:ID
@@ -3243,7 +3251,7 @@
   rdfs:domain :X3DLayerNode , :Layer , :LayoutLayer ;
   rdfs:range :SFBool ;
   :pickableDefault xsd:true .
-:viewport a owl:DatatypeProperty ;
+:hasViewport a owl:ObjectProperty ;
   rdfs:label "X3DLayerNode field viewport is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DLayerNode , :Layer , :LayoutLayer ;
@@ -3454,13 +3462,13 @@
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DNode , :X3DProgrammableShaderObject , :X3DAppearanceChildNode , :X3DAppearanceNode , :X3DBackgroundNode , :X3DBindableNode , :X3DChaserNode , :X3DChildNode , :X3DColorNode , :X3DComposableVolumeRenderStyleNode , :X3DComposedGeometryNode , :X3DCoordinateNode , :X3DDamperNode , :X3DDragSensorNode , :X3DEnvironmentalSensorNode , :X3DEnvironmentTextureNode , :X3DFollowerNode , :X3DFontStyleNode , :X3DGeometricPropertyNode , :X3DGeometryNode , :X3DGroupingNode , :X3DInfoNode , :X3DInterpolatorNode , :X3DKeyDeviceSensorNode , :X3DLayerNode , :X3DLayoutNode , :X3DLightNode , :X3DMaterialNode , :X3DNBodyCollidableNode , :X3DNBodyCollisionSpaceNode , :X3DNetworkSensorNode , :X3DNormalNode , :X3DNurbsControlCurveNode , :X3DNurbsSurfaceGeometryNode , :X3DOneSidedMaterialNode , :X3DParametricGeometryNode , :X3DParticleEmitterNode , :X3DParticlePhysicsModelNode , :X3DPickSensorNode , :X3DPointingDeviceSensorNode , :X3DProductStructureChildNode , :X3DRigidJointNode , :X3DScriptNode , :X3DSensorNode , :X3DSequencerNode , :X3DShaderNode , :X3DShapeNode , :X3DSingleTextureCoordinateNode , :X3DSingleTextureNode , :X3DSingleTextureTransformNode , :X3DSoundChannelNode , :X3DSoundDestinationNode , :X3DSoundNode , :X3DSoundProcessingNode , :X3DSoundSourceNode , :X3DTexture2DNode , :X3DTexture3DNode , :X3DTextureCoordinateNode , :X3DTextureNode , :X3DTextureProjectorNode , :X3DTextureTransformNode , :X3DTimeDependentNode , :X3DTouchSensorNode , :X3DTriggerNode , :X3DVertexAttributeNode , :X3DViewpointNode , :X3DViewportNode , :X3DVolumeDataNode , :X3DVolumeRenderStyleNode , :AcousticProperties , :Analyser , :Anchor , :Appearance , :Arc2D , :ArcClose2D , :AudioClip , :AudioDestination , :Background , :BallJoint , :Billboard , :BiquadFilter , :BlendedVolumeStyle , :BooleanFilter , :BooleanSequencer , :BooleanToggle , :BooleanTrigger , :BoundaryEnhancementVolumeStyle , :BoundedPhysicsModel , :Box , :BufferAudioSource , :CADAssembly , :CADFace , :CADLayer , :CADPart , :CartoonVolumeStyle , :ChannelMerger , :ChannelSelector , :ChannelSplitter , :Circle2D , :ClipPlane , :CollidableOffset , :CollidableShape , :Collision , :CollisionCollection , :CollisionSensor , :CollisionSpace , :Color , :ColorChaser , :ColorDamper , :ColorInterpolator , :ColorRGBA , :ComposedCubeMapTexture , :ComposedShader , :ComposedTexture3D , :ComposedVolumeStyle , :Cone , :ConeEmitter , :Contact , :Contour2D , :ContourPolyline2D , :Convolver , :Coordinate , :CoordinateChaser , :CoordinateDamper , :CoordinateDouble , :CoordinateInterpolator , :CoordinateInterpolator2D , :Cylinder , :CylinderSensor , :Delay , :DirectionalLight , :DISEntityManager , :DISEntityTypeMapping , :Disk2D , :DoubleAxisHingeJoint , :DynamicsCompressor , :EaseInEaseOut , :EdgeEnhancementVolumeStyle , :ElevationGrid , :EspduTransform , :ExplosionEmitter , :Extrusion , :FillProperties , :FloatVertexAttribute , :Fog , :FogCoordinate , :FontStyle , :ForcePhysicsModel , :Gain , :GeneratedCubeMapTexture , :GeoCoordinate , :GeoElevationGrid , :GeoLocation , :GeoLOD , :GeoMetadata , :GeoOrigin , :GeoPositionInterpolator , :GeoProximitySensor , :GeoTouchSensor , :GeoTransform , :GeoViewpoint , :Group , :HAnimDisplacer , :HAnimHumanoid , :HAnimJoint , :HAnimMotion , :HAnimSegment , :HAnimSite , :ImageCubeMapTexture , :ImageTexture , :ImageTexture3D , :IndexedFaceSet , :IndexedLineSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :Inline , :IntegerSequencer , :IntegerTrigger , :IsoSurfaceVolumeData , :KeySensor , :Layer , :LayerSet , :Layout , :LayoutGroup , :LayoutLayer , :LinePickSensor , :LineProperties , :LineSet , :ListenerPointSource , :LoadSensor , :LocalFog , :LOD , :Material , :Matrix3VertexAttribute , :Matrix4VertexAttribute , :MetadataBoolean , :MetadataDouble , :MetadataFloat , :MetadataInteger , :MetadataSet , :MetadataString , :MicrophoneSource , :MotorJoint , :MovieTexture , :MultiTexture , :MultiTextureCoordinate , :MultiTextureTransform , :NavigationInfo , :Normal , :NormalInterpolator , :NurbsCurve , :NurbsCurve2D , :NurbsOrientationInterpolator , :NurbsPatchSurface , :NurbsPositionInterpolator , :NurbsSet , :NurbsSurfaceInterpolator , :NurbsSweptSurface , :NurbsSwungSurface , :NurbsTextureCoordinate , :NurbsTrimmedSurface , :OpacityMapVolumeStyle , :OrientationChaser , :OrientationDamper , :OrientationInterpolator , :OrthoViewpoint , :OscillatorSource , :PackagedShader , :ParticleSystem , :PeriodicWave , :PhysicalMaterial , :PickableGroup , :PixelTexture , :PixelTexture3D , :PlaneSensor , :PointEmitter , :PointLight , :PointPickSensor , :PointProperties , :PointSet , :Polyline2D , :PolylineEmitter , :Polypoint2D , :PositionChaser , :PositionChaser2D , :PositionDamper , :PositionDamper2D , :PositionInterpolator , :PositionInterpolator2D , :PrimitivePickSensor , :ProgramShader , :ProjectionVolumeStyle , :ProtoInstance , :ProximitySensor , :QuadSet , :ReceiverPdu , :Rectangle2D , :RigidBody , :RigidBodyCollection , :ScalarChaser , :ScalarDamper , :ScalarInterpolator , :ScreenFontStyle , :ScreenGroup , :Script , :SegmentedVolumeData , :ShadedVolumeStyle , :ShaderPart , :ShaderProgram , :Shape , :SignalPdu , :SilhouetteEnhancementVolumeStyle , :SingleAxisHingeJoint , :SliderJoint , :Sound , :SpatialSound , :Sphere , :SphereSensor , :SplinePositionInterpolator , :SplinePositionInterpolator2D , :SplineScalarInterpolator , :SpotLight , :SquadOrientationInterpolator , :StaticGroup , :StreamAudioDestination , :StreamAudioSource , :StringSensor , :SurfaceEmitter , :Switch , :TexCoordChaser2D , :TexCoordDamper2D , :Text , :TextureBackground , :TextureCoordinate , :TextureCoordinate3D , :TextureCoordinate4D , :TextureCoordinateGenerator , :TextureProjector , :TextureProjectorParallel , :TextureProperties , :TextureTransform , :TextureTransform3D , :TextureTransformMatrix3D , :TimeSensor , :TimeTrigger , :ToneMappedVolumeStyle , :TouchSensor , :Transform , :TransformSensor , :TransmitterPdu , :TriangleFanSet , :TriangleSet , :TriangleSet2D , :TriangleStripSet , :TwoSidedMaterial , :UniversalJoint , :UnlitMaterial , :Viewpoint , :ViewpointGroup , :Viewport , :VisibilitySensor , :VolumeData , :VolumeEmitter , :VolumePickSensor , :WaveShaper , :WindPhysicsModel , :WorldInfo ;
   rdfs:range xsd:IDREF .
-:hasIS a owl:DatatypeProperty ;
+:hasIS a owl:ObjectProperty ;
   rdfs:label "X3DNode field IS is implemented by multiple nodes. IS/connect statements define prototype connections between ProtoInterface fields and node fields within a ProtoBody." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DNode , :X3DAppearanceChildNode , :X3DAppearanceNode , :X3DBackgroundNode , :X3DBindableNode , :X3DChaserNode , :X3DChildNode , :X3DColorNode , :X3DComposableVolumeRenderStyleNode , :X3DComposedGeometryNode , :X3DCoordinateNode , :X3DDamperNode , :X3DDragSensorNode , :X3DEnvironmentalSensorNode , :X3DEnvironmentTextureNode , :X3DFollowerNode , :X3DGeometricPropertyNode , :X3DGeometryNode , :X3DGroupingNode , :X3DInfoNode , :X3DInterpolatorNode , :X3DKeyDeviceSensorNode , :X3DLayerNode , :X3DLayoutNode , :X3DLightNode , :X3DMaterialNode , :X3DNBodyCollidableNode , :X3DNBodyCollisionSpaceNode , :X3DNetworkSensorNode , :X3DNormalNode , :X3DNurbsControlCurveNode , :X3DNurbsSurfaceGeometryNode , :X3DOneSidedMaterialNode , :X3DParametricGeometryNode , :X3DParticleEmitterNode , :X3DParticlePhysicsModelNode , :X3DPickSensorNode , :X3DPointingDeviceSensorNode , :X3DProductStructureChildNode , :X3DRigidJointNode , :X3DSensorNode , :X3DSequencerNode , :X3DShaderNode , :X3DShapeNode , :X3DSingleTextureCoordinateNode , :X3DSingleTextureNode , :X3DSingleTextureTransformNode , :X3DSoundChannelNode , :X3DSoundDestinationNode , :X3DSoundNode , :X3DSoundProcessingNode , :X3DSoundSourceNode , :X3DTexture2DNode , :X3DTexture3DNode , :X3DTextureCoordinateNode , :X3DTextureNode , :X3DTextureProjectorNode , :X3DTextureTransformNode , :X3DTimeDependentNode , :X3DTouchSensorNode , :X3DTriggerNode , :X3DVertexAttributeNode , :X3DViewpointNode , :X3DViewportNode , :X3DVolumeDataNode , :X3DVolumeRenderStyleNode , :AcousticProperties , :Analyser , :Anchor , :Appearance , :Arc2D , :ArcClose2D , :AudioClip , :AudioDestination , :Background , :BallJoint , :Billboard , :BiquadFilter , :BlendedVolumeStyle , :BooleanFilter , :BooleanSequencer , :BooleanToggle , :BooleanTrigger , :BoundaryEnhancementVolumeStyle , :BoundedPhysicsModel , :Box , :BufferAudioSource , :CADAssembly , :CADFace , :CADLayer , :CADPart , :CartoonVolumeStyle , :ChannelMerger , :ChannelSelector , :ChannelSplitter , :Circle2D , :ClipPlane , :CollidableOffset , :CollidableShape , :Collision , :CollisionCollection , :CollisionSensor , :CollisionSpace , :Color , :ColorChaser , :ColorDamper , :ColorInterpolator , :ColorRGBA , :ComposedCubeMapTexture , :ComposedTexture3D , :ComposedVolumeStyle , :Cone , :ConeEmitter , :Contact , :Contour2D , :ContourPolyline2D , :Convolver , :Coordinate , :CoordinateChaser , :CoordinateDamper , :CoordinateDouble , :CoordinateInterpolator , :CoordinateInterpolator2D , :Cylinder , :CylinderSensor , :Delay , :DirectionalLight , :DISEntityManager , :DISEntityTypeMapping , :Disk2D , :DoubleAxisHingeJoint , :DynamicsCompressor , :EaseInEaseOut , :EdgeEnhancementVolumeStyle , :ElevationGrid , :EspduTransform , :ExplosionEmitter , :Extrusion , :FillProperties , :FloatVertexAttribute , :Fog , :FogCoordinate , :FontStyle , :ForcePhysicsModel , :Gain , :GeneratedCubeMapTexture , :GeoCoordinate , :GeoElevationGrid , :GeoLocation , :GeoLOD , :GeoMetadata , :GeoOrigin , :GeoPositionInterpolator , :GeoProximitySensor , :GeoTouchSensor , :GeoTransform , :GeoViewpoint , :Group , :HAnimDisplacer , :HAnimHumanoid , :HAnimJoint , :HAnimMotion , :HAnimSegment , :HAnimSite , :ImageCubeMapTexture , :ImageTexture , :ImageTexture3D , :IndexedFaceSet , :IndexedLineSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :Inline , :IntegerSequencer , :IntegerTrigger , :IsoSurfaceVolumeData , :KeySensor , :Layer , :LayerSet , :Layout , :LayoutGroup , :LayoutLayer , :LinePickSensor , :LineProperties , :LineSet , :ListenerPointSource , :LoadSensor , :LocalFog , :LOD , :Material , :Matrix3VertexAttribute , :Matrix4VertexAttribute , :MetadataBoolean , :MetadataDouble , :MetadataFloat , :MetadataInteger , :MetadataString , :MicrophoneSource , :MotorJoint , :MovieTexture , :MultiTexture , :MultiTextureCoordinate , :MultiTextureTransform , :NavigationInfo , :Normal , :NormalInterpolator , :NurbsCurve , :NurbsCurve2D , :NurbsOrientationInterpolator , :NurbsPatchSurface , :NurbsPositionInterpolator , :NurbsSet , :NurbsSurfaceInterpolator , :NurbsSweptSurface , :NurbsSwungSurface , :NurbsTextureCoordinate , :NurbsTrimmedSurface , :OpacityMapVolumeStyle , :OrientationChaser , :OrientationDamper , :OrientationInterpolator , :OrthoViewpoint , :OscillatorSource , :ParticleSystem , :PeriodicWave , :PhysicalMaterial , :PickableGroup , :PixelTexture , :PixelTexture3D , :PlaneSensor , :PointEmitter , :PointLight , :PointPickSensor , :PointProperties , :PointSet , :Polyline2D , :PolylineEmitter , :Polypoint2D , :PositionChaser , :PositionChaser2D , :PositionDamper , :PositionDamper2D , :PositionInterpolator , :PositionInterpolator2D , :PrimitivePickSensor , :ProgramShader , :ProjectionVolumeStyle , :ProtoInstance , :ProximitySensor , :QuadSet , :ReceiverPdu , :Rectangle2D , :RigidBody , :RigidBodyCollection , :ScalarChaser , :ScalarDamper , :ScalarInterpolator , :ScreenFontStyle , :ScreenGroup , :Script , :SegmentedVolumeData , :ShadedVolumeStyle , :ShaderPart , :ShaderProgram , :Shape , :SignalPdu , :SilhouetteEnhancementVolumeStyle , :SingleAxisHingeJoint , :SliderJoint , :Sound , :SpatialSound , :Sphere , :SphereSensor , :SplinePositionInterpolator , :SplinePositionInterpolator2D , :SplineScalarInterpolator , :SpotLight , :SquadOrientationInterpolator , :StaticGroup , :StreamAudioDestination , :StreamAudioSource , :StringSensor , :SurfaceEmitter , :Switch , :TexCoordChaser2D , :TexCoordDamper2D , :Text , :TextureBackground , :TextureCoordinate , :TextureCoordinate3D , :TextureCoordinate4D , :TextureCoordinateGenerator , :TextureProjector , :TextureProjectorParallel , :TextureProperties , :TextureTransform , :TextureTransform3D , :TextureTransformMatrix3D , :TimeSensor , :TimeTrigger , :ToneMappedVolumeStyle , :TouchSensor , :Transform , :TransformSensor , :TransmitterPdu , :TriangleFanSet , :TriangleSet , :TriangleSet2D , :TriangleStripSet , :TwoSidedMaterial , :UniversalJoint , :UnlitMaterial , :Viewpoint , :ViewpointGroup , :Viewport , :VisibilitySensor , :VolumeData , :VolumeEmitter , :VolumePickSensor , :WaveShaper , :WindPhysicsModel , :WorldInfo ;
   rdfs:range :IS ;
   rdfs:subPropertyOf :hasChild .
-:hasMetadata a owl:DatatypeProperty ;
+:hasMetadata a owl:ObjectProperty ;
   rdfs:label "X3DNode field metadata is implemented by multiple nodes. Information about this node can be contained in a MetadataBoolean, MetadataDouble, MetadataFloat, MetadataInteger, MetadataString or MetadataSet node." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DNode , :X3DAppearanceChildNode , :X3DAppearanceNode , :X3DBackgroundNode , :X3DBindableNode , :X3DChaserNode , :X3DChildNode , :X3DColorNode , :X3DComposableVolumeRenderStyleNode , :X3DComposedGeometryNode , :X3DCoordinateNode , :X3DDamperNode , :X3DDragSensorNode , :X3DEnvironmentalSensorNode , :X3DEnvironmentTextureNode , :X3DFollowerNode , :X3DGeometricPropertyNode , :X3DGeometryNode , :X3DGroupingNode , :X3DInfoNode , :X3DInterpolatorNode , :X3DKeyDeviceSensorNode , :X3DLayerNode , :X3DLayoutNode , :X3DLightNode , :X3DMaterialNode , :X3DNBodyCollidableNode , :X3DNBodyCollisionSpaceNode , :X3DNetworkSensorNode , :X3DNormalNode , :X3DNurbsControlCurveNode , :X3DNurbsSurfaceGeometryNode , :X3DOneSidedMaterialNode , :X3DParametricGeometryNode , :X3DParticleEmitterNode , :X3DParticlePhysicsModelNode , :X3DPickSensorNode , :X3DPointingDeviceSensorNode , :X3DProductStructureChildNode , :X3DRigidJointNode , :X3DSensorNode , :X3DSequencerNode , :X3DShaderNode , :X3DShapeNode , :X3DSingleTextureCoordinateNode , :X3DSingleTextureNode , :X3DSingleTextureTransformNode , :X3DSoundChannelNode , :X3DSoundDestinationNode , :X3DSoundNode , :X3DSoundProcessingNode , :X3DSoundSourceNode , :X3DTexture2DNode , :X3DTexture3DNode , :X3DTextureCoordinateNode , :X3DTextureNode , :X3DTextureProjectorNode , :X3DTextureTransformNode , :X3DTimeDependentNode , :X3DTouchSensorNode , :X3DTriggerNode , :X3DVertexAttributeNode , :X3DViewpointNode , :X3DViewportNode , :X3DVolumeDataNode , :X3DVolumeRenderStyleNode , :AcousticProperties , :Analyser , :Anchor , :Appearance , :Arc2D , :ArcClose2D , :AudioClip , :AudioDestination , :Background , :BallJoint , :Billboard , :BiquadFilter , :BlendedVolumeStyle , :BooleanFilter , :BooleanSequencer , :BooleanToggle , :BooleanTrigger , :BoundaryEnhancementVolumeStyle , :BoundedPhysicsModel , :Box , :BufferAudioSource , :CADAssembly , :CADFace , :CADLayer , :CADPart , :CartoonVolumeStyle , :ChannelMerger , :ChannelSelector , :ChannelSplitter , :Circle2D , :ClipPlane , :CollidableOffset , :CollidableShape , :Collision , :CollisionCollection , :CollisionSensor , :CollisionSpace , :Color , :ColorChaser , :ColorDamper , :ColorInterpolator , :ColorRGBA , :ComposedCubeMapTexture , :ComposedTexture3D , :ComposedVolumeStyle , :Cone , :ConeEmitter , :Contact , :Contour2D , :ContourPolyline2D , :Convolver , :Coordinate , :CoordinateChaser , :CoordinateDamper , :CoordinateDouble , :CoordinateInterpolator , :CoordinateInterpolator2D , :Cylinder , :CylinderSensor , :Delay , :DirectionalLight , :DISEntityManager , :DISEntityTypeMapping , :Disk2D , :DoubleAxisHingeJoint , :DynamicsCompressor , :EaseInEaseOut , :EdgeEnhancementVolumeStyle , :ElevationGrid , :EspduTransform , :ExplosionEmitter , :Extrusion , :FillProperties , :FloatVertexAttribute , :Fog , :FogCoordinate , :FontStyle , :ForcePhysicsModel , :Gain , :GeneratedCubeMapTexture , :GeoCoordinate , :GeoElevationGrid , :GeoLocation , :GeoLOD , :GeoMetadata , :GeoOrigin , :GeoPositionInterpolator , :GeoProximitySensor , :GeoTouchSensor , :GeoTransform , :GeoViewpoint , :Group , :HAnimDisplacer , :HAnimHumanoid , :HAnimJoint , :HAnimMotion , :HAnimSegment , :HAnimSite , :ImageCubeMapTexture , :ImageTexture , :ImageTexture3D , :IndexedFaceSet , :IndexedLineSet , :IndexedQuadSet , :IndexedTriangleFanSet , :IndexedTriangleSet , :IndexedTriangleStripSet , :Inline , :IntegerSequencer , :IntegerTrigger , :IsoSurfaceVolumeData , :KeySensor , :Layer , :LayerSet , :Layout , :LayoutGroup , :LayoutLayer , :LinePickSensor , :LineProperties , :LineSet , :ListenerPointSource , :LoadSensor , :LocalFog , :LOD , :Material , :Matrix3VertexAttribute , :Matrix4VertexAttribute , :MetadataBoolean , :MetadataDouble , :MetadataFloat , :MetadataInteger , :MetadataString , :MicrophoneSource , :MotorJoint , :MovieTexture , :MultiTexture , :MultiTextureCoordinate , :MultiTextureTransform , :NavigationInfo , :Normal , :NormalInterpolator , :NurbsCurve , :NurbsCurve2D , :NurbsOrientationInterpolator , :NurbsPatchSurface , :NurbsPositionInterpolator , :NurbsSet , :NurbsSurfaceInterpolator , :NurbsSweptSurface , :NurbsSwungSurface , :NurbsTextureCoordinate , :NurbsTrimmedSurface , :OpacityMapVolumeStyle , :OrientationChaser , :OrientationDamper , :OrientationInterpolator , :OrthoViewpoint , :OscillatorSource , :ParticleSystem , :PeriodicWave , :PhysicalMaterial , :PickableGroup , :PixelTexture , :PixelTexture3D , :PlaneSensor , :PointEmitter , :PointLight , :PointPickSensor , :PointProperties , :PointSet , :Polyline2D , :PolylineEmitter , :Polypoint2D , :PositionChaser , :PositionChaser2D , :PositionDamper , :PositionDamper2D , :PositionInterpolator , :PositionInterpolator2D , :PrimitivePickSensor , :ProgramShader , :ProjectionVolumeStyle , :ProtoInstance , :ProximitySensor , :QuadSet , :ReceiverPdu , :Rectangle2D , :RigidBody , :RigidBodyCollection , :ScalarChaser , :ScalarDamper , :ScalarInterpolator , :ScreenFontStyle , :ScreenGroup , :Script , :SegmentedVolumeData , :ShadedVolumeStyle , :ShaderPart , :ShaderProgram , :Shape , :SignalPdu , :SilhouetteEnhancementVolumeStyle , :SingleAxisHingeJoint , :SliderJoint , :Sound , :SpatialSound , :Sphere , :SphereSensor , :SplinePositionInterpolator , :SplinePositionInterpolator2D , :SplineScalarInterpolator , :SpotLight , :SquadOrientationInterpolator , :StaticGroup , :StreamAudioDestination , :StreamAudioSource , :StringSensor , :SurfaceEmitter , :Switch , :TexCoordChaser2D , :TexCoordDamper2D , :Text , :TextureBackground , :TextureCoordinate , :TextureCoordinate3D , :TextureCoordinate4D , :TextureCoordinateGenerator , :TextureProjector , :TextureProjectorParallel , :TextureProperties , :TextureTransform , :TextureTransform3D , :TextureTransformMatrix3D , :TimeSensor , :TimeTrigger , :ToneMappedVolumeStyle , :TouchSensor , :Transform , :TransformSensor , :TransmitterPdu , :TriangleFanSet , :TriangleSet , :TriangleSet2D , :TriangleStripSet , :TwoSidedMaterial , :UniversalJoint , :UnlitMaterial , :Viewpoint , :ViewpointGroup , :Viewport , :VisibilitySensor , :VolumeData , :VolumeEmitter , :VolumePickSensor , :WaveShaper , :WindPhysicsModel , :WorldInfo ;
@@ -3512,7 +3520,7 @@
 :X3DNurbsSurfaceGeometryNode a owl:Class ;
   rdfs:subClassOf :X3DParametricGeometryNode ;
   rdfs:label "Abstract geometry type for all types of NURBS surfaces." .
-:controlPoint a owl:DatatypeProperty ;
+:hasControlPoint a owl:ObjectProperty ;
   rdfs:label "X3DNurbsSurfaceGeometryNode field controlPoint is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DNurbsSurfaceGeometryNode , :NurbsPatchSurface , :NurbsTrimmedSurface ;
@@ -3524,7 +3532,7 @@
   rdfs:domain :X3DNurbsSurfaceGeometryNode , :NurbsPatchSurface , :NurbsTrimmedSurface ;
   rdfs:range :SFBool ;
   :solidDefault xsd:true .
-:texCoord a owl:DatatypeProperty ;
+:hasTexCoord a owl:ObjectProperty ;
   rdfs:label "X3DNurbsSurfaceGeometryNode field texCoord is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DNurbsSurfaceGeometryNode , :NurbsPatchSurface , :NurbsTrimmedSurface ;
@@ -3721,19 +3729,19 @@
   rdfs:domain :X3DPickSensorNode , :LinePickSensor , :PointPickSensor , :PrimitivePickSensor , :VolumePickSensor ;
   rdfs:range :pickableObjectTypeValues ;
   :objectTypeDefault ( "ALL" ) .
-:pickedGeometry a owl:DatatypeProperty ;
+:hasPickedGeometry a owl:ObjectProperty ;
   rdfs:label "X3DPickSensorNode field pickedGeometry is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeOutputOnly ;
   rdfs:domain :X3DPickSensorNode ;
   rdfs:range :X3DChildNode ;
   rdfs:subPropertyOf :hasChild .
-:pickingGeometry a owl:DatatypeProperty ;
+:hasPickingGeometry a owl:ObjectProperty ;
   rdfs:label "X3DPickSensorNode field pickingGeometry is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DPickSensorNode , :LinePickSensor , :PointPickSensor , :PrimitivePickSensor , :VolumePickSensor ;
   rdfs:range :X3DGeometryNode ;
   rdfs:subPropertyOf :hasChild .
-:pickTarget a owl:DatatypeProperty ;
+:hasPickTarget a owl:ObjectProperty ;
   rdfs:label "X3DPickSensorNode field pickTarget is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DPickSensorNode , :LinePickSensor , :PointPickSensor , :PrimitivePickSensor , :VolumePickSensor ;
@@ -3797,13 +3805,13 @@
 :X3DRigidJointNode a owl:Class ;
   rdfs:subClassOf :X3DNode ;
   rdfs:label "The X3DRigidJointNode abstract node type is the base type for all joint types." .
-:body1 a owl:DatatypeProperty ;
+:hasBody1 a owl:ObjectProperty ;
   rdfs:label "X3DRigidJointNode field body1 is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DRigidJointNode , :BallJoint , :DoubleAxisHingeJoint , :MotorJoint , :SingleAxisHingeJoint , :SliderJoint , :UniversalJoint ;
   rdfs:range :RigidBody ;
   rdfs:subPropertyOf :hasChild .
-:body2 a owl:DatatypeProperty ;
+:hasBody2 a owl:ObjectProperty ;
   rdfs:label "X3DRigidJointNode field body2 is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DRigidJointNode , :BallJoint , :DoubleAxisHingeJoint , :MotorJoint , :SingleAxisHingeJoint , :SliderJoint , :UniversalJoint ;
@@ -3956,7 +3964,7 @@
   rdfs:subClassOf :X3DChildNode ;
   rdfs:subClassOf :X3DBoundedObject ;
   rdfs:label "Base type for all Shape nodes." .
-:appearance a owl:DatatypeProperty ;
+:hasAppearance a owl:ObjectProperty ;
   rdfs:label "X3DShapeNode field appearance is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DShapeNode , :ParticleSystem , :Shape ;
@@ -3986,7 +3994,7 @@
   rdfs:domain :X3DShapeNode , :ParticleSystem , :Shape ;
   rdfs:range :SFBool ;
   :castShadowDefault xsd:true .
-:geometry a owl:DatatypeProperty ;
+:hasGeometry a owl:ObjectProperty ;
   rdfs:label "X3DShapeNode field geometry is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DShapeNode , :Shape ;
@@ -4263,7 +4271,7 @@
   rdfs:domain :X3DTexture2DNode , :ImageTexture , :MovieTexture , :PixelTexture ;
   rdfs:range :SFBool ;
   :repeatTDefault xsd:true .
-:textureProperties a owl:DatatypeProperty ;
+:hasTextureProperties a owl:ObjectProperty ;
   rdfs:label "X3DTexture2DNode field textureProperties is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInitializeOnly ;
   rdfs:domain :X3DTexture2DNode , :ImageTexture , :PixelTexture ;
@@ -4299,7 +4307,7 @@
   rdfs:domain :X3DTexture3DNode , :ComposedTexture3D , :ImageTexture3D , :PixelTexture3D ;
   rdfs:range :SFBool ;
   :repeatTDefault xsd:false .
-:textureProperties a owl:DatatypeProperty ;
+:hasTextureProperties a owl:ObjectProperty ;
   rdfs:label "X3DTexture3DNode field textureProperties is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInitializeOnly ;
   rdfs:domain :X3DTexture3DNode , :ComposedTexture3D , :ImageTexture3D , :PixelTexture3D ;
@@ -4389,7 +4397,7 @@
 # :on inheritedFrom=X3DLightNode with accessType=inputOutput, type=SFBool, default=true
 # :shadowIntensity inheritedFrom=X3DLightNode with accessType=inputOutput, type=SFFloat, default=1
 # :shadows inheritedFrom=X3DLightNode with accessType=inputOutput, type=SFBool, default=false
-:texture a owl:DatatypeProperty ;
+:hasTexture a owl:ObjectProperty ;
   rdfs:label "X3DTextureProjectorNode field texture is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DTextureProjectorNode , :TextureProjector , :TextureProjectorParallel ;
@@ -4544,7 +4552,7 @@
   rdfs:domain :X3DViewpointNode , :GeoViewpoint , :OrthoViewpoint , :Viewpoint ;
   rdfs:range :SFBool ;
   :jumpDefault xsd:true .
-:navigationInfo a owl:DatatypeProperty ;
+:hasNavigationInfo a owl:ObjectProperty ;
   rdfs:label "X3DViewpointNode field navigationInfo is implemented by multiple nodes." ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :X3DViewpointNode , :GeoViewpoint , :OrthoViewpoint , :Viewpoint ;
@@ -5055,7 +5063,7 @@
 
 :ProtoDeclare a owl:Class ;
   rdfs:subClassOf :X3DStatement ;
-  rdfs:label "ProtoDeclare defines new Prototype nodes. Nested ProtoDeclares and ProtoInstances are allowed by the specification." .
+  rdfs:label "ProtoDeclare defines new Prototype nodes. Nested ProtoDeclares and ProtoInstances are allowed by the X3D Architecture specification." .
 :appinfo a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :ProtoDeclare ;
@@ -9679,12 +9687,12 @@
 
 :HAnimDisplacer a owl:Class ;
   rdfs:subClassOf :X3DGeometricPropertyNode ;
-  rdfs:label "HAnimDisplacer nodes alter the shape of coordinate-based geometry within parent HAnimJoint or HAnimSegment nodes." .
+  rdfs:label "HAnimDisplacer nodes alter the shape of coordinate-based geometry within HAnim nodes." .
 :coordIndex a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimDisplacer ;
   rdfs:range :MFInt32 ;
-  rdfs:label "Defines index values into the parent HAnimSegment or HAnimBody/HAnimHumanoid coordinate array for the mesh of vertices affected by this HAnimDisplacer." .
+  rdfs:label "Defines index values into the parent HAnimJoint or ancestor HAnimHumanoid coordinate array for the mesh of vertices affected by this HAnimDisplacer." .
 :description a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimDisplacer ;
@@ -9732,6 +9740,15 @@
   rdfs:domain :HAnimHumanoid ;
   rdfs:range :SFString ;
   rdfs:label "Author-provided prose that describes intended purpose of this node." .
+:hasDisplacers a owl:ObjectProperty ;
+  rdfs:subPropertyOf :accessTypeInputOutput ;
+  rdfs:domain :HAnimHumanoid ;
+  rdfs:range :HAnimDisplacer ;
+  rdfs:subPropertyOf :hasChild ;
+  rdfs:label "Contains zero or more HAnimDisplacer nodes that can animate the HAnimHumanoid skinCoord field." .
+:fieldDisplacersHasParentHAnimHumanoid a owl:ObjectProperty ;
+  owl:inverseOf :hasDisplacers ;
+  rdfs:subPropertyOf :hasParentHAnimHumanoid .
 :info a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimHumanoid ;
@@ -9757,7 +9774,7 @@
   rdfs:domain :HAnimHumanoid ;
   rdfs:range :HAnimJoint ;
   rdfs:subPropertyOf :hasChild ;
-  rdfs:label "The joints field contains a list of USE references for all HAnimJoint node instances found within the preceding skeleton hierarchy." .
+  rdfs:label "(Deprecated) The joints field contains a list of USE references for all HAnimJoint node instances found within the preceding skeleton hierarchy." .
 :fieldJointsHasParentHAnimHumanoid a owl:ObjectProperty ;
   owl:inverseOf :hasJoints ;
   rdfs:subPropertyOf :hasParentHAnimHumanoid .
@@ -9809,7 +9826,7 @@
   rdfs:domain :HAnimHumanoid ;
   rdfs:range :HAnimSegment ;
   rdfs:subPropertyOf :hasChild ;
-  rdfs:label "The segments field contains a list of USE references for all HAnimSegment node instances found within the preceding skeleton hierarchy." .
+  rdfs:label "(Deprecated) The segments field contains a list of USE references for all HAnimSegment node instances found within the preceding skeleton hierarchy." .
 :fieldSegmentsHasParentHAnimHumanoid a owl:ObjectProperty ;
   owl:inverseOf :hasSegments ;
   rdfs:subPropertyOf :hasParentHAnimHumanoid .
@@ -9818,7 +9835,7 @@
   rdfs:domain :HAnimHumanoid ;
   rdfs:range :HAnimSite ;
   rdfs:subPropertyOf :hasChild ;
-  rdfs:label "sites field contains a list of USE references for all HAnimSite node instances found within the preceding skeleton hierarchy." .
+  rdfs:label "(Deprecated) sites field contains a list of USE references for all HAnimSite node instances found within the preceding skeleton hierarchy." .
 :fieldSitesHasParentHAnimHumanoid a owl:ObjectProperty ;
   owl:inverseOf :hasSites ;
   rdfs:subPropertyOf :hasParentHAnimHumanoid .
@@ -9892,8 +9909,7 @@
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimHumanoid ;
   rdfs:range :hanimVersionChoices ;
-  rdfs:label "HAnimHumanoid version, where allowed value is 2." ;
-  :versionDefault "2.0" .
+  rdfs:label "HAnimHumanoid version is required, where allowed value is 2." .
 :hasViewpoints a owl:ObjectProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimHumanoid ;
@@ -9913,35 +9929,20 @@
 # :style inheritedFrom=X3DNode with accessType=inputOutput, type=SFString
 
 :HAnimJoint a owl:Class ;
-  rdfs:subClassOf :X3DChildNode ;
+  rdfs:subClassOf :X3DGroupingNode ;
   rdfs:subClassOf :X3DBoundedObject ;
   rdfs:label "HAnimJoint node can represent each joint in a body." .
-:hasAddChildren a owl:ObjectProperty ;
-  rdfs:subPropertyOf :accessTypeInputOnly ;
-  rdfs:domain :HAnimJoint ;
-  rdfs:range  [ owl:unionOf (:HAnimJoint :HAnimSegment) ] ;
-  rdfs:subPropertyOf :hasChild .
-:fieldAddChildrenHasParentHAnimJoint a owl:ObjectProperty ;
-  owl:inverseOf :hasAddChildren ;
-  rdfs:subPropertyOf :hasParentHAnimJoint .
-# :bboxCenter inheritedFrom=X3DBoundedObject with accessType=initializeOnly, type=SFVec3f, default=0 0 0
-# :bboxDisplay inheritedFrom=X3DBoundedObject with accessType=inputOutput, type=SFBool, default=false
-# :bboxSize inheritedFrom=X3DBoundedObject with accessType=initializeOnly, type=SFVec3f, default=-1 -1 -1
+# :addChildren inheritedFrom=X3DGroupingNode with accessType=inputOnly, type=MFNode
+# :bboxCenter inheritedFrom=X3DGroupingNode with accessType=initializeOnly, type=SFVec3f, default=0 0 0
+# :bboxDisplay inheritedFrom=X3DGroupingNode with accessType=inputOutput, type=SFBool, default=false
+# :bboxSize inheritedFrom=X3DGroupingNode with accessType=initializeOnly, type=SFVec3f, default=-1 -1 -1
 :center a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimJoint ;
   rdfs:range :SFVec3f ;
   rdfs:label "Translation offset from origin of local coordinate system." ;
   :centerDefault ( 0 0 0 ) .
-:hasChildren a owl:ObjectProperty ;
-  rdfs:subPropertyOf :accessTypeInputOutput ;
-  rdfs:domain :HAnimJoint ;
-  rdfs:range  [ owl:unionOf (:HAnimJoint :HAnimSegment) ] ;
-  rdfs:subPropertyOf :hasChild ;
-  rdfs:label "Grouping nodes contain an ordered list of children nodes." .
-:fieldChildrenHasParent a owl:ObjectProperty ;
-  owl:inverseOf :hasChildren ;
-  rdfs:subPropertyOf :hasParentHAnimJoint .
+# :children inheritedFrom=X3DGroupingNode with accessType=inputOutput, type=MFNode
 :description a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimJoint ;
@@ -9973,14 +9974,7 @@
   rdfs:domain :HAnimJoint ;
   rdfs:range :hanimJointNameValues ; # alternate enumeration values allowed, baseType xs:NMTOKEN ;
   rdfs:label "Unique name attribute must be defined so that HAnimJoint node can be identified at run time for animation purposes." .
-:hasRemoveChildren a owl:ObjectProperty ;
-  rdfs:subPropertyOf :accessTypeInputOnly ;
-  rdfs:domain :HAnimJoint ;
-  rdfs:range  [ owl:unionOf (:HAnimJoint :HAnimSegment) ] ;
-  rdfs:subPropertyOf :hasChild .
-:fieldRemoveChildrenHasParentHAnimJoint a owl:ObjectProperty ;
-  owl:inverseOf :hasRemoveChildren ;
-  rdfs:subPropertyOf :hasParentHAnimJoint .
+# :removeChildren inheritedFrom=X3DGroupingNode with accessType=inputOnly, type=MFNode
 :rotation a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimJoint ;
@@ -10027,7 +10021,7 @@
   rdfs:range :MFFloat ;
   rdfs:label "Upper limit for maximum joint rotation in radians." ;
   :ulimitDefault ( 0 0 0 ) .
-# :visible inheritedFrom=X3DBoundedObject with accessType=inputOutput, type=SFBool, default=true
+# :visible inheritedFrom=X3DGroupingNode with accessType=inputOutput, type=SFBool, default=true
 # :DEF inheritedFrom=X3DNode with accessType=inputOutput, type=SFString, baseType=xsd:ID
 # :USE inheritedFrom=X3DNode with accessType=inputOutput, type=SFString, baseType=xsd:IDREF
 # :hasIS inheritedFrom=X3DNode with accessType=inputOutput, type=SFNode, default=NULL
@@ -10228,11 +10222,29 @@
   rdfs:label "Default location of this HAnimSite, i." ;
   :centerDefault ( 0 0 0 ) .
 # :children inheritedFrom=X3DGroupingNode with accessType=inputOutput, type=MFNode
+:hasCoord a owl:ObjectProperty ;
+  rdfs:subPropertyOf :accessTypeInputOutput ;
+  rdfs:domain :HAnimSite ;
+  rdfs:range :X3DCoordinateNode ;
+  rdfs:subPropertyOf :hasChild ;
+  rdfs:label "the coord field is used for HAnimSite objects that have deformable meshes and shall contain coordinates referenced from the mesh in the current object." .
+:fieldCoordHasParentHAnimSite a owl:ObjectProperty ;
+  owl:inverseOf :hasCoord ;
+  rdfs:subPropertyOf :hasParentHAnimSite .
 :description a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimSite ;
   rdfs:range :SFString ;
   rdfs:label "Author-provided prose that describes intended purpose of this node." .
+:hasDisplacers a owl:ObjectProperty ;
+  rdfs:subPropertyOf :accessTypeInputOutput ;
+  rdfs:domain :HAnimSite ;
+  rdfs:range :HAnimDisplacer ;
+  rdfs:subPropertyOf :hasChild ;
+  rdfs:label "the displacers field stores HAnimDisplacer objects for a particular HAnimJoint object." .
+:fieldDisplacersHasParentHAnimSite a owl:ObjectProperty ;
+  owl:inverseOf :hasDisplacers ;
+  rdfs:subPropertyOf :hasParentHAnimSite .
 :name a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :HAnimSite ;
@@ -11213,7 +11225,7 @@
 
 :LoadSensor a owl:Class ;
   rdfs:subClassOf :X3DNetworkSensorNode ;
-  rdfs:label "LoadSensor generates events as watchList child nodes are either loaded or fail to load." .
+  rdfs:label "LoadSensor generates events as children (watchList in X3Dv3) child nodes are either loaded or fail to load." .
 :hasChildren a owl:ObjectProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :LoadSensor ;
@@ -11236,7 +11248,7 @@
   rdfs:subPropertyOf :accessTypeOutputOnly ;
   rdfs:domain :LoadSensor ;
   rdfs:range :SFBool ;
-  rdfs:label "Notify when all watchList child nodes are loaded, or at least one has failed." .
+  rdfs:label "Notify when all children/watchList child nodes are loaded, or at least one has failed." .
 :loadTime a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeOutputOnly ;
   rdfs:domain :LoadSensor ;
@@ -11587,7 +11599,7 @@
   rdfs:domain :MetadataSet ;
   rdfs:range :X3DMetadataObject ;
   rdfs:subPropertyOf :hasChild ;
-  rdfs:label "The value field provides a list of X3DMetadataObject nodes whose meaning is determined by the name field." .
+  rdfs:label "The value field provides a list of X3DMetadataObject nodes whose meaning is each determined by their respective name field." .
 :fieldValueHasParentMetadataSet a owl:ObjectProperty ;
   owl:inverseOf :hasValue ;
   rdfs:subPropertyOf :hasParentMetadataSet .
@@ -11871,7 +11883,7 @@
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :MultiTexture ;
   rdfs:range :multiTextureFunctionValues ; # alternate enumeration values allowed, baseType MFString ;
-  rdfs:label "function operators COMPLEMENT or ALPHAREPLICATE can be applied after the mode blending operation." .
+  rdfs:label "function operators COMPLEMENT or ALPHA_REPLICATE can be applied after the mode blending operation." .
 :mode a owl:DatatypeProperty ;
   rdfs:subPropertyOf :accessTypeInputOutput ;
   rdfs:domain :MultiTexture ;

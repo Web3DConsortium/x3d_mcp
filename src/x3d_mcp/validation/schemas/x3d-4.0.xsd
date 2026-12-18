@@ -6,7 +6,9 @@
   <xs:include schemaLocation="x3d-4.0-Web3dExtensionsPublic.xsd"/>
   <xs:include schemaLocation="x3d-4.0-Web3dExtensionsPrivate.xsd"/>
   <!-- https://stackoverflow.com/questions/2120562/what-is-this-xsd-import-namespace-for -->
-  <xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="xmldsig-core-schema.xsd"/>
+  <!-- https://www.w3.org/TR/xmldsig-core1/ -->
+  <xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="http://www.w3.org/TR/xmldsig-core/xmldsig-core-schema.xsd"/>
+  <!-- <xs:import namespace="http://www.w3.org/2000/09/xmldsig#" schemaLocation="http://www.w3.org/TR/2002/REC-xmldsig-core-20020212/xmldsig-core-schema.xsd"/> -->
   <!--======================================================================-->
   <xs:annotation>
     <xs:appinfo>XML Schema for the Extensible 3D (X3D) Graphics Specification tagset</xs:appinfo>
@@ -1800,7 +1802,7 @@ Open-source license:
           <xs:appinfo>The system will normally calculate the friction direction vector that is perpendicular to the contact normal. This setting indicates that the user-supplied value in this contact should be used.</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value='"FRICTION_COEFFICIENT-2"'>
+      <xs:enumeration value='"FRICTION_COEFFICIENT_2"'>
         <xs:annotation>
           <xs:appinfo>Apply frictionCoefficients values</xs:appinfo>
         </xs:annotation>
@@ -1815,22 +1817,22 @@ Open-source license:
           <xs:appinfo>Apply softnessConstantForceMix value</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value='"SPEED-1"'>
+      <xs:enumeration value='"SPEED_1"'>
         <xs:annotation>
           <xs:appinfo>Apply first component of surfaceSpeed array</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value='"SPEED-2"'>
+      <xs:enumeration value='"SPEED_2"'>
         <xs:annotation>
           <xs:appinfo>Apply second component of surfaceSpeed array</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value='"SLIP-1"'>
+      <xs:enumeration value='"SLIP_1"'>
         <xs:annotation>
           <xs:appinfo>Apply first component of slipFactors array</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
-      <xs:enumeration value='"SLIP-2"'>
+      <xs:enumeration value='"SLIP_2"'>
         <xs:annotation>
           <xs:appinfo>Apply second component of slipFactors array</xs:appinfo>
         </xs:annotation>
@@ -2383,7 +2385,7 @@ Open-source license:
   </xs:simpleType>
   <xs:simpleType name="containerFieldChoicesAudioGraph">
     <xs:annotation>
-      <xs:appinfo>containerFieldChoicesAudioClip lists the allowed containerField enumeration values for AudioClip node: 
+      <xs:appinfo>containerFieldChoicesAudioGraph lists the allowed containerField enumeration values for audio graph nodes: 
         default "children" if parent is part of audio graph, "source" if parent node is Sound node, 
         otherwise "outputs" signal is provided to this node by parent ChannelSplitter node.</xs:appinfo>
       <xs:documentation source="https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#containerField"/>
@@ -2494,7 +2496,7 @@ Open-source license:
       </xs:enumeration>
       <xs:enumeration value="joints">
         <xs:annotation>
-          <xs:appinfo>parent node is HAnimHumanoid, typically as a USE node</xs:appinfo>
+          <xs:appinfo>parent node is HAnimHumanoid, typically as a USE node (deprecated X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="skeleton">
@@ -2535,7 +2537,7 @@ Open-source license:
       </xs:enumeration>
       <xs:enumeration value="segments">
         <xs:annotation>
-          <xs:appinfo>parent node is HAnimHumanoid, typically as a USE node</xs:appinfo>
+          <xs:appinfo>parent node is HAnimHumanoid, typically as a USE node (deprecated X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
     </xs:restriction>
@@ -2553,7 +2555,7 @@ Open-source license:
       </xs:enumeration>
       <xs:enumeration value="sites">
         <xs:annotation>
-          <xs:appinfo>parent node is HAnimHumanoid, typically as a USE node</xs:appinfo>
+          <xs:appinfo>parent node is HAnimHumanoid, typically as a USE node (deprecated X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="skeleton">
@@ -2582,6 +2584,24 @@ Open-source license:
       <xs:enumeration value="value">
         <xs:annotation>
           <xs:appinfo>parent node is MetadataSet, this node is providing information as part of a MetadataSet collection.</xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+    </xs:restriction>
+  </xs:simpleType>
+  <xs:simpleType name="containerFieldChoicesNavigationInfo">
+    <xs:annotation>
+      <xs:appinfo>containerFieldChoicesNavigationInfo lists the allowed containerField enumeration values for NavigationInfo nodes: "navigationInfo" ifsupporting a parent X3DViewpointNode, otherwise default "children".</xs:appinfo>
+      <xs:documentation source="https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#containerField"/>
+    </xs:annotation>
+    <xs:restriction base="xs:NMTOKEN">
+      <xs:enumeration value="children">
+        <xs:annotation>
+          <xs:appinfo>this node provides navigation information for its parent node.</xs:appinfo>
+        </xs:annotation>
+      </xs:enumeration>
+      <xs:enumeration value="navigationInfo">
+        <xs:annotation>
+          <xs:appinfo>this node provides navigation information for its parent X3DViewpointNode.</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
     </xs:restriction>
@@ -3246,7 +3266,7 @@ Open-source license:
       </xs:enumeration>
       <xs:enumeration value="MFMatrix4d">
         <xs:annotation>
-          <xs:appinfo>Multiple Field (list) 4×4 matric3w of double-precision floating point numbers</xs:appinfo>
+          <xs:appinfo>Multiple Field (list) 4×4 matrix of double-precision floating point numbers</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="SFMatrix4f">
@@ -3581,14 +3601,14 @@ Open-source license:
     <xs:restriction base="xs:NMTOKEN">
       <xs:enumeration value="BOUNDS">
         <xs:annotation>
-          <xs:appinfo>TODO undefined in X3D specification</xs:appinfo>
-          <xs:documentation source="https://www.web3d.org/member-only/mantis/view.php?id=1294"/>
+          <xs:appinfo>When testing intersections, BOUNDS indicates that the pickingGeometry is intersected with the bounding box of the pickable object</xs:appinfo>
+          <xs:documentation source="https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/picking.html#X3DPickSensorNode"/>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="GEOMETRY">
         <xs:annotation>
-          <xs:appinfo>TODO undefined in X3D specification</xs:appinfo>
-          <xs:documentation source="https://www.web3d.org/member-only/mantis/view.php?id=1294"/>
+          <xs:appinfo>When testing intersections, GEOMETRY indicates that the pickingGeometry is intersected with the geometry of the pickable object</xs:appinfo>
+          <xs:documentation source="https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/picking.html#X3DPickSensorNode"/>
         </xs:annotation>
       </xs:enumeration>
     </xs:restriction>
@@ -4346,7 +4366,7 @@ Open-source license:
   </xs:simpleType>
   <xs:simpleType name="multiTextureModeValues">
     <xs:annotation>
-      <xs:appinfo>multiTextureModeValues are supported enumeration values for the MultiTexture mode attribute, one per each texture. Multiple optional values, but cannot be extended.</xs:appinfo>
+      <xs:appinfo>multiTextureModeValues are supported enumeration values for the MultiTexture mode attribute, one per each texture. Multiple optional values, but cannot be extended. (Note: underscores inserted in X3D 4.1 for consistency)</xs:appinfo>
       <xs:documentation source="https://www.web3d.org/specifications/X3Dv4/ISO-IEC19775-1v4-IS/Part01/components/texturing.html#t-MultitextureModes"/>
     </xs:annotation>
     <xs:restriction base="MFString">
@@ -4845,22 +4865,22 @@ Open-source license:
       </xs:enumeration>
       <xs:enumeration value="CAMERASPACENORMAL">
         <xs:annotation>
-          <xs:appinfo>Use vertex normal, transformed to camera space, as input texture coordinates</xs:appinfo>
+          <xs:appinfo>Use vertex normal, transformed to camera space, as input texture coordinates. (underscores inserted in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="CAMERASPACEPOSITION">
         <xs:annotation>
-          <xs:appinfo>Use vertex position, transformed to camera space, as input texture coordinates</xs:appinfo>
+          <xs:appinfo>Use vertex position, transformed to camera space, as input texture coordinates. (underscores inserted in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="CAMERASPACEREFLECTIONVECTOR">
         <xs:annotation>
-          <xs:appinfo>Use reflection vector, transformed to camera space, as input texture coordinates</xs:appinfo>
+          <xs:appinfo>Use reflection vector, transformed to camera space, as input texture coordinates. (underscores inserted in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="SPHERE-LOCAL">
         <xs:annotation>
-          <xs:appinfo>Sphere mapping but in local coordinates</xs:appinfo>
+          <xs:appinfo>Sphere mapping but in local coordinates. (underscores used in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="COORD">
@@ -4870,7 +4890,7 @@ Open-source license:
       </xs:enumeration>
       <xs:enumeration value="COORD-EYE">
         <xs:annotation>
-          <xs:appinfo>Use vertex coordinates transformed to camera space</xs:appinfo>
+          <xs:appinfo>Use vertex coordinates transformed to camera space. (underscores used in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="NOISE">
@@ -4880,17 +4900,17 @@ Open-source license:
       </xs:enumeration>
       <xs:enumeration value="NOISE-EYE">
         <xs:annotation>
-          <xs:appinfo>Apply Perlin solid noise function on vertex coordinates transformed to camera space</xs:appinfo>
+          <xs:appinfo>Apply Perlin solid noise function on vertex coordinates transformed to camera space. (Underscores used in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="SPHERE-REFLECT">
         <xs:annotation>
-          <xs:appinfo>similar to CAMERASPACEREFLECTIONVECTOR with optional index of refraction</xs:appinfo>
+          <xs:appinfo>similar to CAMERASPACEREFLECTIONVECTOR with optional index of refraction. (Underscores used in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
       <xs:enumeration value="SPHERE-REFLECT-LOCAL">
         <xs:annotation>
-          <xs:appinfo>Similar to SPHERE-REFLECT transformed to camera space</xs:appinfo>
+          <xs:appinfo>Similar to SPHERE-REFLECT transformed to camera space. (Underscores used in X3D 4.1)</xs:appinfo>
         </xs:annotation>
       </xs:enumeration>
     </xs:restriction>
@@ -12297,7 +12317,7 @@ Open-source license:
               </xs:restriction>
             </xs:simpleType>
           </xs:attribute>
-          <xs:attribute name="containerField" type="xs:NMTOKEN" default="children"/>
+          <xs:attribute name="containerField" type="containerFieldChoicesNavigationInfo" default="children"/>
         </xs:extension>
       </xs:complexContent>
     </xs:complexType>
@@ -13626,7 +13646,12 @@ Open-source license:
       <xs:complexContent>
         <xs:extension base="X3DStatement">
           <xs:attribute name="inlineDEF" type="xs:IDREF" use="required"/>
-          <xs:attribute name="importedDEF" type="xs:NMTOKEN" use="required"/>
+          <xs:attribute name="importedDEF" type="xs:NMTOKEN" use="required">
+            <xs:annotation>
+                <xs:appinfo>Preferred type is xs:ID (since it can be used in ROUTE if no AS provided) but importedDEF might duplicate DEF in current scene</xs:appinfo>
+                <!-- also can't have two xs:ID attributes in a single element (IMPORT) -->
+            </xs:annotation>
+          </xs:attribute>
           <xs:attribute name="AS" type="xs:ID"/>
         </xs:extension>
       </xs:complexContent>
@@ -13697,8 +13722,18 @@ Open-source license:
           <xs:attribute name="accessType" type="accessTypeChoices" use="required"/>
           <xs:attribute name="type" type="SFString" use="required"/>
           <xs:attribute name="value" type="SFString"/>
-          <xs:attribute name="appinfo" type="SFString"/>
-          <xs:attribute name="documentation" type="SFString"/>
+          <xs:attribute name="appinfo" type="SFString">
+            <xs:annotation>
+                <xs:appinfo>Application information to provide simple description usable as a tooltip, similar to XML Schema appinfo element.</xs:appinfo>
+                <xs:documentation source="https://www.w3.org/TR/xmlschema-0/#CommVers"/>
+            </xs:annotation>
+          </xs:attribute>
+          <xs:attribute name="documentation" type="SFString">
+            <xs:annotation>
+                <xs:appinfo>Documentation url for further information, similar to XML Schema documentation element.</xs:appinfo>
+                <xs:documentation source="https://www.w3.org/TR/xmlschema-0/#CommVers"/>
+            </xs:annotation>
+          </xs:attribute>
         </xs:extension>
       </xs:complexContent>
     </xs:complexType>
@@ -13826,8 +13861,18 @@ Open-source license:
             </xs:annotation>
           </xs:attribute>
           <xs:attribute name="url" type="MFString" use="required"/>
-          <xs:attribute name="appinfo" type="SFString"/>
-          <xs:attribute name="documentation" type="SFString"/>
+          <xs:attribute name="appinfo" type="SFString">
+            <xs:annotation>
+                <xs:appinfo>Application information to provide simple description usable as a tooltip, similar to XML Schema appinfo element.</xs:appinfo>
+                <xs:documentation source="https://www.w3.org/TR/xmlschema-0/#CommVers"/>
+            </xs:annotation>
+          </xs:attribute>
+          <xs:attribute name="documentation" type="SFString">
+            <xs:annotation>
+                <xs:appinfo>Documentation url for further information, similar to XML Schema documentation element.</xs:appinfo>
+                <xs:documentation source="https://www.w3.org/TR/xmlschema-0/#CommVers"/>
+            </xs:annotation>
+          </xs:attribute>
         </xs:extension>
       </xs:complexContent>
     </xs:complexType>
@@ -13840,7 +13885,7 @@ Open-source license:
         <xs:attribute name="additionalInterface" type="xs:string" default="X3DChildNode"/>
         <xs:attribute name="componentName" type="componentNameChoices" fixed="Core"/>
         <xs:attribute name="componentLevel" type="xs:positiveInteger" fixed="2"/>
-        ProtoDeclare defines new Prototype nodes.  Nested ProtoDeclares and ProtoInstances are allowed by the specification.
+        ProtoDeclare defines new Prototype nodes.  Nested ProtoDeclares and ProtoInstances are allowed by the X3D Architecture specification.
       </xs:appinfo>
       <xs:documentation source="https://www.web3d.org/documents/specifications/19776-1/V3.3/Part01/concepts.html#PrototypeAndFieldDeclarationSyntax"/>
     </xs:annotation>
@@ -13856,8 +13901,18 @@ Open-source license:
               <xs:documentation source="https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#NameTyping"/>
             </xs:annotation>
           </xs:attribute>
-          <xs:attribute name="appinfo" type="SFString"/>
-          <xs:attribute name="documentation" type="SFString"/>
+          <xs:attribute name="appinfo" type="SFString">
+            <xs:annotation>
+                <xs:appinfo>Application information to provide simple description usable as a tooltip, similar to XML Schema appinfo element.</xs:appinfo>
+                <xs:documentation source="https://www.w3.org/TR/xmlschema-0/#CommVers"/>
+            </xs:annotation>
+          </xs:attribute>
+          <xs:attribute name="documentation" type="SFString">
+            <xs:annotation>
+                <xs:appinfo>Documentation url for further information, similar to XML Schema documentation element.</xs:appinfo>
+                <xs:documentation source="https://www.w3.org/TR/xmlschema-0/#CommVers"/>
+            </xs:annotation>
+          </xs:attribute>
         </xs:extension>
       </xs:complexContent>
     </xs:complexType>
@@ -13928,7 +13983,6 @@ Open-source license:
           <xs:attribute name="name" type="xs:NMTOKEN" use="required">
             <xs:annotation>
               <xs:appinfo>name attribute is required in XML encoding, even if this is a USE node</xs:appinfo>
-              <!-- Design note: cannot REQUIRE @name field or else USE nodes incorrectly fail to validate -->
               <xs:documentation source="https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19776-1v4.0-WD1/Part01/concepts.html#ProtoInstanceAndFieldValueStatement"/>
             </xs:annotation>
           </xs:attribute>
@@ -20062,6 +20116,7 @@ Open-source license:
   <xs:element name="HAnimHumanoid">
     <xs:annotation>
       <xs:appinfo>
+        <xs:element name="displacers" type="MFNode" fixed="inputOutputField" default="HAnimDisplacer"/>
         <xs:element name="joints" type="MFNode" fixed="inputOutputField" default="HAnimJoint"/>
         <xs:element name="segments" type="MFNode" fixed="inputOutputField" default="HAnimSegment"/>
         <xs:element name="sites" type="MFNode" fixed="inputOutputField" default="HAnimSite"/>
@@ -20086,6 +20141,11 @@ Open-source license:
       <xs:complexContent>
         <xs:extension base="X3DChildNode">
           <xs:sequence minOccurs="0" maxOccurs="unbounded">
+            <xs:element ref="HAnimDisplacer" minOccurs="0" maxOccurs="unbounded">
+              <xs:annotation>
+                <xs:documentation>displacers</xs:documentation>
+              </xs:annotation>
+            </xs:element>
             <xs:element ref="HAnimJoint" minOccurs="0" maxOccurs="unbounded">
               <xs:annotation>
                 <xs:documentation>SFNode skeleton, or MFNode joints (USE nodes)</xs:documentation>
@@ -20174,7 +20234,13 @@ Open-source license:
           <xs:attribute name="scaleOrientation" type="SFRotation" default="0 0 1 0"/>
           <xs:attribute name="skeletalConfiguration" type="SFString" default="BASIC"/>
           <xs:attribute name="translation" type="SFVec3f" default="0 0 0"/>
-          <xs:attribute name="version" type="hanimVersionChoices" default="2.0"/>
+          <xs:attribute name="version" type="hanimVersionChoices">
+            <xs:annotation>
+                <xs:appinfo>version attribute is ordinarily required, unless this is a USE node</xs:appinfo>
+                <!-- Design note: cannot REQUIRE @name field or else USE nodes incorrectly fail to validate -->
+                <xs:documentation source="https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#NameTyping"/>
+            </xs:annotation>
+        </xs:attribute>
           <xs:attribute name="containerField" type="xs:NMTOKEN" default="children"/>
         </xs:extension>
         <!-- multiple fields added in X3D version 4.0 -->
@@ -20196,12 +20262,8 @@ Open-source license:
     <xs:annotation>
       <xs:appinfo>
         <xs:attribute name="name" type="hanimJointNameValues"/>
-        <xs:element name="addChildren" type="MFNode" fixed="inputOnlyField" default="HAnimJoint|HAnimSegment"/>
-        <xs:element name="removeChildren" type="MFNode" fixed="inputOnlyField" default="HAnimJoint|HAnimSegment"/>
-        <xs:element name="children" type="MFNode" fixed="inputOutputField" default="HAnimJoint|HAnimSegment"/>
         <xs:element name="displacers" type="MFNode" fixed="inputOutputField" default="HAnimDisplacer"/>
         <xs:attribute name="additionalInterface" type="xs:string" default="X3DBoundedObject"/>
-        <!--<xs:attribute name="additionalInterface" type="xs:string" default="X3DGroupingNode"/> TODO fix construction collision -->
         <xs:attribute name="componentName" type="componentNameChoices" fixed="HAnim"/>
         <xs:attribute name="componentLevel" type="xs:positiveInteger" fixed="1"/>
         <!-- TODO Why is HAnimSite present in X3D 26.3.3? not listed in HAnim 6.3, but excluded in HAnim 4.6? -->
@@ -20211,29 +20273,14 @@ Open-source license:
     </xs:annotation>
     <xs:complexType>
       <xs:complexContent>
-        <xs:extension base="X3DChildNode">
+        <xs:extension base="X3DGroupingNode">
           <xs:choice minOccurs="0" maxOccurs="unbounded">
             <xs:annotation>
-              <xs:documentation>restricted version of X3DGroupingNode, content model is [HAnimJoint,HAnimSegment,HAnimSite] children and HAnimDisplacer displacers</xs:documentation>
+              <xs:documentation>extended version of X3DGroupingNode, content model adds [HAnimJoint,HAnimSegment,HAnimSite,Shape,Inline] children and HAnimDisplacer displacers</xs:documentation>
             </xs:annotation>
             <xs:element ref="HAnimDisplacer">
               <xs:annotation>
                 <xs:documentation>displacers</xs:documentation>
-              </xs:annotation>
-            </xs:element>
-            <xs:element ref="HAnimJoint">
-              <xs:annotation>
-                <xs:documentation>children</xs:documentation>
-              </xs:annotation>
-            </xs:element>
-            <xs:element ref="HAnimSegment">
-              <xs:annotation>
-                <xs:documentation>children</xs:documentation>
-              </xs:annotation>
-            </xs:element>
-            <xs:element ref="ProtoInstance">
-              <xs:annotation>
-                <xs:documentation>Appropriately typed substitution node</xs:documentation>
               </xs:annotation>
             </xs:element>
           </xs:choice>
@@ -20285,10 +20332,6 @@ Open-source license:
               </xs:appinfo>
             </xs:annotation>
           </xs:attribute>
-          <xs:attribute name="bboxCenter" type="SFVec3f" default="0 0 0"/>
-          <xs:attribute name="bboxSize" type="bboxSizeType" default="-1 -1 -1"/>
-          <xs:attribute name="bboxDisplay" type="SFBool" default="false"/>
-          <xs:attribute name="visible" type="SFBool" default="true"/>
           <xs:attribute name="containerField" type="containerFieldChoicesHAnimJoint" default="children"/>
         </xs:extension>
       </xs:complexContent>
@@ -20400,13 +20443,26 @@ Open-source license:
     <xs:complexType>
       <xs:complexContent>
         <xs:extension base="X3DGroupingNode">
-          <xs:sequence minOccurs="0" maxOccurs="unbounded">
-            <xs:annotation>
-              <xs:documentation>displacers</xs:documentation>
-            </xs:annotation>
-            <!-- TODO add child Coordinate SFNode? -->
-            <xs:element ref="HAnimDisplacer"/>
-          </xs:sequence>
+          <xs:sequence minOccurs="0" maxOccurs="1">
+              <!-- single coord Coordinate precedes displacers and other children nodes-->
+              <xs:choice minOccurs="0" maxOccurs="1">
+                <xs:annotation>
+                  <xs:documentation>coord</xs:documentation>
+                </xs:annotation>
+                <xs:element ref="Coordinate"/>
+                <xs:element ref="CoordinateDouble"/>
+              </xs:choice>
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+				<xs:annotation>
+                <xs:documentation>extended version of X3DGroupingNode, content model begins with Coordinate|CoordinateDouble then adds [HAnimJoint,HAnimSegment,HAnimSite,Shape,Inline] children and HAnimDisplacer displacers</xs:documentation>
+              </xs:annotation>
+              <xs:element ref="HAnimDisplacer">
+                <xs:annotation>
+				  <xs:documentation>displacers</xs:documentation>
+				</xs:annotation>
+              </xs:element>
+          </xs:choice>
+			  </xs:sequence>
           <xs:attribute name="name" type="xs:NMTOKEN">
             <xs:annotation>
               <xs:appinfo>name attribute is ordinarily required, unless this is a USE node</xs:appinfo>
@@ -20451,6 +20507,8 @@ Open-source license:
             <xs:documentation source="https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#NameTyping"/>
           </xs:annotation>
         </xs:attribute>
+        <xs:element name="coord" type="SFNode" fixed="inputOutputField" default="X3DCoordinateNode"/>
+		<xs:element name="displacers" type="MFNode" fixed="inputOutputField" default="HAnimDisplacer"/>
         <xs:attribute name="componentName" type="componentNameChoices" fixed="HAnim"/>
         <xs:attribute name="componentLevel" type="xs:positiveInteger" fixed="1"/>
       </xs:appinfo>
@@ -20460,6 +20518,17 @@ Open-source license:
     <xs:complexType>
       <xs:complexContent>
         <xs:extension base="X3DGroupingNode">
+            <xs:choice minOccurs="0" maxOccurs="unbounded">
+                <xs:annotation>
+                    <xs:documentation>extended version of X3DGroupingNode, content model begins with Coordinate|CoordinateDouble then adds [HAnimJoint,HAnimSegment,HAnimSite,Shape,Inline] children, Viewpoint, ViewpointGroup, and HAnimDisplacer displacers</xs:documentation>
+                </xs:annotation>
+                <xs:element ref="HAnimDisplacer">
+                    <xs:annotation>
+                        <xs:documentation>displacers</xs:documentation>
+                    </xs:annotation>
+                </xs:element>
+                <!-- also allowed: Viewpoint and ViewpointGroup -->
+            </xs:choice>
           <xs:attribute name="name" type="xs:NMTOKEN">
             <xs:annotation>
               <xs:appinfo>name attribute is ordinarily required, unless this is a USE node</xs:appinfo>
@@ -21931,7 +22000,11 @@ Open-source license:
   <xs:complexType name="X3DViewpointNode" abstract="true">
     <xs:annotation>
       <xs:appinfo>
-        <xs:attribute name="navigationInfo" type="SFNode" fixed="inputOutputField" default="NavigationInfo"/>
+        <xs:attribute name="navigationInfo" type="SFNode" fixed="inputOutputField" default="NavigationInfo">
+            <xs:annotation>
+                <xs:documentation>navigationInfo is field name defined in X3D 4.0 (rather than NavigationInfo default containerField=children)</xs:documentation>
+            </xs:annotation>
+        </xs:attribute>
         <xs:attribute name="componentName" type="componentNameChoices" fixed="Navigation"/>
         <xs:attribute name="componentLevel" type="xs:positiveInteger" fixed="1"/>
         Node type X3DViewpointNode defines a specific location in the local coordinate system from which the user may view the scene,
@@ -21944,7 +22017,7 @@ Open-source license:
         <xs:choice minOccurs="0" maxOccurs="1">
           <xs:element ref="NavigationInfo">
             <xs:annotation>
-              <xs:documentation>navigationInfo</xs:documentation>
+              <xs:documentation>navigationInfo (rather than NavigationInfo default containerField=children)</xs:documentation>
             </xs:annotation>
           </xs:element>
         </xs:choice>
@@ -26134,13 +26207,7 @@ Open-source license:
           </xs:attribute>
           <xs:attribute name="channelCountMode" type="channelCountModeChoices" default="MAX"/>
           <xs:attribute name="channelInterpretation" type="channelInterpretationChoices" default="SPEAKERS"/>
-          <xs:attribute name="detune" default="0">
-            <xs:simpleType>
-              <xs:restriction base="SFFloat">
-                <xs:minInclusive value="0"/>
-              </xs:restriction>
-            </xs:simpleType>
-          </xs:attribute>
+          <xs:attribute name="detune" type="SFFloat" default="0"/>
           <xs:attribute name="load" type="SFBool" default="true"/>
           <xs:attribute name="loop" type="SFBool" default="false"/>
           <xs:attribute name="loopEnd" default="0">
@@ -26237,13 +26304,7 @@ Open-source license:
     <xs:complexType>
       <xs:complexContent>
         <xs:extension base="X3DSoundProcessingNode">
-          <xs:attribute name="detune" default="0">
-            <xs:simpleType>
-              <xs:restriction base="SFFloat">
-                <xs:minInclusive value="0"/>
-              </xs:restriction>
-            </xs:simpleType>
-          </xs:attribute>
+          <xs:attribute name="detune" type="SFFloat" default="0"/>
           <xs:attribute name="frequency" default="350">
             <xs:simpleType>
               <xs:restriction base="SFFloat">

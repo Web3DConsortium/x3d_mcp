@@ -42,9 +42,11 @@ def test_node_parents_sphere(onto):
     assert "Shape" in parents
     assert "ParticleSystem" in parents
     assert "RigidBody" in parents
-    # The admitting field is reported alongside each parent
+    # The admitting field is reported alongside each parent. Since the
+    # 31 October 2026 release, the 4.0 ontology names node-valued fields
+    # hasGeometry, hasAppearance and so on, as the 4.1 draft does.
     shape_fields = {r["field"] for r in rows if r["parent"] == "Shape"}
-    assert "geometry" in shape_fields
+    assert "hasGeometry" in shape_fields
 
 
 def test_node_parents_material(onto):
@@ -60,7 +62,8 @@ def test_describe_term_class(onto):
 
 
 def test_describe_term_property(onto):
-    info = onto.describe_term("geometry")
+    info = onto.describe_term("hasGeometry")
+    assert "http://www.w3.org/2002/07/owl#ObjectProperty" in info["types"]
     assert "hasChild" in info["superProperties"]
     assert "X3DGeometryNode" in info["ranges"]
     assert "Shape" in info["domains"]

@@ -81,16 +81,16 @@ SELECT ?name ?title ?parent WHERE {
 
 ## Choosing an ontology
 
-The 4.1 draft adds classes such as `GaussianSplats` and changes some property names. For example, `node_parents("Sphere")` reports Shape's field as `geometry` in 4.0 and `hasGeometry` in 4.1. These are ontology names. Use `describe_node` for authoring field names and validate the actual XML with both `validate_x3d` and `validate_semantic`.
+The 4.1 draft adds classes such as `GaussianSplats` and their properties. Since the web3d.org release of 31 October 2026, both ontologies name node-valued fields with a `has` prefix, so `node_parents("Sphere")` reports Shape's field as `hasGeometry` in either version. These are ontology names. Use `describe_node` for authoring field names and validate the actual XML with both `validate_x3d` and `validate_semantic`.
 
-On 15 December 2026 the [comparison tool](../evaluation/cross_validate_ontology.py) checked every concrete child type in the bundled 4.1 X3DUOM against the 4.1 XSD. Each prediction tests one parent, field and child in a minimal XML document. The candidate sets change between versions.
+On 18 December 2026 the [comparison tool](../evaluation/cross_validate_ontology.py) checked every concrete child type in the bundled 4.1 X3DUOM against the 4.1 XSD, using the web3d.org files recorded in [`ci/web3d_sources.json`](../ci/web3d_sources.json). Each prediction tests one parent, field and child in a minimal XML document. The candidate sets change between versions.
 
 | Ontology | Triples | Child types | Predictions | XSD accepted | Placement rejected | Inconclusive |
 |---|---:|---:|---:|---:|---:|---:|
-| 4.0 | 17,736 | 267 | 10,260 | 4,979 | 3,967 | 1,314 |
-| 4.1 draft | 18,108 | 267 | 10,801 | 5,206 | 4,227 | 1,368 |
+| 4.0 | 17,676 | 267 | 10,131 | 5,152 | 3,661 | 1,318 |
+| 4.1 draft | 18,108 | 267 | 10,801 | 5,334 | 4,105 | 1,362 |
 
-For the six default child types, 4.1 adds a rejected Coordinate placement under HAnimSite. Inconclusive cases include required attributes or enclosing structures missing from the minimal document. For example, the BoundedPhysicsModel test needs more content under ParticleSystem. Among unpredicted control placements the XSD accepted one in 4.0 (RenderedTexture under Material) and zero in 4.1. These measurements show why containment results remain advisory.
+The previous files reproduce the 15 December results (4.0: 10,260 predictions, 4,979 accepted; 4.1: 10,801 and 5,206). The revised 4.0 ontology predicts 129 fewer placements. In the 16 December XSD and X3DUOM, HAnimJoint accepts any child node, HAnimSite and HAnimHumanoid accept displacers, HAnimSite gains a `coord` field. The XSD now treats InlineGeometry as a geometry node, as X3DUOM already did. The 4.1 ontology still places InlineGeometry among grouping children, so the XSD now rejects those predictions. For the six default child types, 4.1 adds rejected PointLight and TimeSensor placements under HAnimHumanoid and HAnimPose. Inconclusive cases include required attributes or enclosing structures missing from the minimal document. For example, the BoundedPhysicsModel test needs more content under ParticleSystem. Among unpredicted control placements the XSD accepted one in 4.0 (RenderedTexture under Material) and zero in 4.1. These measurements show why containment results remain advisory.
 
 ```bash
 uv run python -m evaluation.cross_validate_ontology --ontology-version both
@@ -100,4 +100,4 @@ uv run --extra dev python -m pytest -q tests/test_scene_queries.py tests/test_sc
 
 ### Source and license
 
-The [bundled draft](../src/x3d_mcp/validation/schemas/X3dOntology4.1.ttl) comes from [Web3D's 4.1 ontology](https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology4.1.ttl) by Don Brutzman and Jakub Flotyński, dated 29 September 2026 and retrieved 15 December 2026. The [Web3D license](https://www.web3d.org/x3d/content/semantics/license.html) is included in [LICENSE](../LICENSE). The downloaded file's SHA-256 is `057f1ba083a636aa50332f87fda0bfa76793876c2b14c86f51dd6db55639f2d8`. The bundled copy removes trailing whitespace.
+The [bundled draft](../src/x3d_mcp/validation/schemas/X3dOntology4.1.ttl) comes from [Web3D's 4.1 ontology](https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology4.1.ttl) by Don Brutzman and Jakub Flotyński, dated 29 September 2026 and retrieved 15 December 2026. The [Web3D license](https://www.web3d.org/x3d/content/semantics/license.html) is included in [LICENSE](../LICENSE). The bundled copy is the unmodified file, SHA-256 `057f1ba083a636aa50332f87fda0bfa76793876c2b14c86f51dd6db55639f2d8`, also published as [X3dOntology4.1.ttl](https://www.web3d.org/specifications/X3dOntology4.1.ttl). [`ci/web3d_sources.json`](../ci/web3d_sources.json) records the source of each bundled ontology.

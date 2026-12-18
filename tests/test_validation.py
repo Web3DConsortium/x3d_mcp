@@ -4,7 +4,25 @@ import json
 from pathlib import Path
 
 
-from x3d_mcp.validation.validate import validate_xml, validate_json
+from lxml import etree
+
+from x3d_mcp.validation.validate import (BUNDLED_IMPORTS, SCHEMAS_DIR, XSD_PATH,
+                                         validate_xml, validate_json)
+
+
+def test_schema_references_resolve_to_bundled_files():
+    # The web3d.org XSD imports the XML Signature schema from w3.org. The
+    # bundled copy is unmodified, so validation maps that URL to a local file.
+    xs = "{http://www.w3.org/2001/XMLSchema}"
+    seen = [XSD_PATH]
+    for path in seen:
+        for ref in etree.parse(str(path)).iter(f"{xs}import", f"{xs}include"):
+            location = ref.get("schemaLocation")
+            local = SCHEMAS_DIR / BUNDLED_IMPORTS.get(location, location)
+            assert local.is_file(), f"{path.name} refers to {location}"
+            if local not in seen:
+                seen.append(local)
+    assert SCHEMAS_DIR / "xmldsig-core-schema.xsd" in seen
 
 
 def test_valid_minimal_scene():

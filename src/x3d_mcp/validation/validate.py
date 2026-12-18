@@ -20,16 +20,34 @@ JSON_SCHEMA_PATH = SCHEMAS_DIR / "x3d-4.0-JSONSchema.json"
 # XSI namespace attribute that x3d.py adds -- must be stripped before validation
 XSI_NS = "http://www.w3.org/2001/XMLSchema-instance"
 
+# The published X3D schemas import the W3C XML Signature schema by URL. The
+# bundled files are unmodified web3d.org copies, so map those URLs to the
+# bundled W3C copy here instead of editing the schemas. The undated URL and
+# the 2002 Recommendation differ only in a revision comment.
+BUNDLED_IMPORTS = {
+    f"{scheme}://www.w3.org/TR/{path}/xmldsig-core-schema.xsd": "xmldsig-core-schema.xsd"
+    for scheme in ("http", "https")
+    for path in ("xmldsig-core", "2002/REC-xmldsig-core-20020212")
+}
+
 _schema = None
 
 
+class _BundledImports(etree.Resolver):
+    def resolve(self, url, public_id, context):
+        name = BUNDLED_IMPORTS.get(url)
+        return self.resolve_filename(str(SCHEMAS_DIR / name), context) if name else None
+
+
 def _get_schema() -> etree.XMLSchema:
-    """Load and cache the X3D 4.1 XSD schema."""
+    """Load and cache the X3D 4.1 XSD schema without network access."""
     global _schema
     if _schema is not None:
         return _schema
-    # Parse with the schemas dir as base so includes resolve correctly
-    schema_doc = etree.parse(str(XSD_PATH))
+    # Relative includes resolve against the schemas directory.
+    parser = etree.XMLParser(no_network=True)
+    parser.resolvers.add(_BundledImports())
+    schema_doc = etree.parse(str(XSD_PATH), parser)
     _schema = etree.XMLSchema(schema_doc)
     return _schema
 

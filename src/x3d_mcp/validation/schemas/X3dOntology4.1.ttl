@@ -23,7 +23,7 @@
   dcterms:license     "https://www.web3d.org/x3d/content/semantics/license.html" ;
   dcterms:version     "4.1" .
   # TODO include further provenance information
-
+            
 # Maintained at
 #	https://www.web3d.org/specifications/X3dOntology4.1.ttl
 #	https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology4.1.ttl
@@ -47,7 +47,7 @@
 #   http://visualdataweb.de/validator
 
 ###############################################
-
+            
 # Work Plan
 # - Show current work and plans at Web3D Conferences for discussion and comment
 # - Continue testing X3D Ontology with SPARQL queries
@@ -62,7 +62,7 @@
 # -    https://daffodil.apache.org
 # - Demonstrate general 3D query and inferencing capabilities for multiple formats
 # - Write SPARQL "smoke test" assertions to check these are working correctly.
-
+            
 ###############################################
 
 # Special Properties
@@ -79,7 +79,7 @@
 :hasDescendant a owl:ObjectProperty ;
   owl:inverseOf :hasAncestor;
   dcterms:description "X3D element (node or statement) has descendant element" .
-
+            
 :hasAncestor a owl:ObjectProperty , owl:TransitiveProperty ;
   dcterms:description "X3D element (node or statement) has ancestor element" .
 
@@ -107,7 +107,7 @@
   rdfs:range  xsd:NMTOKEN .
 
 ###############################################
-
+            
 # FieldTypes
 
 :X3DField a rdfs:Datatype ;
@@ -17847,7 +17847,7 @@
 # :style inheritedFrom=X3DNode with accessType=inputOutput, type=SFString
 
 ###############################################
-
+            
 # Temporary knowledge base for testing
 
 :n1 rdf:type owl:NamedIndividual .

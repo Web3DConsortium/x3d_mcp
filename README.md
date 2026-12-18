@@ -309,7 +309,7 @@ Read the returned `uri` as an MCP resource to see the source and encoding links,
 
 ### Semantic Query Tools
 
-The query tools use X3D 4.0 by default. Pass `ontology_version="4.1"` for the draft ontology. Both are available as Turtle resources at `x3d://ontology/4.0` and `x3d://ontology/4.1`. See [scene queries and examples](docs/scene-queries.md) for questions about a model's triples and the ontology comparison. For example, `node_parents("Sphere")` identifies `Shape.geometry` as a possible placement. Confirm candidate placements with the XML and semantic validators.
+The query tools use X3D 4.0 by default. Pass `ontology_version="4.1"` for the draft ontology. Both are available as Turtle resources at `x3d://ontology/4.0` and `x3d://ontology/4.1`. See [scene queries and examples](docs/scene-queries.md) for questions about a model's triples and the ontology comparison. For example, `node_parents("Sphere")` identifies Shape's `hasGeometry` property, the ontology name for the `geometry` field, as a possible placement. Confirm candidate placements with the XML and semantic validators.
 
 | Tool | Description |
 |---|---|
