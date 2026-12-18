@@ -36,7 +36,7 @@ Filters combine with AND. Text filters ignore case. The response includes `versi
 | `pattern` | Structural label, such as `animation-chain`, `def-use`, `indexed-mesh` or `typed-metadata` |
 | `encoding` | `xml`, `classicvrml`, `json`, `python`, `java` or `turtle` |
 | `catalogued` | True requires an HTML documentation file and at least one alternate encoding in the archive. False selects the remaining files, including many terrain tiles. Omit to search both. |
-| `schema` | `pass`, `fail` or `not_run` against the bundled X3D 4.1 XSD |
+| `schema` | `pass`, `fail` or `not_run` against the X3D 4.1 XSD bundled when the snapshot was built ([changes since](archive-build.md#interpreting-qa)) |
 | `has_license` | True requires a recorded declaration. False finds files missing one. |
 | `split` | `train`, `validation` or `test` |
 | `limit`, `offset` | Page size of 1–50 (default 10) and nonnegative start index (default 0) |
