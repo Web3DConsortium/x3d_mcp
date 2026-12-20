@@ -1,8 +1,13 @@
 # Quickstart
 
-Make your first X3D scene by asking an AI assistant for it. x3d_mcp runs on your own computer and gives the assistant tools to build, check, animate and preview X3D. You do not need to know X3D or Python, or to download this repository by hand.
+Make your first X3D scene by asking an AI assistant for it. x3d_mcp gives the assistant tools to build, check, animate and preview X3D. You do not need to know X3D or Python, or to download this repository by hand.
 
 This project is in active development. Check important results before you rely on them.
+
+There are two ways to connect:
+
+- **Install it on your computer** (steps 1 and 2). It works offline and can save files for you. Use this for real work.
+- **[Try the hosted demo server](#try-the-hosted-demo-server)**. Nothing to install, but it is shared and has no sign-in.
 
 ## 1. Install
 
@@ -59,6 +64,49 @@ Put the same JSON in `.cursor/mcp.json` in your project folder.
 
 Any client that supports local (stdio) MCP servers can run `x3d-mcp`. It needs no arguments.
 
+### Try the hosted demo server
+
+A demo server runs at `https://x3d-mcp.onrender.com/mcp`. Your assistant connects to it over the internet, so you can skip step 1.
+
+**Read this first:**
+
+- The server is shared and has no sign-in. Do not send scenes that you want to keep private.
+- It is a demo, with no promise that it is up or current. A restart clears every scene that is in progress.
+- The first request after a quiet period can take up to a minute while the server starts.
+- It cannot read or write files on your computer, and it cannot make PNG images. Ask the assistant to show the X3D or HTML, then save it yourself.
+
+**Claude Code**
+
+```bash
+claude mcp add --scope user --transport http x3d https://x3d-mcp.onrender.com/mcp
+```
+
+Run `claude mcp list`. The `x3d` line should say `Connected`.
+
+**Claude Desktop or claude.ai**
+
+Open **Settings**, then **Connectors**, then **Add custom connector**. Enter the name `x3d` and the URL `https://x3d-mcp.onrender.com/mcp`.
+
+**Cursor**
+
+Put this in `.cursor/mcp.json` in your project folder.
+
+```json
+{
+  "mcpServers": {
+    "x3d": {
+      "url": "https://x3d-mcp.onrender.com/mcp"
+    }
+  }
+}
+```
+
+**Other assistants**
+
+Use a client that supports remote MCP servers over Streamable HTTP, and give it the URL above.
+
+To stop using the demo server, remove the `x3d` entry from your assistant. In Claude Code, run `claude mcp remove --scope user x3d`.
+
 ## 3. Make a scene
 
 Paste this request into a new chat.
@@ -67,7 +115,7 @@ Paste this request into a new chat.
 
 Open `scene.html` in a web browser. You should see the sphere resting on the box. Drag to look around it. The preview needs an internet connection because it loads the X3DOM viewer.
 
-If your assistant cannot save files, ask it to show the HTML. Copy the text into a new file named `scene.html`.
+If your assistant cannot save files, or you use the hosted demo server, the assistant may only show the HTML. Copy the text into a new file named `scene.html`.
 
 ## 4. Try more
 
@@ -84,6 +132,7 @@ If your assistant cannot save files, ask it to show the HTML. Copy the text into
 | `x3d-mcp` is not found, or the server does not connect | Use the full path to the program, as in the Claude Desktop example. You can also run `uv tool update-shell`, then open a new terminal. |
 | `x3d-mcp` prints little and seems to hang in a terminal | This is normal. It is waiting for an assistant. Press Ctrl+C to stop it. |
 | The assistant writes X3D without the tools | Start the request with "Using the x3d tools". Start a new chat if you connected the server during this one. |
+| The hosted demo server does not connect, or a request times out | Wait a minute and try again, because the server may be starting. If it still fails, install the server on your computer (steps 1 and 2). |
 | The preview is blank | Check your internet connection. Then ask the assistant to add a light and a viewpoint that faces the objects. |
 
 Still stuck? [Open an issue](https://github.com/Web3DConsortium/x3d_mcp/issues) with your operating system, your assistant and the error message.

@@ -43,7 +43,7 @@ claude mcp add --scope user x3d -- x3d-mcp
 
 Then ask for a scene, for example "Using the x3d tools, put a red sphere on a gray box, validate it and save an HTML preview."
 
-**[The quickstart guide](QUICKSTART.md) has the full steps**, including Claude Desktop, Cursor and other clients, a first scene and help with common problems.
+**[The quickstart guide](QUICKSTART.md) has the full steps**, including Claude Desktop, Cursor and other clients, a hosted demo server that needs no install, a first scene and help with common problems.
 
 ## Detailed start
 Use Python 3.12 or later, Git and [uv](https://docs.astral.sh/uv). From a terminal, clone the repository and run the server.
@@ -107,7 +107,7 @@ For trusted scenes over local stdio, install the `xslt` extra and configure a pi
 
 ### Streamable HTTP transport
 
-This repository provides a self-hosted server. It does not advertise a public Web3D endpoint. To start a private endpoint on this machine, bind to the loopback address.
+This repository provides a self-hosted server. A shared [demo server](QUICKSTART.md#try-the-hosted-demo-server) is available for trying the tools, with no sign-in and no promise of uptime. To start a private endpoint on this machine, bind to the loopback address.
 
 ```bash
 MCP_TRANSPORT=streamable-http HOST=127.0.0.1 PORT=8000 uv run x3d-mcp
