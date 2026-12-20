@@ -34,7 +34,16 @@ For mcp protocol background, see the
 
 ## Quickstart
 
-TODO:  provide incantations for someone to quickly get up and running with Claude or another LLM.  See [#issue 47](https://github.com/Web3DConsortium/x3d_mcp/issues/47)
+With [Git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/) installed, two commands set up the server for Claude Code.
+
+```bash
+uv tool install --python 3.12 git+https://github.com/Web3DConsortium/x3d_mcp
+claude mcp add --scope user x3d -- x3d-mcp
+```
+
+Then ask for a scene, for example "Using the x3d tools, put a red sphere on a gray box, validate it and save an HTML preview."
+
+**[The quickstart guide](QUICKSTART.md) has the full steps**, including Claude Desktop, Cursor and other clients, a first scene and help with common problems.
 
 ## Detailed start
 Use Python 3.12 or later, Git and [uv](https://docs.astral.sh/uv). From a terminal, clone the repository and run the server.

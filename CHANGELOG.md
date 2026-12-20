@@ -17,6 +17,7 @@
 
 ### Installation and deployment
 
+- Added an end-user [quickstart guide](QUICKSTART.md) that installs the server without a source checkout.
 - Added the `x3d-mcp` command, `python -m x3d_mcp`, an installable wheel with standards data and a self-hosted HTTP container. The checkout launcher remains available.
 - Requires Python 3.12+, MCP SDK 1.27.1 through 1.x and x3d.py 4.0.65.8 through 4.x.
 - Isolated in-memory scenes by session. Disabled filesystem paths, PNG rendering and local stylesheet processing over HTTP. Restricted SPARQL to local graphs.
