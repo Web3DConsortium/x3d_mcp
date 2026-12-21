@@ -16,7 +16,7 @@
 - Resolve ROUTEs in prototype scope and distinguish free-text names from XML tokens. Refreshed the Example Archives validation results for 2026.12.18.
 - Report color-list diagnostics when libxml2 cannot complete schema validation. Partial checks never return a passing result.
 - Pinned the bundled schemas, DTDs, X3DUOM, tooltip profile, JSON schema and ontologies to SHA-256 digests of the web3d.org copies. A weekly workflow proposes updates with test results.
-- Updated the X3D 4.0 and 4.1 schemas, DTDs and X3DUOM to the web3d.org release of 16 December 2026, the tooltip profile to 7 December and the ontologies to 31 October. The 4.1 XSD renames MultiTexture and TextureCoordinateGenerator mode values with underscores, lets HAnimJoint contain any child node and treats InlineGeometry as geometry. The 4.0 ontology names node-valued fields `hasGeometry` and so on, as the 4.1 draft does. The bundled files are now unmodified, so XSD validation maps the XML Signature import to the bundled W3C copy.
+- Updated the bundled X3D 4.0 and 4.1 schemas, DTDs, X3DUOM, tooltip profile and ontologies to the web3d.org copies of 21 December 2026. The 4.1 XSD renames MultiTexture and TextureCoordinateGenerator mode values with underscores, lets HAnimJoint contain any child node and treats InlineGeometry as geometry. Cube map textures are now single texture nodes. The 21 December copies also fix the problems reported in #49. The 4.0 ontology names node-valued fields `hasGeometry` and so on, as the 4.1 draft does. The bundled files are now unmodified, so XSD validation maps the XML Signature import to the bundled W3C copy.
 
 ### Installation and deployment
 

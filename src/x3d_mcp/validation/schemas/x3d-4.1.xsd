@@ -6261,7 +6261,7 @@ Open-source license:
 			<xs:documentation source="https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/environmentalTexturing.html#X3DEnvironmentTextureNode"/>
 		</xs:annotation>
 		<xs:complexContent>
-			<xs:extension base="X3DTextureNode"/>
+			<xs:extension base="X3DSingleTextureNode"/>
 		</xs:complexContent>
 	</xs:complexType>
 	<xs:complexType name="X3DField" abstract="true">

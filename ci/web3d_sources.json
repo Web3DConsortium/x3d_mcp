@@ -29,14 +29,14 @@
     {
       "path": "src/x3d_mcp/validation/schemas/x3d-4.0.profile.xml",
       "url": "https://www.web3d.org/x3d/tooltips/x3d-4.0.profile.xml",
-      "sha256": "881a4fa64e448ed99aeb3641251944fcb82b8f8c078aff8cb37c7dc3b5b3c671",
-      "last_modified": "2026-12-07T17:50:37Z"
+      "sha256": "177e7baf0314ffbe37505c31fca30dd71775dee18335948d901baa04363de43c",
+      "last_modified": "2026-12-21T07:39:33Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/x3d-4.0.xsd",
       "url": "https://www.web3d.org/specifications/x3d-4.0.xsd",
-      "sha256": "4f9ab91959a2d9f561f967acf4611966ec737d68bcab11537b04102e5a2486ec",
-      "last_modified": "2026-12-16T18:36:59Z"
+      "sha256": "6aa707e09f9e64fd4119b3422c0611344e227c3bdfbd14f887963d844f20d3d2",
+      "last_modified": "2026-12-21T08:41:41Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/x3d-4.1-Web3dExtensionsPrivate.xsd",
@@ -53,38 +53,38 @@
     {
       "path": "src/x3d_mcp/validation/schemas/x3d-4.1.dtd",
       "url": "https://www.web3d.org/specifications/x3d-4.1.dtd",
-      "sha256": "d211909f564ed17b6f88f129bd0addc2a8e0b907ac4b43b5402074011545aa98",
-      "last_modified": "2026-12-16T18:37:01Z"
+      "sha256": "19592443b43142b94e72dae70e631fcf3fe5a6e328a41533153c0e67e4bcc0ca",
+      "last_modified": "2026-12-21T08:41:44Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/x3d-4.1.xsd",
       "url": "https://www.web3d.org/specifications/x3d-4.1.xsd",
-      "sha256": "842812eaf60b8c40aabf46bea121efc88ea5cabf72f6ce65e8a123b64ab01c71",
-      "last_modified": "2026-12-16T18:37:01Z"
+      "sha256": "628c8ea085f61c71607638a3e949272e6470546bdafb8983218056bfced4549b",
+      "last_modified": "2026-12-21T08:41:44Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/X3dOntology4.0.ttl",
       "url": "https://www.web3d.org/specifications/X3dOntology4.0.ttl",
-      "sha256": "c1be3eabcb1350b24127a089877af9da64af1a6912a72f4de57be32da3b5a7d8",
-      "last_modified": "2026-10-31T21:14:07Z"
+      "sha256": "8990ed9b93422124a9c99108c68584a3dc2aa3a87a9c7630aa44dfbeb15d2de1",
+      "last_modified": "2026-12-21T08:30:52Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/X3dOntology4.1.ttl",
       "url": "https://www.web3d.org/specifications/X3dOntology4.1.ttl",
-      "sha256": "057f1ba083a636aa50332f87fda0bfa76793876c2b14c86f51dd6db55639f2d8",
-      "last_modified": "2026-10-31T21:14:09Z"
+      "sha256": "c607ce0323d1d646ab6b28798bb48865d57f28be79ab8822692b2e5cb5bf063a",
+      "last_modified": "2026-12-21T08:30:55Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/X3dUnifiedObjectModel-4.0.xml",
       "url": "https://www.web3d.org/specifications/X3dUnifiedObjectModel-4.0.xml",
-      "sha256": "49f2840110e8ad1edee0668299d1de7170dbd31f54a69a893df2a92496b52270",
-      "last_modified": "2026-12-16T18:36:44Z"
+      "sha256": "bdcb13290e12e49c50aeb99e3039a8f04d846b9aa681ef7c96a0ecfd4759e5eb",
+      "last_modified": "2026-12-21T08:41:25Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/X3dUnifiedObjectModel-4.1.xml",
       "url": "https://www.web3d.org/specifications/X3dUnifiedObjectModel-4.1.xml",
-      "sha256": "7e7ee256c25fe4fae757941b024ba90e07d83db6e136c73dbd047f2683319284",
-      "last_modified": "2026-12-16T18:36:44Z"
+      "sha256": "cef4e7c443a8c2d97d7a5134cf5d2dbfc3692670dfebbaa79d987b4b4e452b7f",
+      "last_modified": "2026-12-21T08:41:26Z"
     },
     {
       "path": "src/x3d_mcp/validation/schemas/xmldsig-core-schema.xsd",

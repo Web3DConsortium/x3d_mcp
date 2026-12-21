@@ -221,7 +221,7 @@
 ]]>
 <![%GaussianSplatsComponent;[
 <!ENTITY % X3DGaussianSplatsNodeExtensions "" >
-<!ENTITY % X3DaussianSplatsNodes " %X3DGaussianSplatsNodeExtensions; GaussianSplats| " >
+<!ENTITY % X3DGaussianSplatsNodes " %X3DGaussianSplatsNodeExtensions; GaussianSplats| " >
 ]]>
 
 <![%Web3dExtensionComponent;[

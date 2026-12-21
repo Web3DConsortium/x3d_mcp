@@ -2,7 +2,7 @@
 <!-- X3D Unified Object Model (X3DUOM) X3dUnifiedObjectModel-4.1.xml -->
 <!-- Online at https://www.web3d.org/specifications/X3dUnifiedObjectModel-4.1.xml -->
 <!-- This file contains a listing of all abstract and concrete nodes in version 4.1 of X3D -->
-<!-- Generated 2026-11-08-08:00 08:49:21.9672839-08:00 -->
+<!-- Generated 2026-12-20-08:00 23:58:04.292347-08:00 -->
 <X3dUnifiedObjectModel xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance"
                        version="4.1"
                        xsd:noNamespaceSchemaLocation="https://www.web3d.org/specifications/X3dUnifiedObjectModel.xsd">
@@ -6263,7 +6263,7 @@
          <InterfaceDefinition specificationUrl="https://www.web3d.org/specifications/X3Dv4Draft/ISO-IEC19775-1v4.1-CD/Part01/components/environmentalTexturing.html#X3DEnvironmentTextureNode"
                               appinfo="Base type for all nodes that specify cubic environment map sources for texture images.">
             <componentInfo name="CubeMapTexturing" level="1"/>
-            <Inheritance baseType="X3DTextureNode"/>
+            <Inheritance baseType="X3DSingleTextureNode"/>
             <field name="description"
                    type="SFString"
                    accessType="inputOutput"

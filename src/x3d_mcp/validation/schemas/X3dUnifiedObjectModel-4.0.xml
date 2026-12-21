@@ -2,7 +2,7 @@
 <!-- X3D Unified Object Model (X3DUOM) X3dUnifiedObjectModel-4.0.xml -->
 <!-- Online at https://www.web3d.org/specifications/X3dUnifiedObjectModel-4.0.xml -->
 <!-- This file contains a listing of all abstract and concrete nodes in version 4.0 of X3D -->
-<!-- Generated 2026-10-31-07:00 13:20:34.3971718-07:00 -->
+<!-- Generated 2026-12-20-08:00 23:58:09.9410725-08:00 -->
 <X3dUnifiedObjectModel xmlns:xsd="http://www.w3.org/2001/XMLSchema-instance"
                        version="4.0"
                        xsd:noNamespaceSchemaLocation="https://www.web3d.org/specifications/X3dUnifiedObjectModel.xsd">
@@ -285,7 +285,7 @@
       </SimpleType>
       <SimpleType name="containerFieldChoicesAudioGraph"
                   baseType="xs:NMTOKEN"
-                  appinfo="containerFieldChoicesAudioClip lists the allowed containerField enumeration values for AudioClip node: default &#34;children&#34; if parent is part of audio graph, &#34;source&#34; if parent node is Sound node, otherwise &#34;outputs&#34; signal is provided to this node by parent ChannelSplitter node."
+                  appinfo="containerFieldChoicesAudioGraph lists the allowed containerField enumeration values for audio graph nodes: default &#34;children&#34; if parent is part of audio graph, &#34;source&#34; if parent node is Sound node, otherwise &#34;outputs&#34; signal is provided to this node by parent ChannelSplitter node."
                   documentation="https://www.web3d.org/x3d/content/examples/X3dSceneAuthoringHints.html#containerField">
          <enumeration value="children"
                       appinfo="provide inputs to parent (X3DSoundChannelNode, X3DSoundDestinationNode, X3DSoundProcessingNode) as part of audio graph, otherwise standalone as childe in scene graph"/>
@@ -6156,7 +6156,7 @@
          <InterfaceDefinition specificationUrl="https://www.web3d.org/specifications/X3Dv4/ISO-IEC19775-1v4-IS/Part01/components/environmentalTexturing.html#X3DEnvironmentTextureNode"
                               appinfo="Base type for all nodes that specify cubic environment map sources for texture images.">
             <componentInfo name="CubeMapTexturing" level="1"/>
-            <Inheritance baseType="X3DTextureNode"/>
+            <Inheritance baseType="X3DSingleTextureNode"/>
             <field name="description"
                    type="SFString"
                    accessType="inputOutput"

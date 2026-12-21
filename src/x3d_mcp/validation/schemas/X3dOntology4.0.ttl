@@ -18,8 +18,8 @@
   dcterms:creator     "Don Brutzman" ;
   dcterms:creator     "Jakub Flotyński" ;
   dcterms:created     "29 September 2026" ; # originally "17 June 2019" ;
-  dcterms:modified    "29 September 2026" ;
-  dcterms:identifier  "https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology4.1.ttl" ;
+  dcterms:modified    "20 December 2026" ;
+  dcterms:identifier  "https://www.web3d.org/x3d/content/semantics/ontologies/X3dOntology4.0.ttl" ;
   dcterms:license     "https://www.web3d.org/x3d/content/semantics/license.html" ;
   dcterms:version     "4.0" .
   # TODO include further provenance information
@@ -3065,7 +3065,7 @@
 # :style inheritedFrom=X3DNode with accessType=inputOutput, type=SFString
 
 :X3DEnvironmentTextureNode a owl:Class ;
-  rdfs:subClassOf :X3DTextureNode ;
+  rdfs:subClassOf :X3DSingleTextureNode ;
   rdfs:label "Base type for all nodes that specify cubic environment map sources for texture images." .
 # :description inheritedFrom=X3DTextureNode with accessType=inputOutput, type=SFString
 # :DEF inheritedFrom=X3DNode with accessType=inputOutput, type=SFString, baseType=xsd:ID
